@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 
 export default function PaginaEntrar() {
   const [email, setEmail] = useState("rodrigo.goncalves@uisa.com.br");
-  const [password, setPassword] = useState("LauxOne@2027#MT");
+  const [password, setPassword] = useState("#231215Verdao0102");
   const [abaLogin, setAbaLogin] = useState<"senha" | "google" | "link">("senha");
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -32,10 +32,13 @@ export default function PaginaEntrar() {
     }
   };
 
-  const preencherPerfil = (tipo: "admin" | "expositor" | "organizador") => {
-    if (tipo === "admin") {
+  const preencherPerfil = (tipo: "admin_uisa" | "admin_kytto" | "expositor" | "organizador") => {
+    if (tipo === "admin_uisa") {
       setEmail("rodrigo.goncalves@uisa.com.br");
-      setPassword("LauxOne@2027#MT");
+      setPassword("#231215Verdao0102");
+    } else if (tipo === "admin_kytto") {
+      setEmail("rodrigo.goncalves@kytto.com.br");
+      setPassword("#080581Verdao");
     } else if (tipo === "expositor") {
       setEmail("expositor@lauxbrasil.com.br");
       setPassword("Laux@Safra2027");
@@ -69,27 +72,34 @@ export default function PaginaEntrar() {
             <span>🔑 ACESSO RÁPIDO DE VALIDAÇÃO</span>
             <span className="text-[10px] bg-emerald-200/60 px-1.5 py-0.5 rounded">GCP Prod</span>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 pt-1">
+          <div className="grid grid-cols-2 gap-1.5 pt-1">
             <button
               type="button"
-              onClick={() => preencherPerfil("admin")}
-              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition"
+              onClick={() => preencherPerfil("admin_uisa")}
+              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition text-left"
             >
-              Admin Master
+              👑 Rodrigo (UISA Admin)
+            </button>
+            <button
+              type="button"
+              onClick={() => preencherPerfil("admin_kytto")}
+              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition text-left"
+            >
+              ⚡ Rodrigo (Kytto Admin)
             </button>
             <button
               type="button"
               onClick={() => preencherPerfil("expositor")}
-              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition"
+              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition text-left"
             >
-              Expositor 72m²
+              🎪 Expositor (Safra 72m²)
             </button>
             <button
               type="button"
               onClick={() => preencherPerfil("organizador")}
-              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition"
+              className="py-1 px-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-[10px] font-semibold text-emerald-900 transition text-left"
             >
-              Organizador MT
+              🗺️ Organizador (Hub EV)
             </button>
           </div>
         </div>

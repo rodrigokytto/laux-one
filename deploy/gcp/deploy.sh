@@ -7,6 +7,7 @@ set -euo pipefail
 PROJECT_ID="${PROJECT_ID:-laux-one-prod}"
 REGION="${REGION:-southamerica-east1}"
 ADMIN_EMAIL="${ADMIN_EMAIL:-rodrigo.goncalves@uisa.com.br}"
+ADMIN_EMAIL_KYTTO="${ADMIN_EMAIL_KYTTO:-rodrigo.goncalves@kytto.com.br}"
 COMMIT_TAG="$(git rev-parse --short HEAD 2>/dev/null || echo 'master-onda1')"
 REGISTRY="${REGION}-docker.pkg.dev/${PROJECT_ID}/laux-one"
 

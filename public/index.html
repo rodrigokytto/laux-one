@@ -1905,18 +1905,24 @@
       alert(`Ordem de Serviço #${num} aberta com sucesso! A equipe de manutenção do pavilhão já recebeu a notificação.`);
     }
 
-    function abrirModalLogin() {
-      document.getElementById('modal-login').classList.remove('hidden');
+        function abrirModalLogin() {
+      const m = document.getElementById('modal-login');
+      if (m) m.classList.remove('hidden');
     }
     function fecharModalLogin() {
-      document.getElementById('modal-login').classList.add('hidden');
+      const m = document.getElementById('modal-login');
+      if (m) m.classList.add('hidden');
     }
     function carregarCredenciais(tipo) {
       const emailInput = document.getElementById('input-login-email');
       const senhaInput = document.getElementById('input-login-senha');
-      if (tipo === 'admin') {
+      if (!emailInput || !senhaInput) return;
+      if (tipo === 'admin_uisa') {
         emailInput.value = 'rodrigo.goncalves@uisa.com.br';
-        senhaInput.value = 'LauxOne@2027#MT';
+        senhaInput.value = '#231215Verdao0102';
+      } else if (tipo === 'admin_kytto') {
+        emailInput.value = 'rodrigo.goncalves@kytto.com.br';
+        senhaInput.value = '#080581Verdao';
       } else if (tipo === 'expositor') {
         emailInput.value = 'expositor@lauxbrasil.com.br';
         senhaInput.value = 'Laux@Safra2027';
@@ -1926,7 +1932,7 @@
       }
     }
     function autenticarSimulado(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       const email = document.getElementById('input-login-email').value;
       fecharModalLogin();
       alert('Sessão autenticada com sucesso como ' + email + '! Acesso homologado no Laux One.');
@@ -1962,29 +1968,37 @@
           <span class="text-[9px] bg-emerald-200/80 px-2 py-0.5 rounded-full font-extrabold text-emerald-900">PRD SEGURO</span>
         </div>
         
-        <div class="space-y-1.5">
-          <button onclick="carregarCredenciais('admin')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
+                <div class="space-y-1.5">
+          <button onclick="carregarCredenciais('admin_uisa')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-900">1. Admin Master (UISA / Grupo Laux)</p>
+              <p class="text-xs font-bold text-slate-900">👑 1. Rodrigo Gonçalves (UISA Admin)</p>
               <p class="text-[10px] text-slate-500 font-mono">rodrigo.goncalves@uisa.com.br</p>
             </div>
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Usar</span>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">#231215Verdao0102</span>
+          </button>
+
+          <button onclick="carregarCredenciais('admin_kytto')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-900">⚡ 2. Rodrigo Gonçalves (Kytto Admin)</p>
+              <p class="text-[10px] text-slate-500 font-mono">rodrigo.goncalves@kytto.com.br</p>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">#080581Verdao</span>
           </button>
 
           <button onclick="carregarCredenciais('expositor')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-900">2. Expositor Show Safra (Estande 72m²)</p>
+              <p class="text-xs font-bold text-slate-900">🎪 3. Expositor Show Safra (Estande 72m²)</p>
               <p class="text-[10px] text-slate-500 font-mono">expositor@lauxbrasil.com.br</p>
             </div>
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Usar</span>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Laux@Safra2027</span>
           </button>
 
           <button onclick="carregarCredenciais('organizador')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
             <div>
-              <p class="text-xs font-bold text-slate-900">3. Organizador (Hub EV Pavilhão MT)</p>
+              <p class="text-xs font-bold text-slate-900">🗺️ 4. Organizador (Hub EV Pavilhão MT)</p>
               <p class="text-[10px] text-slate-500 font-mono">organizador@lauxbrasil.com.br</p>
             </div>
-            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Usar</span>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">HubEV@Safra2027</span>
           </button>
         </div>
       </div>
@@ -1998,7 +2012,7 @@
 
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Senha</label>
-          <input type="password" id="input-login-senha" value="LauxOne@2027#MT" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+          <input type="password" id="input-login-senha" value="#231215Verdao0102" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">

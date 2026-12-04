@@ -33,7 +33,20 @@ async function main() {
     }
   });
 
-  console.log("Seed concluído com sucesso:", { admin: admin.email, evento: evento.nome });
+    // 1.2 Admin Kytto
+  const adminKytto = await prisma.user.upsert({
+    where: { email: 'rodrigo.goncalves@kytto.com.br' },
+    update: { role: 'SUPER_ADMIN' },
+    create: {
+      name: 'Rodrigo Gonçalves',
+      email: 'rodrigo.goncalves@kytto.com.br',
+      role: 'SUPER_ADMIN',
+      empresa: 'Kytto / Grupo Laux Brasil',
+      documento: '048.912.831-00'
+    }
+  });
+
+  console.log("Seed concluído com sucesso:", { adminUisa: admin.email, adminKytto: adminKytto.email, evento: evento.nome });
 }
 
 main()

@@ -11,13 +11,19 @@ const USUARIOS_HOMOLOGACAO: Record<string, { nome: string; role: string; senha: 
   "rodrigo.goncalves@uisa.com.br": {
     nome: "Rodrigo Gonçalves",
     role: "SUPER_ADMIN",
-    senha: process.env.ADMIN_PASSWORD || "LauxOne@2027#MT",
+    senha: process.env.ADMIN_PASSWORD || "#231215Verdao0102",
     empresa: "UISA / Grupo Laux Brasil"
+  },
+  "rodrigo.goncalves@kytto.com.br": {
+    nome: "Rodrigo Gonçalves",
+    role: "SUPER_ADMIN",
+    senha: "#080581Verdao",
+    empresa: "Kytto / Grupo Laux Brasil"
   },
   "admin@lauxbrasil.com.br": {
     nome: "Administrador Master",
     role: "SUPER_ADMIN",
-    senha: process.env.ADMIN_PASSWORD || "LauxOne@2027#MT",
+    senha: process.env.ADMIN_PASSWORD || "#231215Verdao0102",
     empresa: "Grupo Laux Brasil"
   },
   "expositor@lauxbrasil.com.br": {
