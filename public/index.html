@@ -3279,7 +3279,8 @@
 
               <!-- Container onde os PINS de câmeras serão injetados dinamicamente via JS -->
                             <!-- Camada de Trajetória Facial SVG (Linhas Animadas de Deslocamento) -->
-              <svg id="mapa-trajetoria-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10">
+              <!-- Camada de Trajetória Facial SVG com viewBox numérico para conformidade W3C sem erros -->
+              <svg id="mapa-trajetoria-svg" viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10">
                 <defs>
                   <linearGradient id="trajetoria-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="#10b981" />
@@ -3288,6 +3289,15 @@
                   </linearGradient>
                 </defs>
               </svg>
+              <!-- Marcador de Playback Dinâmico da Rota (Avatar Animado que percorre os pontos) -->
+              <div id="marcador-playback-avatar" class="absolute z-25 pointer-events-none hidden transition-all duration-700 ease-in-out -translate-x-1/2 -translate-y-1/2">
+                <div class="relative">
+                  <div class="w-10 h-10 rounded-full border-2 border-white shadow-xl overflow-hidden ring-4 ring-rose-500 animate-pulse bg-slate-900">
+                    <img id="marcador-playback-img" src="/assets/evidence_store/jornada_rodrigo_01_catraca.jpg" alt="Avatar" class="w-full h-full object-cover">
+                  </div>
+                  <span id="marcador-playback-badge" class="absolute -bottom-2 -right-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-[8px] font-bold text-white shadow">P1</span>
+                </div>
+              </div>
 
               <!-- Camada de Nós / Checkpoints da Trajetória -->
               <div id="mapa-trajetoria-nodes" class="absolute inset-0 pointer-events-auto z-20"></div>
@@ -3550,13 +3560,21 @@
                 </p>
               </div>
 
-              <!-- Simular Nova Detecção em Tempo Real -->
+              <!-- Controles de Playback e Simulação de Passagens -->
               <div class="flex flex-wrap items-center gap-2">
-                <button onclick="simularPassagemAoVivo('CAM-PRACA-08')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
-                  <i class="fa-solid fa-camera text-teal-400"></i> Simular Passagem: Praça Central
+                <button onclick="iniciarReproducaoRota()" id="btn-iniciar-playback" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
+                  <i class="fa-solid fa-play"></i> <span id="lbl-btn-playback">Reproduzir Rota no Mapa</span>
                 </button>
-                <button onclick="simularPassagemAoVivo('CAM-ILHA-02')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
-                  <i class="fa-solid fa-camera text-white"></i> Simular Passagem: Estande UISA
+                <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200 text-xs font-bold">
+                  <button onclick="definirVelocidadePlayback(1)" id="btn-speed-1" class="px-2 py-1 rounded-lg bg-white text-slate-900 shadow-2xs">1x</button>
+                  <button onclick="definirVelocidadePlayback(2)" id="btn-speed-2" class="px-2 py-1 rounded-lg text-slate-500 hover:text-slate-800">2x</button>
+                  <button onclick="definirVelocidadePlayback(4)" id="btn-speed-4" class="px-2 py-1 rounded-lg text-slate-500 hover:text-slate-800">4x</button>
+                </div>
+                <button onclick="simularPassagemAoVivo('CAM-PRACA-08')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
+                  <i class="fa-solid fa-camera text-teal-400"></i> Simular: Praça Central
+                </button>
+                <button onclick="simularPassagemAoVivo('CAM-ILHA-02')" class="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
+                  <i class="fa-solid fa-camera text-white"></i> Simular: Estande UISA
                 </button>
               </div>
             </div>
@@ -8476,12 +8494,15 @@
                 </div>
               </div>
 
-              <!-- Miniatura da Evidência Fotográfica Segura -->
+              <!-- Miniatura da Evidência Fotográfica Segura (Abre Modal Pericial) -->
               <div class="shrink-0 flex items-center gap-2">
-                <a href="${cp.snapshotUrl}" target="_blank" class="block w-24 aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-300 shadow-2xs hover:opacity-90 transition relative group" title="Ver Evidência com Hash SHA-256">
-                  <img src="${cp.snapshotUrl}" alt="Snapshot" class="w-full h-full object-cover">
-                  <span class="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-black/80 text-[8px] font-mono text-white">SHA-256</span>
-                </a>
+                <div onclick="abrirModalInspecaoForense(${idx})" class="block w-28 aspect-video rounded-xl overflow-hidden bg-slate-900 border-2 border-slate-300 hover:border-rose-500 shadow-xs hover:opacity-95 transition cursor-pointer relative group" title="Clique para Abrir o Laudo Pericial de Alta Resolução">
+                  <img src="${cp.snapshotUrl}" alt="Snapshot" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                  <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-black/80 text-[8px] font-mono text-emerald-400 font-bold">${(cp.confiancaMatch*100).toFixed(1)}%</span>
+                  <span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-black/80 text-[8px] font-mono text-white flex items-center gap-1">
+                    <i class="fa-solid fa-expand text-[7px]"></i> SHA-256
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -8504,14 +8525,16 @@
       const checkpoints = dadosPessoaJornada.trajetoria || [];
       if (checkpoints.length < 2) return;
 
-      // Montar a linha SVG
+      // Montar a linha SVG em formato numérico padrão W3C (0-100) para eliminar erros de sintaxe
       let pontosStr = '';
       checkpoints.forEach(cp => {
-        const x = cp.coordenadas.x;
-        const y = cp.coordenadas.y;
-        pontosStr += `${x}%,${y}% `;
+        const x = Number(cp.coordenadas.x);
+        const y = Number(cp.coordenadas.y);
+        pontosStr += `${x},${y} `;
       });
 
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('preserveAspectRatio', 'none');
       svg.innerHTML = `
         <defs>
           <linearGradient id="trajetoria-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -8519,32 +8542,147 @@
             <stop offset="50%" stop-color="#06b6d4" />
             <stop offset="100%" stop-color="#f43f5e" />
           </linearGradient>
-          <marker id="seta-trajetoria" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e" />
-          </marker>
         </defs>
-        <polyline points="${pontosStr.trim()}" fill="none" stroke="url(#trajetoria-gradient)" stroke-width="3" stroke-dasharray="6,4" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse" />
+        <polyline points="${pontosStr.trim()}" fill="none" stroke="url(#trajetoria-gradient)" stroke-width="0.5" stroke-dasharray="1.2,0.8" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse" />
       `;
 
-      // Montar os nós numerados sobre o mapa
+      // Renderizar nós circulares com horário
       containerNodes.innerHTML = checkpoints.map((cp, idx) => {
+        const x = cp.coordenadas.x;
+        const y = cp.coordenadas.y;
         const isUltimo = idx === checkpoints.length - 1;
-        const statusCor = isUltimo ? 'bg-rose-600 ring-4 ring-rose-400/50 animate-bounce' : 'bg-slate-900 border-2 border-white';
+        const cor = isUltimo ? 'bg-rose-600 ring-4 ring-rose-200' : 'bg-slate-900 ring-2 ring-white';
 
         return `
-          <div class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20" style="left: ${cp.coordenadas.x}%; top: ${cp.coordenadas.y}%;" onclick="mostrarTooltipPontoTrajetoria(event, ${idx})">
-            <!-- Badge do Nó -->
-            <div class="w-6 h-6 rounded-full ${statusCor} text-white font-bold text-[10px] flex items-center justify-center shadow-lg">
-              ${cp.ordem}
+          <div onclick="abrirModalInspecaoForense(${idx})" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20" style="left: ${x}%; top: ${y}%;">
+            <div class="relative flex items-center justify-center">
+              <div class="w-6 h-6 rounded-full ${cor} text-white font-bold text-[10px] flex items-center justify-center shadow-lg transition-transform group-hover:scale-125">
+                ${cp.ordem}
+              </div>
+              <div class="absolute top-7 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-slate-900/90 text-[9px] font-mono text-white pointer-events-none shadow-md border border-slate-700">
+                ${cp.horario}
+              </div>
             </div>
-            <!-- Horário abaixo do nó -->
-            <span class="absolute top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[8px] whitespace-nowrap shadow font-bold">
-              ${cp.horario}
-            </span>
           </div>
         `;
       }).join('');
     }
+
+    // --- REPRODUÇÃO ANIMADA PASSO A PASSO DA ROTA NO MAPA (PLAYBACK SIMULATOR) ---
+    let timerPlaybackRota = null;
+    let indicePassoPlayback = 0;
+    let velocidadePlaybackMs = 1500; // 1x = 1.5s por nó
+
+    function definirVelocidadePlayback(multiplicador) {
+      velocidadePlaybackMs = Math.round(1500 / multiplicador);
+      [1, 2, 4].forEach(m => {
+        const btn = document.getElementById('btn-speed-' + m);
+        if (btn) {
+          if (m === multiplicador) {
+            btn.className = "px-2 py-1 rounded-lg bg-white text-slate-900 shadow-2xs font-bold";
+          } else {
+            btn.className = "px-2 py-1 rounded-lg text-slate-500 hover:text-slate-800";
+          }
+        }
+      });
+    }
+
+    function iniciarReproducaoRota() {
+      if (timerPlaybackRota) {
+        clearInterval(timerPlaybackRota);
+        timerPlaybackRota = null;
+        const lbl = document.getElementById('lbl-btn-playback');
+        if (lbl) lbl.innerText = 'Reproduzir Rota no Mapa';
+        const marker = document.getElementById('marcador-playback-avatar');
+        if (marker) marker.classList.add('hidden');
+        return;
+      }
+
+      if (!dadosPessoaJornada || !dadosPessoaJornada.trajetoria || dadosPessoaJornada.trajetoria.length === 0) return;
+
+      alternarSubAbaCamera('mapa');
+      focarTrajetoriaPessoaNoMapa();
+
+      const checkpoints = dadosPessoaJornada.trajetoria;
+      const marker = document.getElementById('marcador-playback-avatar');
+      const img = document.getElementById('marcador-playback-img');
+      const badge = document.getElementById('marcador-playback-badge');
+      const lbl = document.getElementById('lbl-btn-playback');
+
+      if (img) img.src = dadosPessoaJornada.fotoCadastrada;
+      if (lbl) lbl.innerText = 'Pausar Reprodução';
+      if (marker) marker.classList.remove('hidden');
+
+      indicePassoPlayback = 0;
+
+      function moverParaProximoPasso() {
+        if (indicePassoPlayback >= checkpoints.length) {
+          clearInterval(timerPlaybackRota);
+          timerPlaybackRota = null;
+          if (lbl) lbl.innerText = 'Reproduzir Novamente';
+          return;
+        }
+
+        const cp = checkpoints[indicePassoPlayback];
+        if (marker) {
+          marker.style.left = cp.coordenadas.x + '%';
+          marker.style.top = cp.coordenadas.y + '%';
+        }
+        if (badge) badge.innerText = 'P' + cp.ordem;
+
+        // Feedback toast operacional
+        const toast = document.createElement('div');
+        toast.className = 'fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-2 rounded-xl text-xs shadow-xl border border-rose-500/50 flex items-center gap-2 animate-bounce';
+        toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> ${dadosPessoaJornada.nome} detectado em <strong>${cp.cameraCodigo}</strong> (${cp.cameraNome}) às ${cp.horario}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+
+        indicePassoPlayback++;
+      }
+
+      moverParaProximoPasso();
+      timerPlaybackRota = setInterval(moverParaProximoPasso, velocidadePlaybackMs);
+    }
+
+    // --- MODAL DE INSPEÇÃO PERICIAL FORENSE ---
+    let checkpointForenseAtual = null;
+
+    function abrirModalInspecaoForense(checkpointIndex) {
+      if (!dadosPessoaJornada || !dadosPessoaJornada.trajetoria) return;
+      const cp = dadosPessoaJornada.trajetoria[checkpointIndex] || dadosPessoaJornada.trajetoria[0];
+      checkpointForenseAtual = cp;
+
+      const modal = document.getElementById('modal-inspecao-forense-facial');
+      if (!modal) return;
+
+      document.getElementById('modal-forense-img').src = cp.snapshotUrl;
+      document.getElementById('modal-forense-camera-codigo').innerText = cp.cameraCodigo + ' · ' + cp.cameraNome;
+      document.getElementById('modal-forense-horario').innerText = cp.horario + ' BRT';
+      document.getElementById('modal-forense-match-score').innerText = (cp.confiancaMatch * 100).toFixed(1) + '%';
+      document.getElementById('modal-forense-nome').innerText = dadosPessoaJornada.nome;
+      document.getElementById('modal-forense-cargo').innerText = dadosPessoaJornada.cargo + ' · ' + dadosPessoaJornada.empresa;
+      document.getElementById('modal-forense-matricula').innerText = dadosPessoaJornada.matricula;
+      document.getElementById('modal-forense-perfil-acesso').innerText = dadosPessoaJornada.perfilAcesso || 'VIP / Homologado';
+      document.getElementById('modal-forense-setor').innerText = cp.setor;
+      document.getElementById('modal-forense-liveness').innerText = cp.liveness || '99.9% Humano Real (Anti-Spoofing OK)';
+      document.getElementById('modal-forense-nsr').innerText = cp.nsr || 'REP-P Sincronizado Instantaneamente';
+      document.getElementById('modal-forense-temp').innerText = cp.temp || '36.6°C';
+      document.getElementById('modal-forense-sha').innerText = cp.hashSha256;
+      document.getElementById('modal-forense-descricao').innerText = cp.descricaoForense || 'Detecção facial auditável realizada com algoritmo de inferência biométrica ultra-acurada.';
+
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalInspecaoForense() {
+      const modal = document.getElementById('modal-inspecao-forense-facial');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function despacharWhatsAppEvidenciaModal() {
+      if (!checkpointForenseAtual || !dadosPessoaJornada) return;
+      alert(`[DESPACHO ULTRA WHATSAPP] Laudo Forense de ${dadosPessoaJornada.nome} na câmera ${checkpointForenseAtual.cameraCodigo} enviado com sucesso com hash SHA-256 e evidência auditável.`);
+    }
+
 
     function toggleVisibilidadeTrajetoria(ativo) {
       visibilidadeTrajetoriaAtiva = ativo;
@@ -10774,5 +10912,146 @@
   </div>
 
   <script src="/js/planta-gestao-venda.js"></script>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL PERICIAL DE EVIDÊNCIA FACIAL AUDITÁVEL (ULTRA FORENSIC INSPECTION)  -->
+  <!-- ========================================================================= -->
+  <div id="modal-inspecao-forense-facial" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 font-bold text-lg shadow-2xs">
+            <i class="fa-solid fa-microscope"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900">Laudo Pericial de Reconhecimento Facial Auditável</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ICP-Brasil Auditado</span>
+            </div>
+            <p class="text-xs text-slate-500">Inspeção biométrica detalhada com metadados forenses e validação de vivacidade (Anti-Spoofing).</p>
+          </div>
+        </div>
+        <button onclick="fecharModalInspecaoForense()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Corpo do Modal Forense -->
+      <div class="p-6 space-y-6 max-h-[75vh] overflow-y-auto custom-scroll">
+        
+        <!-- Frame Principal CCTV em Alta Definição -->
+        <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-950 shadow-md">
+          <img id="modal-forense-img" src="/assets/evidence_store/jornada_rodrigo_01_catraca.jpg" alt="Frame Forense" class="w-full h-auto object-contain">
+          
+          <div class="absolute top-3 left-3 flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-md text-white font-mono text-xs border border-white/20 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+              <span id="modal-forense-camera-codigo">CAM-STAFF-07</span>
+            </span>
+            <span id="modal-forense-horario" class="px-2 py-1 rounded-lg bg-black/70 text-slate-300 font-mono text-[11px]">08:14:22.104 BRT</span>
+          </div>
+
+          <div class="absolute bottom-3 right-3 flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-bold">
+              <i class="fa-solid fa-fingerprint"></i> FaceMatch v4.2: <span id="modal-forense-match-score">99.8%</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Grade de Metadados Periciais & Checklist Forense -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- Painel 1: Dados do Sujeito Identificado -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-id-card text-teal-600"></i> Identificação Biométrica Cadastral
+            </h4>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Nome Completo:</span>
+                <strong id="modal-forense-nome" class="text-slate-900">Rodrigo Ribeiro Gonçalves</strong>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Cargo & Organização:</span>
+                <span id="modal-forense-cargo" class="text-slate-800 font-medium">Diretor de Operações (UISA)</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Matrícula Funcional:</span>
+                <span id="modal-forense-matricula" class="font-mono text-slate-800 font-bold">UISA-0892106</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Classificação de Acesso:</span>
+                <span id="modal-forense-perfil-acesso" class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">Acesso Total VIP + Técnico</span>
+              </div>
+              <div class="flex justify-between py-1">
+                <span class="text-slate-500">Setor & Câmera:</span>
+                <span id="modal-forense-setor" class="text-slate-800 font-medium">Portaria Staff & Credenciamento</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Painel 2: Checklist Forense & Criptográfico -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-shield-check text-rose-600"></i> Auditoria Técnica & Conformidade Legal
+            </h4>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Teste de Vivacidade (Liveness):</span>
+                <strong id="modal-forense-liveness" class="text-emerald-700 font-bold">99.9% Humano Real (Anti-Spoofing OK)</strong>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Vetor Biométrico:</span>
+                <span class="font-mono text-[10px] text-slate-700">Embedding 512-d (Cosine: 0.082)</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Ponto REP-P (Portaria 671):</span>
+                <span id="modal-forense-nsr" class="font-mono text-emerald-800 font-bold">NSR-892106-MT (Homologado)</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200/60">
+                <span class="text-slate-500">Temperatura Facial:</span>
+                <span id="modal-forense-temp" class="text-slate-800 font-bold">36.6°C (Normal)</span>
+              </div>
+              <div class="py-1">
+                <span class="text-slate-500 block mb-0.5">Assinatura SHA-256 (Evidence Store):</span>
+                <code id="modal-forense-sha" class="text-[10px] bg-slate-200/70 px-1.5 py-0.5 rounded text-slate-800 block truncate font-mono">ab03a258485eb6b476f9e82c5f11e9a3c9b7e4f1a2d3c4e5f6a7b8c9d0e1f2a3</code>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Descrição Pericial do Ponto -->
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-info text-amber-600 mt-0.5 shrink-0"></i>
+          <div>
+            <strong class="font-bold">Observação Pericial:</strong>
+            <p id="modal-forense-descricao" class="mt-0.5 text-amber-800 leading-relaxed">Registro capturado com iluminação natural adequada e calibração de 30 FPS. O sujeito manteve olhar frontal para a lente durante 1,8 segundos, garantindo extração de alta fidelidade dos 68 pontos biométricos faciais.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé de Ações do Modal Forense -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <i class="fa-solid fa-lock text-emerald-600"></i>
+          <span>Evidência imutável gravada no Cloud Storage seguro.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="despacharWhatsAppEvidenciaModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm"></i> Despachar Laudo via WhatsApp
+          </button>
+          <button onclick="fecharModalInspecaoForense()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition">
+            Fechar
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </body>
 </html>
