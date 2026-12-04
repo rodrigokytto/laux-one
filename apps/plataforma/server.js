@@ -1648,6 +1648,135 @@ routes.forEach((route) => {
 });
 
 // Fallback SPA
+
+// ==============================================================================
+// 5. MÓDULOS AVANÇADOS: ERP CONSOLIDADO, ORÇAMENTO ESTANDE FÁCIL & AFD PONTOCLICK
+// ==============================================================================
+
+// DRE Consolidado Grupo Laux Brasil
+app.get('/api/erp/dre', (req, res) => {
+  res.status(200).json({
+    sucesso: true,
+    circuito: 'Circuito Feiras Agro 2027',
+    feiras: ['Show Safra MT 2027', 'Agrishow 2027', 'Parecis SuperAgro 2027', 'Exposul 2027'],
+    consolidado: {
+      receitaBruta: 8950000.00,
+      impostosDeducoes: 805500.00,
+      receitaLiquida: 8144500.00,
+      custosOperacionaisMontagem: 4210000.00,
+      lucroBruto: 3934500.00,
+      despesasGeraisAdministrativas: 980000.00,
+      ebitda: 2954500.00,
+      margemEbitda: '36.3%',
+      lucroLiquido: 2363600.00
+    },
+    porEmpresa: {
+      lxBr: {
+        nome: 'LX BR Construtora de Estandes',
+        receita: 5450000.00,
+        estandesConstruidos: 32,
+        ticketMedio: 170312.50,
+        margem: '38.5%'
+      },
+      estandeFacil: {
+        nome: 'Estande Fácil Soluções Modulares',
+        receita: 2150000.00,
+        estandesModulares: 85,
+        ticketMedio: 25294.12,
+        margem: '42.0%'
+      },
+      hubEv: {
+        nome: 'Hub EV Inteligência & Credenciamento',
+        receita: 1350000.00,
+        eventosAtendidos: 4,
+        catracasAtivas: 24,
+        margem: '49.1%'
+      }
+    }
+  });
+});
+
+// Calculadora e Orçamento Online Estande Fácil
+app.post('/api/estandefacil/orcamento', (req, res) => {
+  const { areaM2, acabamento, moveis, tv, arCondicionado } = req.body;
+  const area = areaM2 || 36;
+  const precoBaseM2 = 250.0;
+  let subtotal = area * precoBaseM2;
+
+  if (acabamento === 'premium') subtotal += area * 80.0;
+  if (moveis) subtotal += 1200.0;
+  if (tv) subtotal += 850.0;
+  if (arCondicionado) subtotal += 1600.0;
+
+  const descontoSicrediPix = subtotal * 0.05;
+  const totalAVista = subtotal - descontoSicrediPix;
+  const parcela6x = subtotal / 6;
+
+  res.status(200).json({
+    sucesso: true,
+    areaM2: area,
+    subtotal: subtotal.toFixed(2),
+    descontoSicrediPix: descontoSicrediPix.toFixed(2),
+    totalAVistaSicredi: totalAVista.toFixed(2),
+    parcelamentoBoleto: {
+      parcelas: 6,
+      valorParcela: parcela6x.toFixed(2),
+      taxaJuros: '0.0% (Cooperativa Sicredi 0748)'
+    },
+    prazoMontagemHoras: 48,
+    artInclusa: true
+  });
+});
+
+// Arquivo Fonte de Dados (AFD) PontoClick Portaria 671 MTE
+app.get('/api/ponto/exportar-afd', (req, res) => {
+  const dataHoje = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const cabecalho = `00000000011148829100001440000000000000GRUPO LAUX BRASIL LTDA        000000000000000001${dataHoje}0700${dataHoje}1900${dataHoje}1400`;
+  const registro1 = `00000000021041220260705004891283100RODRIGO RIBEIRO GONCALVES      74820260010000000000000000000000`;
+  const registro2 = `00000000031041220260710021984510133CARLOS EDUARDO SILVA          74820260020000000000000000000000`;
+  const trailer = `999999999999999000000000000003`;
+  const afdTexto = `${cabecalho}\n${registro1}\n${registro2}\n${trailer}`;
+
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="AFD_PontoClick_Portaria671_LauxOne.txt"');
+  res.status(200).send(afdTexto);
+});
+
+// Espelho da Nota Fiscal Eletrônica de Serviço (NFS-e)
+app.get('/api/fiscal/nfs-e', (req, res) => {
+  res.status(200).json({
+    sucesso: true,
+    numeroNfse: '2026000000011409',
+    serie: 'E',
+    codigoVerificacao: '748B-99A1-2026-MT',
+    dataEmissao: '04/12/2026 10:30:15',
+    prestador: {
+      razaoSocial: 'GRUPO LAUX BRASIL LTDA',
+      cnpj: '14.882.910/0001-44',
+      inscricaoMunicipal: '48.912-0',
+      municipio: 'Lucas do Rio Verde - MT'
+    },
+    tomador: {
+      razaoSocial: 'AGRO SAFRA MT S/A',
+      cnpj: '14.882.910/0001-44',
+      municipio: 'Lucas do Rio Verde - MT'
+    },
+    servico: {
+      discriminacao: 'Serviços especializados de montagem de estande comercial e arquitetura efêmera no Show Safra MT 2027. Lote ILHA-01 (150 m²). ART CREA-MT nº 2026-11409-MT.',
+      valorServicos: 89500.00,
+      aliquotaIss: 3.0,
+      valorIss: 2685.00,
+      retencoesFederais: {
+        pis: 581.75,
+        cofins: 2685.00,
+        csll: 895.00,
+        irrf: 1342.50
+      },
+      valorLiquido: 81310.75
+    }
+  });
+});
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });

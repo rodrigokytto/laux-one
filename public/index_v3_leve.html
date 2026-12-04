@@ -138,8 +138,13 @@
     }
 
     // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
+    function abrirModalBoletoSicredi(valor, descricao) {
+      if (valor) {
+        const elValor = document.getElementById('boleto-valor-documento');
+        if (elValor) elValor.innerText = 'R$ ' + Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+      }
+      const m = document.getElementById('modal-boleto-sicredi');
+      if (m) m.classList.remove('hidden');
     }
     function fecharModalBoletoSicredi() {
       document.getElementById('modal-boleto-sicredi').classList.add('hidden');
@@ -655,8 +660,13 @@
     }
 
     // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
+    function abrirModalBoletoSicredi(valor, descricao) {
+      if (valor) {
+        const elValor = document.getElementById('boleto-valor-documento');
+        if (elValor) elValor.innerText = 'R$ ' + Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+      }
+      const m = document.getElementById('modal-boleto-sicredi');
+      if (m) m.classList.remove('hidden');
     }
     function fecharModalBoletoSicredi() {
       document.getElementById('modal-boleto-sicredi').classList.add('hidden');
@@ -908,8 +918,13 @@
     }
 
     // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
+    function abrirModalBoletoSicredi(valor, descricao) {
+      if (valor) {
+        const elValor = document.getElementById('boleto-valor-documento');
+        if (elValor) elValor.innerText = 'R$ ' + Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+      }
+      const m = document.getElementById('modal-boleto-sicredi');
+      if (m) m.classList.remove('hidden');
     }
     function fecharModalBoletoSicredi() {
       document.getElementById('modal-boleto-sicredi').classList.add('hidden');
@@ -1965,6 +1980,46 @@
               </div>
             </div>
 
+            
+            <!-- Opcionais de Tecnologia & Mobiliário -->
+            <div class="space-y-2 pt-2">
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Pacotes Opcionais de Tecnologia & Conforto</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" id="ef-check-tv" onchange="calcularOrcamentoEstandeFacil()" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">Smart TV 55" 4K</div>
+                      <div class="text-[10px] text-slate-500">Com suporte de pedestal</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold text-slate-700">+ R$ 850,00</span>
+                </label>
+
+                <label class="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" id="ef-check-moveis" onchange="calcularOrcamentoEstandeFacil()" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">Kit Bistrô & Balcão</div>
+                      <div class="text-[10px] text-slate-500">Mesa, banquetas e tranca</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold text-slate-700">+ R$ 1.200,00</span>
+                </label>
+
+                <label class="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-between cursor-pointer transition">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" id="ef-check-ar" onchange="calcularOrcamentoEstandeFacil()" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                    <div>
+                      <div class="text-xs font-bold text-slate-800">Climatizador Split</div>
+                      <div class="text-[10px] text-slate-500">12.000 BTUs silencioso</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold text-slate-700">+ R$ 1.600,00</span>
+                </label>
+              </div>
+            </div>
+
             <!-- Resumo Financeiro do Estande Fácil -->
             <div class="p-4 rounded-xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -1972,9 +2027,7 @@
                 <div class="text-2xl font-black" id="preco-modular">R$ 6.900,00</div>
                 <p class="text-[11px] text-slate-400">Parcelamento em até 3x sem juros no Pix ou Cartão</p>
               </div>
-              <button class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
-                Reservar Estande Modular
-              </button>
+              <button onclick="contratarEstandeFacil()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-2"><i class="fa-solid fa-file-signature"></i> Reservar Estande & Gerar Sicredi</button>
             </div>
 
           </div>
@@ -2358,7 +2411,7 @@
                     <button onclick="alert('Baixando XML da NFS-e 2026/0941...');" class="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 transition" title="Baixar XML">
                       <i class="fa-solid fa-code text-xs"></i>
                     </button>
-                    <button onclick="alert('Baixando DANFSE da NFS-e 2026/0941 em PDF...');" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center gap-1.5">
+                    <button onclick="abrirModalNFSe();" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition flex items-center gap-1.5">
                       <i class="fa-solid fa-file-pdf"></i> PDF
                     </button>
                   </div>
@@ -5509,7 +5562,20 @@
           }
         }
       });
-      document.getElementById('preco-modular').innerText = "R$ " + preco.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+      window.metragemModularAtual = m;
+      window.precoModularBase = preco;
+      let total = preco;
+      if (document.getElementById('ef-check-tv')?.checked) total += 850;
+      if (document.getElementById('ef-check-moveis')?.checked) total += 1200;
+      if (document.getElementById('ef-check-ar')?.checked) total += 1600;
+      window.valorTotalModularAtual = total;
+      document.getElementById('preco-modular').innerText = "R$ " + total.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    }
+
+    function contratarEstandeFacil() {
+      const v = window.valorTotalModularAtual || 6900;
+      const m = window.metragemModularAtual || 18;
+      abrirModalBoletoSicredi(v, `Estande Fácil Modular ${m}m² · Show Safra MT 2027`);
     }
 
             function mostrarDetalheLote(lote, metragem, preco, status) {
@@ -5940,8 +6006,13 @@
     }
 
     // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
+    function abrirModalBoletoSicredi(valor, descricao) {
+      if (valor) {
+        const elValor = document.getElementById('boleto-valor-documento');
+        if (elValor) elValor.innerText = 'R$ ' + Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+      }
+      const m = document.getElementById('modal-boleto-sicredi');
+      if (m) m.classList.remove('hidden');
     }
     function fecharModalBoletoSicredi() {
       document.getElementById('modal-boleto-sicredi').classList.add('hidden');
@@ -7350,7 +7421,7 @@
           </div>
           <div>
             <span class="text-slate-400 block text-[9px] uppercase font-bold">Valor do Documento</span>
-            <span class="font-bold text-emerald-700 text-sm">R$ 14.850,00</span>
+            <span id="boleto-valor-documento" class="font-bold text-emerald-700 text-sm">R$ 14.850,00</span>
           </div>
           <div>
             <span class="text-slate-400 block text-[9px] uppercase font-bold">Desconto Pontualidade</span>
@@ -7851,6 +7922,291 @@
       <button onclick="fecharModalTotemCheckin()" class="text-xs font-bold text-slate-400 hover:text-slate-600">
         Voltar ao Painel Administrativo
       </button>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: ABERTURA COMPLETA DE ORDEM DE SERVIÇO (O.S.)                       -->
+  <!-- ========================================================================= -->
+  <div id="modal-nova-os" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-wrench"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Abertura de Chamado Técnico (O.S.)</h2>
+            <p class="text-xs text-slate-500">Hub EV Manutenção · Show Safra MT 2027</p>
+          </div>
+        </div>
+        <button onclick="fecharModalNovaOS()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submeterNovaOS(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tipo de Serviço Necessário *:</label>
+          <select id="nova-os-tipo" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800">
+            <option value="Elétrica Trifásica 30 kVA">Elétrica Trifásica 30 kVA (Disjuntor DR)</option>
+            <option value="Ponto Hidráulico Extra">Ponto de Água & Esgoto (Copa/Pia)</option>
+            <option value="Marcenaria & Ajuste de Testeira">Marcenaria, Fechadura & Testeira</option>
+            <option value="Limpeza Fina & Polimento de Piso">Limpeza Fina, Tablado & Polimento</option>
+            <option value="Climatização & Split 24.000 BTUs">Ar-Condicionado & Dreno de Condensado</option>
+            <option value="Link de Internet Fibra Óptica 500MB">Conexão Fibra Dedicada para Estande</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Lote / Estande *:</label>
+            <select id="nova-os-lote" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800">
+              <option value="ILHA-01 (150 m²)">Lote ILHA-01 (150 m²)</option>
+              <option value="Lote A-12 (72 m²)">Lote A-12 (72 m²)</option>
+              <option value="Lote B-04 (36 m²)">Lote B-04 (36 m²)</option>
+              <option value="Lote C-08 (18 m²)">Lote C-08 (18 m²)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Prioridade Operacional:</label>
+            <select id="nova-os-prioridade" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800">
+              <option value="ALTA">Alta (SLA 1h · Canteiro)</option>
+              <option value="EMERGENCIAL">Emergencial (SLA 30min)</option>
+              <option value="MEDIA">Média (SLA 2h)</option>
+              <option value="AGENDADA">Agendada (Pós-Montagem)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Descrição Detalhada do Pedido *:</label>
+          <textarea id="nova-os-desc" rows="3" required placeholder="Ex: Solicito acoplamento de tomada industrial 380V para carregamento de pulverizador agrícola e revisão de disjuntor." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+        </div>
+
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-900 text-[11px] flex items-center gap-2">
+          <i class="fa-brands fa-whatsapp text-emerald-700 text-base"></i>
+          <span>O eletricista e encarregado de plantão receberão notificação imediata com geolocalização do estande via <strong>WhatsApp Cloud API</strong>.</span>
+        </div>
+
+        <div class="flex gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="fecharModalNovaOS()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i> Abrir & Despachar O.S.
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: ESPELHO DA NOTA FISCAL ELETRÔNICA DE SERVIÇOS (NFS-e)              -->
+  <!-- ========================================================================= -->
+  <div id="modal-nfse-espelho" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Nota Fiscal de Serviços Eletrônica (NFS-e)</h2>
+            <p class="text-xs text-slate-500">Prefeitura Municipal de Lucas do Rio Verde - MT · SEFAZ-MT</p>
+          </div>
+        </div>
+        <button onclick="fecharModalNFSe()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Espelho da Nota Fiscal -->
+      <div class="p-5 bg-white border-2 border-slate-300 rounded-xl space-y-4 text-xs font-mono text-slate-800">
+        <!-- Cabeçalho NFS-e -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 border-b-2 border-slate-800 text-center sm:text-left">
+          <div>
+            <div class="text-[10px] font-bold text-slate-500 uppercase">MUNICÍPIO DE LUCAS DO RIO VERDE - ESTADO DE MATO GROSSO</div>
+            <div class="text-sm font-black text-slate-900">NOTA FISCAL ELETRÔNICA DE SERVIÇO - NFS-e</div>
+            <div class="text-[10px] text-slate-600">RPS Nº 2026-11409 · Série E · Emissão: 04/12/2026 10:30:15</div>
+          </div>
+          <div class="text-right sm:text-right">
+            <div class="text-xs font-black text-emerald-800">Nº 2026000000011409</div>
+            <div class="text-[10px] text-slate-500">Cód. Verificação: <strong>748B-99A1-2026-MT</strong></div>
+          </div>
+        </div>
+
+        <!-- Prestador & Tomador -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2 border-b border-slate-200 text-[11px]">
+          <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-900 uppercase">PRESTADOR DE SERVIÇOS:</div>
+            <div><strong>GRUPO LAUX BRASIL LTDA</strong></div>
+            <div>CNPJ: 14.882.910/0001-44 · IM: 48.912-0</div>
+            <div>Av. da Produção, 1500 - Lucas do Rio Verde - MT</div>
+          </div>
+          <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
+            <div class="font-bold text-slate-900 uppercase">TOMADOR DOS SERVIÇOS:</div>
+            <div><strong>AGRO SAFRA MT S/A</strong></div>
+            <div>CNPJ: 14.882.910/0001-44 · IE: ISENTO</div>
+            <div>Estande Lote ILHA-01 - Parque Show Safra MT</div>
+          </div>
+        </div>
+
+        <!-- Discriminação dos Serviços -->
+        <div class="space-y-1.5 py-1">
+          <div class="font-bold uppercase text-[11px] text-slate-900">DISCRIMINAÇÃO DOS SERVIÇOS PRESTADOS:</div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-[11px] leading-relaxed">
+            Serviços especializados de arquitetura efêmera, engenharia e montagem de estande construído de alto padrão para o Show Safra MT 2027. Lote ILHA-01 com 150 m², compreendendo estrutura metálica, marcenaria em MDF naval, piso elevado, instalação elétrica trifásica 30 kVA e testeira de 4,50m.<br>
+            <strong>Anotação de Responsabilidade Técnica: ART CREA-MT nº 2026-11409-MT</strong>.<br>
+            Liquidação efetuada via Cooperativa Sicredi 0748 com autenticação mecânica.
+          </div>
+        </div>
+
+        <!-- Valores e Tributos -->
+        <div class="p-3 bg-slate-100 rounded-lg border border-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px]">
+          <div>
+            <div class="text-slate-500">VALOR BRUTO:</div>
+            <div class="font-bold text-slate-900 text-xs">R$ 89.500,00</div>
+          </div>
+          <div>
+            <div class="text-slate-500">ISSQN (3.0%):</div>
+            <div class="font-bold text-slate-900 text-xs">R$ 2.685,00</div>
+          </div>
+          <div>
+            <div class="text-slate-500">RETENÇÕES FEDERAIS:</div>
+            <div class="font-bold text-slate-900 text-xs">R$ 5.504,25</div>
+          </div>
+          <div>
+            <div class="text-emerald-700 font-bold">VALOR LÍQUIDO:</div>
+            <div class="font-black text-emerald-800 text-xs">R$ 81.310,75</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Imprimir NFS-e PDF
+        </button>
+        <button onclick="alert('Download do arquivo XML assinado com certificado ICP-Brasil concluído!');" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-download"></i> Baixar XML NFS-e
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: MANUAL DO EXPOSITOR & NORMAS TÉCNICAS (ACADEMIA DO EXPOSITOR)     -->
+  <!-- ========================================================================= -->
+  <div id="modal-manual-expositor" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Manual Oficial do Expositor · Show Safra MT 2027</h2>
+            <p class="text-xs text-slate-500">Fundação Rio Verde & Coordenação Técnica Grupo Laux Brasil</p>
+          </div>
+        </div>
+        <button onclick="fecharModalManualExpositor()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <h3 class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-clock text-indigo-600"></i> 1. Cronograma & Prazos Oficiais de Montagem:
+          </h3>
+          <p class="text-[11px] text-slate-600">
+            • <strong>Início da Montagem Pesada:</strong> 10 de Março de 2027 às 07h00.<br>
+            • <strong>Término de Entrada de Carretas & Doca:</strong> 18 de Março às 18h00.<br>
+            • <strong>Vistoria Obrigatória de Canteiro:</strong> 21 e 22 de Março.<br>
+            • <strong>Abertura dos Portões da Feira:</strong> 23 de Março de 2027 às 08h00.
+          </p>
+        </div>
+
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <h3 class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-amber-600"></i> 2. Instalações Elétricas & Disjuntor DR (NR-10):
+          </h3>
+          <p class="text-[11px] text-slate-600">
+            É terminantemente proibido o uso de fiação paralela exposta sem calha antichamas. Todos os quadros de força devem possuir dispositivo diferencial residual (DR de 30mA) e aterramento em conformidade com o laudo de SPDA do parque.
+          </p>
+        </div>
+
+        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+          <h3 class="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-ruler-combined text-emerald-600"></i> 3. Alturas Máximas de Testeiras:
+          </h3>
+          <p class="text-[11px] text-slate-600">
+            • <strong>Lotes Ilha (4 frentes):</strong> Altura máxima permitida de <strong>4,50 metros</strong>.<br>
+            • <strong>Lotes Esquina & Ponta de Ilha:</strong> Altura máxima de <strong>3,50 metros</strong>.<br>
+            • <strong>Estandes Modulares Fechados:</strong> Altura padronizada de <strong>3,00 metros</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="alert('Download do Manual do Expositor em PDF concluído!');" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-download"></i> Baixar Manual do Expositor Oficial (PDF)
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: REGISTRO BIOMÉTRICO PONTOCLICK REP-P (PORTARIA 671 MTE)           -->
+  <!-- ========================================================================= -->
+  <div id="modal-registro-ponto" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 text-center">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-fingerprint"></i>
+          </div>
+          <div class="text-left">
+            <h2 class="text-sm font-bold text-slate-900">PontoClick REP-P · Registro Biométrico</h2>
+            <p class="text-[10px] text-slate-500">Portaria 671 MTE · Cerca GPS Ativa</p>
+          </div>
+        </div>
+        <button onclick="fecharModalPonto()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Preview Câmera Biometria -->
+      <div class="relative w-48 h-48 mx-auto rounded-2xl overflow-hidden border-3 border-teal-500 shadow-md bg-slate-900">
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Selfie" class="w-full h-full object-cover">
+        <!-- Retículo Facial de Inteligência Artificial -->
+        <div class="absolute inset-0 border-2 border-emerald-400 rounded-2xl animate-pulse flex items-center justify-center">
+          <span class="text-[10px] font-mono font-bold text-emerald-400 bg-slate-900/80 px-2 py-0.5 rounded">
+            LIVENESS: 0.98 OK
+          </span>
+        </div>
+      </div>
+
+      <div class="space-y-1 text-xs">
+        <div class="font-bold text-slate-900 text-sm">Rodrigo Ribeiro Gonçalves</div>
+        <div class="text-slate-500">CPF: 048.912.831-00 · Matrícula: 1048</div>
+        <div class="text-emerald-700 font-bold text-[11px] flex items-center justify-center gap-1">
+          <i class="fa-solid fa-location-dot"></i> Dentro da Cerca GPS (Show Safra MT · Raio 3m)
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="confirmarBatidaPonto()" class="flex-1 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-check"></i> Confirmar Entrada (REP-P)
+        </button>
+        <button onclick="exportarArquivoAFD()" class="px-3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Exportar AFD Portaria 671 MTE">
+          <i class="fa-solid fa-file-code"></i> AFD
+        </button>
+      </div>
     </div>
   </div>
 
