@@ -1,0 +1,144 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  EXPOSITOR
+  ORGANIZADOR
+  FORNECEDOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum StatusFatura {
+  PENDENTE
+  PROCESSANDO
+  PAGO
+  CANCELADO
+  REEMBOLSADO
+}
+
+enum StatusEstande {
+  PLANEJAMENTO
+  PROJETO_3D
+  TABLADO_PISO
+  ESTRUTURA_COMUNICACAO
+  ELETRICA_TESTES
+  VISTORIA_FINAL
+  HOMOLOGADO
+}
+
+model User {
+  id            String       @id @default(cuid())
+  name          String?
+  email         String?      @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role         @default(EXPOSITOR)
+  empresa       String?
+  documento     String?
+  telefone      String?
+  criadoEm      DateTime     @default(now())
+  atualizadoEm  DateTime     @updatedAt
+
+  contratos     Contrato[]
+  faturas       Fatura[]
+  credenciais   Credencial[]
+}
+
+model Evento {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  nome        String
+  cidade      String
+  estado      String
+  dataInicio  DateTime
+  dataFim     DateTime
+  ativo       Boolean    @default(true)
+  lotes       Lote[]
+  contratos   Contrato[]
+}
+
+model Lote {
+  id          String     @id @default(cuid())
+  numero      String
+  setor       String
+  metragem    Float
+  valorBase   Decimal    @db.Decimal(10, 2)
+  status      String     @default("DISPONIVEL")
+  eventoId    String
+  evento      Evento     @relation(fields: [eventoId], references: [id])
+}
+
+model Contrato {
+  id          String        @id @default(cuid())
+  numero      String        @unique
+  tipo        String
+  metragem    Float
+  valorTotal  Decimal       @db.Decimal(10, 2)
+  status      String        @default("ASSINADO")
+  artCrea     String?
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  eventoId    String
+  evento      Evento        @relation(fields: [eventoId], references: [id])
+  faturas     Fatura[]
+  estande     Estande?
+}
+
+model Estande {
+  id             String         @id @default(cuid())
+  nome           String
+  contratoId     String         @unique
+  contrato       Contrato       @relation(fields: [contratoId], references: [id])
+  fase           StatusEstande  @default(PLANEJAMENTO)
+  progresso      Int            @default(0)
+  artHomologada  Boolean        @default(false)
+  cargaEletrica  String         @default("15 kVA Trifásico")
+  peDireito      Float          @default(4.5)
+}
+
+model Fatura {
+  id              String        @id @default(cuid())
+  numero          String        @unique
+  valor           Decimal       @db.Decimal(10, 2)
+  vencimento      DateTime
+  status          StatusFatura  @default(PENDENTE)
+  banco           String        @default("Sicredi (748)")
+  cooperativa     String        @default("0748")
+  pixCopiaECola   String?
+  pixQrCodeUrl    String?
+  linhaDigitavel  String?
+  contratoId      String
+  contrato        Contrato      @relation(fields: [contratoId], references: [id])
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  nfseNumero      String?
+  nfseChave       String?
+}
+
+model Credencial {
+  id          String     @id @default(cuid())
+  nome        String
+  cargo       String
+  tipoAcesso  String
+  tokenQr     String     @unique
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+  checkinEm   DateTime?
+}
+
+model OrdemServico {
+  id          String     @id @default(cuid())
+  numero      Int        @unique @default(autoincrement())
+  tipo        String
+  descricao   String
+  status      String     @default("EM_ABERTO")
+  prioridade  String     @default("MEDIA")
+  criadoEm    DateTime   @default(now())
+}

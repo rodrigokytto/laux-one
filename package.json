@@ -1,0 +1,22 @@
+{
+  "name": "laux-one",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ecossistema Digital Integrado do Grupo Laux Brasil (LX BR, Estande Fácil e Hub EV) no Google Cloud Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "db:migrate": "pnpm --filter @laux-one/db migrate",
+    "db:seed": "pnpm --filter @laux-one/db seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.5"
+  },
+  "packageManager": "pnpm@9.1.0"
+}
