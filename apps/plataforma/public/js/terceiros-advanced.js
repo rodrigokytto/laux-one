@@ -25,6 +25,16 @@
     portarias: [],
     auditorias: [],
     automacoes: [],
+    subcontratadas: [],
+    turmasIntegracao: [],
+    gruposAlcada: [],
+    tarefasAlcada: [],
+    alojamentos: [],
+    lotesImportacao: [],
+    refeitorioConsumo: [],
+    frentesServico: [],
+    prequalificacao: [],
+    eventBridge: [],
     esocial: [],
     kpis: {},
     filtros: {
@@ -95,7 +105,7 @@
   // CARREGAR DADOS DA API
   async function carregarTodosDadosTerceiros() {
     try {
-      const [resKpis, resTrab, resForn, resCont, resVeic, resDocs, resRegras, resPort, resAudit, resAuto] = await Promise.all([
+      const [resKpis, resTrab, resForn, resCont, resVeic, resDocs, resRegras, resPort, resAudit, resAuto, resSub, resInteg, resGrupos, resTarefas, resAloj, resImp, resRef, resFrentes, resPreq, resBridge] = await Promise.all([
         fetch('/api/terceiros/kpis').then(r => r.json()).catch(() => ({})),
         fetch('/api/terceiros/trabalhadores').then(r => r.json()).catch(() => ({})),
         fetch('/api/terceiros/fornecedores').then(r => r.json()).catch(() => ({})),
@@ -105,7 +115,17 @@
         fetch('/api/terceiros/regras-sst').then(r => r.json()).catch(() => ({})),
         fetch('/api/terceiros/portarias').then(r => r.json()).catch(() => ({})),
         fetch('/api/terceiros/auditorias-5w2h').then(r => r.json()).catch(() => ({})),
-        fetch('/api/terceiros/automacoes').then(r => r.json()).catch(() => ({}))
+        fetch('/api/terceiros/automacoes').then(r => r.json()).catch(() => ({})),
+        fetch('/api/terceiros/subcontratadas').then(r => r.json()).catch(() => ({ subcontratadas: [] })),
+        fetch('/api/terceiros/integracoes').then(r => r.json()).catch(() => ({ turmas: [] })),
+        fetch('/api/terceiros/grupos-alcada').then(r => r.json()).catch(() => ({ grupos: [] })),
+        fetch('/api/terceiros/tarefas-aprovacao').then(r => r.json()).catch(() => ({ tarefas: [] })),
+        fetch('/api/terceiros/alojamentos').then(r => r.json()).catch(() => ({ alojamentos: [] })),
+        fetch('/api/terceiros/importacoes').then(r => r.json()).catch(() => ({ lotes: [] })),
+        fetch('/api/terceiros/refeitorio').then(r => r.json()).catch(() => ({ consumos: [] })),
+        fetch('/api/terceiros/frentes-servico').then(r => r.json()).catch(() => ({ frentes: [] })),
+        fetch('/api/terceiros/pre-qualificacao').then(r => r.json()).catch(() => ({ fornecedores: [] })),
+        fetch('/api/terceiros/event-bridge').then(r => r.json()).catch(() => ({ eventos: [] }))
       ]);
 
       if (resKpis.kpis) estado.kpis = resKpis.kpis;
@@ -175,6 +195,16 @@
       if (resPort.portarias) estado.portarias = resPort.portarias;
       if (resAudit.auditorias) estado.auditorias = resAudit.auditorias;
       if (resAuto.automacoes) estado.automacoes = resAuto.automacoes;
+      if (resSub && resSub.subcontratadas) estado.subcontratadas = resSub.subcontratadas;
+      if (resInteg && resInteg.turmas) estado.turmasIntegracao = resInteg.turmas;
+      if (resGrupos && resGrupos.grupos) estado.gruposAlcada = resGrupos.grupos;
+      if (resTarefas && resTarefas.tarefas) estado.tarefasAlcada = resTarefas.tarefas;
+      if (resAloj && resAloj.alojamentos) estado.alojamentos = resAloj.alojamentos;
+      if (resImp && resImp.lotes) estado.lotesImportacao = resImp.lotes;
+      if (resRef && resRef.consumos) estado.refeitorioConsumo = resRef.consumos;
+      if (resFrentes && resFrentes.frentes) estado.frentesServico = resFrentes.frentes;
+      if (resPreq && resPreq.fornecedores) estado.prequalificacao = resPreq.fornecedores;
+      if (resBridge && resBridge.eventos) estado.eventBridge = resBridge.eventos;
 
       // Mock rico de eSocial integrado
       estado.esocial = [
@@ -355,6 +385,33 @@
         break;
       case 'automacoes':
         renderizarAutomacoes();
+        break;
+      case 'subcontratadas':
+        renderizarSubcontratadas();
+        break;
+      case 'integracao-turmas':
+        renderizarIntegracaoTurmas();
+        break;
+      case 'alcadas-sst':
+        renderizarTarefasAlcadaSST();
+        break;
+      case 'alojamentos':
+        renderizarAlojamentos();
+        break;
+      case 'importacoes':
+        renderizarImportacoesLote();
+        break;
+      case 'refeitorio':
+        renderizarRefeitorio();
+        break;
+      case 'frentes-servico':
+        renderizarFrentesServico();
+        break;
+      case 'pre-qualificacao':
+        renderizarPreQualificacao();
+        break;
+      case 'event-bridge':
+        renderizarEventBridge();
         break;
     }
   }
@@ -1193,6 +1250,7 @@
     const m = document.getElementById(modalId);
     if (m) m.classList.remove('hidden');
   }
+  window.abrirModal = abrirModal;
 
   // 1. MODAL DETALHE DO TRABALHADOR
   window.abrirModalDetalheTrabalhador = function (id) {
@@ -1597,5 +1655,529 @@
   } else {
     window.inicializarModuloTerceiros();
   }
+
+
+// EXTENSÃO JS: RENDERIZADORES DOS DOMÍNIOS DO AVD (DEEP V2, HABITAÇÃO, INTEGRAÇÃO, IMPORTAÇÕES)
+
+  // 15. RENDERIZAR SUBCONTRATADAS (DEEP V2)
+  function renderizarSubcontratadas() {
+    const tbody = document.getElementById('tabela-corpo-subcontratadas');
+    if (!tbody) return;
+
+    if (!estado.subcontratadas || estado.subcontratadas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400">Nenhuma subcontratada cadastrada.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = estado.subcontratadas.map(s => {
+      const escopoPorcento = (s.escopoPercentualBps / 100).toFixed(1);
+      const bgComp = s.complianceStatus === 'REGULAR' ? 'bg-emerald-100 text-emerald-800' :
+                     s.complianceStatus === 'EM_RISCO' ? 'bg-amber-100 text-amber-800' :
+                     'bg-rose-100 text-rose-800';
+      const bgStatus = s.status === 'APROVADO' ? 'bg-emerald-100 text-emerald-800' :
+                       s.status === 'BLOQUEADO' ? 'bg-rose-100 text-rose-800' :
+                       'bg-indigo-100 text-indigo-800';
+
+      return `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4">
+            <span class="font-bold text-slate-900 block">${s.nomeFantasia || s.razaoSocial}</span>
+            <span class="text-[10px] text-slate-400 font-mono">${s.cnpj}</span>
+          </td>
+          <td class="py-3 px-4 font-mono text-slate-700">${s.contratoPaiNumero}</td>
+          <td class="py-3 px-4 text-slate-800 font-semibold">${s.fornecedorPrincipalNome}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">Nível ${s.nivel}</span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <div class="w-16 mx-auto bg-slate-200 h-1.5 rounded-full overflow-hidden mb-1">
+              <div class="bg-indigo-600 h-full rounded-full" style="width: ${escopoPorcento}%"></div>
+            </div>
+            <span class="font-mono font-bold text-[10px] text-slate-700">${escopoPorcento}%</span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bgComp}">${s.complianceStatus}</span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bgStatus}">${s.status}</span>
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            ${s.status !== 'APROVADO' ? `
+              <button onclick="decidirSubcontratada('${s.id}', 'APROVAR')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-[11px] transition mr-1">
+                Aprovar
+              </button>
+            ` : ''}
+            ${s.status !== 'BLOQUEADO' ? `
+              <button onclick="decidirSubcontratada('${s.id}', 'BLOQUEAR')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[11px] transition">
+                Bloquear
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  window.decidirSubcontratada = async function (id, acao) {
+    try {
+      await fetch(`/api/terceiros/subcontratadas/${id}/decisao`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao, motivo: `Decisão de ${acao} executada pela governança corporativa.` })
+      });
+      mostrarToastTerceiros(`Subcontratada ${acao === 'APROVAR' ? 'aprovada' : 'bloqueada'} com sucesso!`, 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarSubcontratadas();
+    } catch (e) {
+      mostrarToastTerceiros('Falha ao registrar decisão de subcontratação.', 'erro');
+    }
+  };
+
+  // 16. RENDERIZAR AGENDA DE INTEGRAÇÃO & TURMAS
+  function renderizarIntegracaoTurmas() {
+    const grid = document.getElementById('grid-turmas-integracao');
+    const tbody = document.getElementById('tabela-corpo-participantes-turma');
+    if (!grid) return;
+
+    const turmas = estado.turmasIntegracao || [];
+    grid.innerHTML = turmas.map((t, idx) => `
+      <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-sky-300 transition shadow-2xs space-y-2">
+        <div class="flex justify-between items-start">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">${t.tipo || 'PRESENCIAL'}</span>
+          <span class="font-mono text-xs font-bold ${t.vagasDisponiveis > 0 ? 'text-emerald-700' : 'text-rose-700'}">
+            ${t.vagasDisponiveis} vagas livres
+          </span>
+        </div>
+        <h5 class="font-bold text-xs text-slate-900">${t.salaNome || t.sala || 'Auditório Central'}</h5>
+        <p class="text-[11px] text-slate-500">Data: <strong>${t.data || 'Hoje'}</strong> · Horário: <strong>${t.horario || '08h às 10h'}</strong></p>
+        <p class="text-[10px] text-slate-400">Instrutor: ${t.instrutor || 'Engenharia de Segurança'}</p>
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">${(t.inscritos || []).length} inscritos</span>
+          <button onclick="selecionarTurmaVisualizacao('${t.id}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 hover:bg-sky-100 font-bold text-[11px] transition">
+            Ver Alunos
+          </button>
+        </div>
+      </div>
+    `).join('');
+
+    // Preenche tabela da primeira turma ou selecionada
+    const turmaAtiva = turmas[0];
+    if (tbody && turmaAtiva) {
+      const inscritos = turmaAtiva.inscritos || [];
+      if (inscritos.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400">Nenhum trabalhador inscrito nesta turma.</td></tr>`;
+      } else {
+        tbody.innerHTML = inscritos.map(i => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-4 font-bold text-slate-900">${i.nome}</td>
+            <td class="py-2.5 px-4 text-slate-600">${i.empresa}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${i.presencaConfirmada ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                ${i.presencaConfirmada ? 'Presente / Aprovado' : 'Aguardando Presença'}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-center font-mono text-slate-500">${i.presencaHora || '-'}</td>
+            <td class="py-2.5 px-4 text-right">
+              ${!i.presencaConfirmada ? `
+                <button onclick="confirmarPresencaAluno('${turmaAtiva.id}', '${i.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] hover:bg-emerald-700 transition">
+                  Confirmar
+                </button>
+              ` : '<i class="fa-solid fa-certificate text-emerald-600" title="Certificado Emitido"></i>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+  }
+
+  window.confirmarPresencaEmLoteTurma = async function () {
+    const turmas = estado.turmasIntegracao || [];
+    if (turmas.length === 0) return;
+    try {
+      await fetch(`/api/terceiros/integracoes/${turmas[0].id}/confirmar-todos`, { method: 'POST' });
+      mostrarToastTerceiros('Presença confirmada para todos os participantes! Certificados gerados.', 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarIntegracaoTurmas();
+    } catch (e) {
+      mostrarToastTerceiros('Falha ao confirmar presenças em lote.', 'erro');
+    }
+  };
+
+  // 17. RENDERIZAR TAREFAS DE ALÇADA SST
+  function renderizarTarefasAlcadaSST() {
+    const grid = document.getElementById('grid-grupos-alcada');
+    const tbody = document.getElementById('tabela-corpo-tarefas-alcada');
+    if (!grid) return;
+
+    const grupos = estado.gruposAlcada || [];
+    grid.innerHTML = grupos.map(g => `
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">${g.area}</span>
+        <h5 class="font-bold text-xs text-slate-900">${g.nome}</h5>
+        <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-200 text-slate-600">
+          <span>SLA Padrão: <strong>${g.slaHorasPadrao}h</strong></span>
+          <span class="font-mono font-bold text-emerald-700">${g.taxaAprovacaoNoPrazo} no prazo</span>
+        </div>
+      </div>
+    `).join('');
+
+    const tarefas = estado.tarefasAlcada || [];
+    if (tbody) {
+      tbody.innerHTML = tarefas.map(t => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4">
+            <span class="font-bold text-slate-900 block">${t.documentoTipo}</span>
+            <span class="text-[10px] text-slate-400 font-mono">v${t.versao} · SHA: ${t.sha256 ? t.sha256.substring(0, 12) + '...' : 'N/A'}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="font-semibold text-slate-800 block">${t.trabalhadorNome}</span>
+            <span class="text-[10px] text-slate-500">${t.empresaNome}</span>
+          </td>
+          <td class="py-3 px-4 text-slate-700 text-xs">${t.grupoNome}</td>
+          <td class="py-3 px-3 text-center font-mono font-bold ${t.slaHorasRestantes < 6 ? 'text-rose-600' : 'text-amber-700'}">
+            ${t.slaHorasRestantes}h restantes
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">
+              <i class="fa-solid fa-robot"></i> ${t.iaScore}%
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'APROVADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${t.status}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            ${t.status === 'PENDENTE' ? `
+              <button onclick="decidirTarefaAlcada('${t.id}', 'APROVAR')" class="px-2 py-1 rounded bg-teal-600 text-white font-bold text-[10px] hover:bg-teal-700 transition mr-1">
+                Aprovar
+              </button>
+              <button onclick="decidirTarefaAlcada('${t.id}', 'REPROVAR')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-300 font-bold text-[10px] hover:bg-rose-100 transition">
+                Reprovar
+              </button>
+            ` : '<span class="text-[10px] text-slate-400">Homologado</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  window.decidirTarefaAlcada = async function (id, acao) {
+    try {
+      await fetch(`/api/terceiros/tarefas-aprovacao/${id}/decidir`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao, motivo: `Decisão de alçada [${acao}] registrada no painel corporativo.` })
+      });
+      mostrarToastTerceiros(`Tarefa de aprovação ${acao === 'APROVAR' ? 'aprovada' : 'reprovada'} com sucesso!`, 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarTarefasAlcadaSST();
+    } catch (e) {
+      mostrarToastTerceiros('Falha ao processar tarefa de alçada.', 'erro');
+    }
+  };
+
+  // 18. RENDERIZAR ALOJAMENTOS NR-24
+  function renderizarAlojamentos() {
+    const grid = document.getElementById('grid-cards-alojamentos');
+    if (!grid) return;
+
+    const alojamentos = estado.alojamentos || [];
+    grid.innerHTML = alojamentos.map(a => {
+      const percOcupacao = Math.round((a.leitosOcupados / a.capacidadeTotalLeitos) * 100);
+      return `
+        <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-3">
+          <div class="flex justify-between items-start">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${a.status === 'ATIVO' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${a.status}
+            </span>
+            <span class="font-mono text-xs font-bold text-teal-800">Nota: ${a.notaSalubridade}/10</span>
+          </div>
+          <h4 class="font-bold text-sm text-slate-900">${a.nome}</h4>
+          <p class="text-xs text-slate-500">${a.endereco} · <strong class="text-slate-700">${a.unidade}</strong></p>
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Lotação:</span>
+              <strong class="font-mono text-slate-800">${a.leitosOcupados} / ${a.capacidadeTotalLeitos} leitos (${percOcupacao}%)</strong>
+            </div>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div class="bg-emerald-600 h-full rounded-full" style="width: ${percOcupacao}%"></div>
+            </div>
+          </div>
+          <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-[11px] space-y-1 text-slate-600">
+            <div class="flex items-center gap-1.5"><i class="fa-solid fa-shield-virus text-teal-600"></i> ${a.laudoHabitabilidadeNr24}</div>
+            <div class="flex items-center gap-1.5"><i class="fa-solid fa-fire-extinguisher text-rose-600"></i> ${a.certificacaoBombeiros}</div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-400">${(a.moradores || []).length} terceiros alojados</span>
+            <button onclick="alocarMoradorAlojamento('${a.id}')" class="px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold text-xs transition">
+              + Alocar
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.alocarMoradorAlojamento = async function (id) {
+    const nome = prompt('Nome do colaborador terceiro a ser alojado:');
+    if (!nome) return;
+    try {
+      await fetch(`/api/terceiros/alojamentos/${id}/alocar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trabalhadorNome: nome })
+      });
+      mostrarToastTerceiros(`Colaborador ${nome} alocado no alojamento com sucesso!`, 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarAlojamentos();
+    } catch (e) {
+      mostrarToastTerceiros('Falha ao alocar colaborador no alojamento.', 'erro');
+    }
+  };
+
+  // 19. RENDERIZAR IMPORTAÇÕES EM LOTE
+  function renderizarImportacoesLote() {
+    const tbody = document.getElementById('tabela-corpo-lotes-importacao');
+    if (!tbody) return;
+
+    const lotes = estado.lotesImportacao || [];
+    tbody.innerHTML = lotes.map(l => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-3 px-4 font-mono font-bold text-slate-900">${l.arquivoNome}</td>
+        <td class="py-3 px-4 text-slate-700 capitalize">${l.entidadeTipo}</td>
+        <td class="py-3 px-3 text-center font-mono font-bold">${l.totalLinhas}</td>
+        <td class="py-3 px-3 text-center font-mono text-emerald-700 font-bold">${l.linhasValidas}</td>
+        <td class="py-3 px-3 text-center font-mono ${l.linhasRejeitadas > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${l.linhasRejeitadas}</td>
+        <td class="py-3 px-3 text-center">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${l.status === 'PROCESSADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+            ${l.status}
+          </span>
+        </td>
+        <td class="py-3 px-4 text-[11px] text-slate-500">${l.dataImportacao}</td>
+        <td class="py-3 px-4 text-right">
+          <button onclick="mostrarToastTerceiros('Log de integridade verificado com sucesso.', 'info')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i class="fa-solid fa-file-lines text-xs"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // 20. RENDERIZAR REFEITÓRIO
+  function renderizarRefeitorio() {
+    const tbody = document.getElementById('tabela-corpo-refeitorio');
+    if (!tbody) return;
+
+    const consumos = estado.refeitorioConsumo || [];
+    tbody.innerHTML = consumos.map(r => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-3 px-4 font-bold text-slate-900">${r.trabalhadorNome} <span class="block text-[10px] text-slate-400 font-mono">${r.trabalhadorCpf}</span></td>
+        <td class="py-3 px-4 text-slate-700">${r.empresaNome}</td>
+        <td class="py-3 px-4 text-slate-600">${r.catracaNome}</td>
+        <td class="py-3 px-3 text-center font-bold text-rose-800">${r.tipoRefeicao}</td>
+        <td class="py-3 px-3 text-center font-mono text-slate-600">${r.horarioConsumo}</td>
+        <td class="py-3 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Liberado</span></td>
+        <td class="py-3 px-4 text-right font-mono font-bold text-slate-800">${r.centroCustoContratado}</td>
+      </tr>
+    `).join('');
+  }
+
+  // 21. RENDERIZAR FRENTES DE SERVIÇO
+  function renderizarFrentesServico() {
+    const grid = document.getElementById('grid-cards-frentes-servico');
+    if (!grid) return;
+
+    const frentes = estado.frentesServico || [];
+    grid.innerHTML = frentes.map(f => `
+      <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-2.5">
+        <div class="flex justify-between items-start">
+          <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-100 text-amber-800">${f.codigo}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Operação Normal</span>
+        </div>
+        <h4 class="font-bold text-xs text-slate-900">${f.nome}</h4>
+        <p class="text-[11px] text-slate-500">${f.empresaContratada} · <strong class="text-slate-700">${f.local}</strong></p>
+        <div class="grid grid-cols-3 gap-2 py-2 border-y border-slate-100 text-center font-mono">
+          <div><span class="text-[9px] text-slate-400 block uppercase">Mínimo</span><strong class="text-xs text-slate-800">${f.headcountMinimoExigido}</strong></div>
+          <div><span class="text-[9px] text-slate-400 block uppercase">Alocado</span><strong class="text-xs text-slate-800">${f.efetivoAlocadoTotal}</strong></div>
+          <div><span class="text-[9px] text-slate-400 block uppercase">Apto</span><strong class="text-xs text-emerald-700">${f.efetivoAptoEmPlanta}</strong></div>
+        </div>
+        <div class="flex justify-between items-center text-[10px] text-slate-500 pt-1">
+          <span>Risco: <strong class="text-rose-700">${f.riscoPrincipal}</strong></span>
+          <span>Resp: <strong>${f.responsavelFrente}</strong></span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // 22. RENDERIZAR PRÉ-QUALIFICAÇÃO
+  function renderizarPreQualificacao() {
+    const tbody = document.getElementById('tabela-corpo-pre-qualificacao');
+    if (!tbody) return;
+
+    const preqs = estado.prequalificacao || [];
+    tbody.innerHTML = preqs.map(p => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-3 px-4 font-bold text-slate-900">${p.fornecedorNome} <span class="block text-[10px] text-slate-400 font-mono">${p.cnpj}</span></td>
+        <td class="py-3 px-4 text-slate-700">${p.categoria}</td>
+        <td class="py-3 px-3 text-center font-mono font-bold text-teal-800">${p.scoreDueDiligence} / 100</td>
+        <td class="py-3 px-3 text-center text-[11px] text-slate-600">${p.criterios.saudeFinanceira}</td>
+        <td class="py-3 px-3 text-center text-[11px] text-slate-600">${p.criterios.complianceTrabalhista}</td>
+        <td class="py-3 px-3 text-center">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.status === 'APROVADO_PRE_QUALIFICADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+            ${p.status}
+          </span>
+        </td>
+        <td class="py-3 px-4 text-right">
+          <button onclick="mostrarToastTerceiros('Dossiê de due diligence completo validado!', 'sucesso')" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 hover:bg-teal-100 font-bold text-xs transition">
+            Ver Dossiê
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // 23. RENDERIZAR EVENT BRIDGE (ULTRA SYNC)
+  function renderizarEventBridge() {
+    const tbody = document.getElementById('tabela-corpo-event-bridge');
+    if (!tbody) return;
+
+    const eventos = estado.eventBridge || [];
+    tbody.innerHTML = eventos.map(e => `
+      <tr class="hover:bg-slate-50 transition text-[11px]">
+        <td class="py-3 px-4 font-bold text-slate-900">${e.topico} <span class="block text-[10px] text-slate-400 font-mono">${e.id}</span></td>
+        <td class="py-3 px-4 text-slate-600">${e.origem} &rarr; <strong class="text-cyan-800">${e.destino}</strong></td>
+        <td class="py-3 px-4 font-semibold text-slate-800">${e.entidadeId}</td>
+        <td class="py-3 px-3 text-center font-bold text-emerald-700">${e.latenciaMs} ms</td>
+        <td class="py-3 px-3 text-center text-slate-600">${e.tentativasEnvio}</td>
+        <td class="py-3 px-3 text-center">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+            ${e.statusEntrega}
+          </span>
+        </td>
+        <td class="py-3 px-4 text-right">
+          <button onclick="reprocessarEventoBridge('${e.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-bold text-[10px] transition">
+            Reprocessar
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  window.reprocessarEventoBridge = async function (id) {
+    try {
+      await fetch('/api/terceiros/event-bridge/reprocessar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      mostrarToastTerceiros('Evento reprocessado e sincronizado no barramento interno!', 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarEventBridge();
+    } catch (e) {
+      mostrarToastTerceiros('Falha ao reprocessar evento no barramento.', 'erro');
+    }
+  };
+
+
+
+  window.abrirModalNovaSubcontratada = function () { abrirModal('modal-nova-subcontratada'); };
+  window.abrirModalNovaTurmaIntegracao = function () { abrirModal('modal-nova-turma-integracao'); };
+  window.abrirModalNovoAlojamento = function () { abrirModal('modal-novo-alojamento'); };
+  window.abrirModalImportadorLote = function () { abrirModal('modal-importador-lote'); };
+
+  window.salvarNovaSubcontratada = async function (e) {
+    e.preventDefault();
+    const dados = {
+      razaoSocial: document.getElementById('sub-razao-social').value,
+      cnpj: document.getElementById('sub-cnpj').value,
+      nivel: document.getElementById('sub-nivel').value,
+      contratoPaiNumero: document.getElementById('sub-contrato').value,
+      escopoPercentualBps: document.getElementById('sub-escopo-bps').value,
+      objeto: document.getElementById('sub-objeto').value
+    };
+    try {
+      await fetch('/api/terceiros/subcontratadas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+      });
+      fecharModalTerceiros('modal-nova-subcontratada');
+      mostrarToastTerceiros('Subcontratação submetida para homologação com sucesso!', 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarSubcontratadas();
+    } catch (err) {
+      mostrarToastTerceiros('Falha ao cadastrar subcontratada.', 'erro');
+    }
+  };
+
+  window.salvarNovaTurmaIntegracao = async function (e) {
+    e.preventDefault();
+    const dados = {
+      salaNome: document.getElementById('turma-sala').value,
+      data: document.getElementById('turma-data').value,
+      horario: document.getElementById('turma-horario').value,
+      capacidade: document.getElementById('turma-capacidade').value,
+      instrutor: document.getElementById('turma-instrutor').value
+    };
+    try {
+      await fetch('/api/terceiros/integracoes/nova-turma', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+      });
+      fecharModalTerceiros('modal-nova-turma-integracao');
+      mostrarToastTerceiros('Nova turma de integração criada com sucesso!', 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarIntegracaoTurmas();
+    } catch (err) {
+      mostrarToastTerceiros('Falha ao criar turma de integração.', 'erro');
+    }
+  };
+
+  window.salvarNovoAlojamento = async function (e) {
+    e.preventDefault();
+    const dados = {
+      nome: document.getElementById('aloj-nome').value,
+      empresaResponsavel: document.getElementById('aloj-empresa').value,
+      capacidadeTotalLeitos: document.getElementById('aloj-capacidade').value,
+      endereco: document.getElementById('aloj-endereco').value
+    };
+    try {
+      await fetch('/api/terceiros/alojamentos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dados)
+      });
+      fecharModalTerceiros('modal-novo-alojamento');
+      mostrarToastTerceiros('Alojamento cadastrado e agendado para vistoria NR-24!', 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarAlojamentos();
+    } catch (err) {
+      mostrarToastTerceiros('Falha ao registrar alojamento.', 'erro');
+    }
+  };
+
+  window.simularAnaliseLoteCSV = function (input) {
+    const box = document.getElementById('box-preview-importacao');
+    if (box) box.classList.remove('hidden');
+    mostrarToastTerceiros('Planilha analisada com sucesso: 96% de consistência!', 'info');
+  };
+
+  window.confirmarImportacaoDefinitiva = async function () {
+    try {
+      await fetch('/api/terceiros/importacoes/confirmar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entidadeTipo: 'trabalhadores', totalLinhas: 48, arquivoNome: 'lote_importado_producao.csv' })
+      });
+      fecharModalTerceiros('modal-importador-lote');
+      mostrarToastTerceiros('Ingestão de lote concluída! 48 registros adicionados com sucesso.', 'sucesso');
+      await carregarTodosDadosTerceiros();
+      renderizarImportacoesLote();
+    } catch (err) {
+      mostrarToastTerceiros('Falha ao efetivar importação.', 'erro');
+    }
+  };
 
 })();

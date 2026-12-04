@@ -2898,6 +2898,12 @@ total: eventosCanonicos.length,
       res.status(500).json({ sucesso: false, erro: err.message });
     }
   });
+
+  // =========================================================================
+  // 17. DOMÍNIOS AVANÇADOS ENTERPRISE (DEEP V2 / AVD / EVENT BRIDGE)
+  // =========================================================================
+  const { registrarRotasAvd } = require('./terceiros_avd_routes');
+  registrarRotasAvd(app);
 }
 
 module.exports = { registrarRotasTerceiros };

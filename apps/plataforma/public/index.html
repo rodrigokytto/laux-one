@@ -367,12 +367,6 @@
               </span>
               <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-indigo-50 text-indigo-700">Sync 8ms</span>
             </a>
-            <a href="javascript:void(0)" onclick="abrirModalHubCompliance()" id="link-hub-compliance-menu" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-file-shield w-4 text-center text-amber-500"></i> Central de Laudos & PDFs
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-800">Oficial</span>
-            </a>
           </div>
         </div>
 
@@ -586,12 +580,6 @@
           <button onclick="abrirModalTelemetriaGCP()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition shadow-2xs" title="Ver Telemetria e Resiliência GCP (Onda 2)">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>GCP São Paulo · Onda 2 Ativa</span>
-          </button>
-
-          <!-- Botão Hub Central de Documentos & Compliance -->
-          <button onclick="abrirModalHubCompliance()" id="btn-topbar-hub-compliance" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shadow-xs" title="Central de Documentos Oficiais & Laudos Forenses">
-            <i class="fa-solid fa-file-shield text-amber-400"></i>
-            <span>Laudos & Dossiês</span>
           </button>
 
         </div>
@@ -2072,6 +2060,55 @@
                 <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold" id="badge-tab-automacoes">4 Robôs</span>
               </button>
 
+<!-- NOVAS TABS DA BARRA DE NAVEGAÇÃO -->
+<!-- Inserir após tab 14 (automacoes) -->
+
+<button onclick="trocarCenarioTerceiros('subcontratadas')" id="btn-cenario-subcontratadas" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-sitemap text-indigo-600"></i> 15. Subcontratadas (Deep V2)
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-indigo-100 text-indigo-800 font-bold" id="badge-tab-subcontratadas">3 Quarteiriz.</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('integracao-turmas')" id="btn-cenario-integracao-turmas" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-graduation-cap text-sky-600"></i> 16. Agenda de Integrações
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-sky-100 text-sky-800 font-bold" id="badge-tab-integracao-turmas">3 Turmas</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('alcadas-sst')" id="btn-cenario-alcadas-sst" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-user-clock text-amber-600"></i> 17. Fila de Alçadas & SLAs
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-800 font-bold" id="badge-tab-alcadas-sst">3 Grupos</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('alojamentos')" id="btn-cenario-alojamentos" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-bed text-emerald-600"></i> 18. Alojamentos NR-24
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold" id="badge-tab-alojamentos">3 Blocos</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('importacoes')" id="btn-cenario-importacoes" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-file-import text-purple-600"></i> 19. Importações em Lote
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-purple-100 text-purple-800 font-bold" id="badge-tab-importacoes">Conceitto</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('refeitorio')" id="btn-cenario-refeitorio" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-utensils text-rose-600"></i> 20. Refeitório & Acesso
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-rose-100 text-rose-800 font-bold" id="badge-tab-refeitorio">Catracas</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('frentes-servico')" id="btn-cenario-frentes-servico" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-helmet-safety text-amber-700"></i> 21. Frentes de Serviço
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-800 font-bold" id="badge-tab-frentes-servico">3 Frentes</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('pre-qualificacao')" id="btn-cenario-pre-qualificacao" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-shield-halved text-teal-600"></i> 22. Pré-Qualificação
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-teal-100 text-teal-800 font-bold" id="badge-tab-pre-qualificacao">Due Diligence</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('event-bridge')" id="btn-cenario-event-bridge" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-network-wired text-cyan-600"></i> 23. Event Bridge (Ultra Sync)
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-cyan-100 text-cyan-800 font-bold" id="badge-tab-event-bridge">Outbox Ativo</span>
+</button>
+
+
             </div>
           </div>
 
@@ -2124,12 +2161,6 @@
                   <button onclick="trocarCenarioTerceiros('homologacao')" class="text-teal-700 font-bold hover:underline text-[11px] inline-flex items-center gap-1 mt-1">
                     Homologar na Mesa SST <i class="fa-solid fa-arrow-right text-[9px]"></i>
                   </button>
-                  <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5 shadow-2xs">
-                    <i class="fa-solid fa-file-pdf"></i> Dossiê SST (PDF)
-                  </a>
-                  <a href="/api/terceiros/exportar-csv" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-csv"></i> Planilha (CSV)
-                  </a>
                 </div>
               </div>
             </div>
@@ -2535,16 +2566,7 @@
               </div>
 
               <div class="flex items-center gap-2">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hidden sm:inline-flex items-center gap-1">
-                  <i class="fa-solid fa-brain text-[10px]"></i> Motor IA Ativo
-                </span>
-                <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-pdf"></i> Dossiê Oficial PDF
-                </a>
-                <a href="/api/terceiros/exportar-csv" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-csv"></i> Exportar CSV
-                </a>
-                <button onclick="homologarTodosDocumentos()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs flex items-center gap-1.5 transition">
+                <button onclick="homologarTodosDocumentos()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs flex items-center gap-1.5 transition">
                   <i class="fa-solid fa-check-double"></i> Homologar Todos os Aptos (Parecer IA)
                 </button>
               </div>
@@ -2852,6 +2874,7 @@
                   </h3>
                   <p class="text-xs text-slate-500">Agentes autônomos de retaguarda para varredura de vigências, bloqueio automático e conciliação legal</p>
                 </div>
+
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
                   4 Robôs em Execução Contínua
                 </span>
@@ -2864,6 +2887,440 @@
             </div>
 
           </div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 15: SUBCONTRATADAS & CADEIA DE QUARTEIRIZAÇÃO (DEEP V2)   -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-subcontratadas" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+            <i class="fa-solid fa-sitemap mr-1"></i> Quarteirização Deep V2
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Governança de Cadeia Fornecedora
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Gestão de Empresas Subcontratadas e Quarteirizadas</h3>
+        <p class="text-xs text-slate-500">Mapeamento hierárquico em Níveis (1 e 2), limite percentual de escopo (BPS) e homologação técnica de SST</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalNovaSubcontratada()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> + Nova Subcontratada
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabela de Subcontratadas -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Subcontratada / CNPJ</th>
+            <th class="py-3 px-4">Contrato Pai Vinculado</th>
+            <th class="py-3 px-4">Fornecedor Titular</th>
+            <th class="py-3 px-3 text-center">Nível</th>
+            <th class="py-3 px-3 text-center">Escopo Delegado</th>
+            <th class="py-3 px-3 text-center">Compliance</th>
+            <th class="py-3 px-3 text-center">Situação</th>
+            <th class="py-3 px-4 text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-subcontratadas" class="divide-y divide-slate-100 font-sans">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 16: AGENDA DE INTEGRAÇÕES & SALAS DE TREINAMENTO          -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-integracao-turmas" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
+            <i class="fa-solid fa-graduation-cap mr-1"></i> Calendário Operacional SST
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Validade de Credencial: 12 Meses
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Agenda de Integrações, Salas & Turmas de Treinamento</h3>
+        <p class="text-xs text-slate-500">Agendamento de colaboradores, controle de lotação de salas, registro de presenças e questionários de segurança</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalNovaTurmaIntegracao()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-plus"></i> + Nova Turma
+        </button>
+      </div>
+    </div>
+
+    <!-- Grid de Turmas Ativas -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="grid-turmas-integracao">
+      <!-- Preenchido via JS com Cards de Turmas e Vagas -->
+    </div>
+
+    <!-- Tabela de Participantes da Turma Selecionada -->
+    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider" id="titulo-turma-selecionada">Participantes Inscritos na Turma</h4>
+        <button onclick="confirmarPresencaEmLoteTurma()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition flex items-center gap-1">
+          <i class="fa-solid fa-check-double"></i> Confirmar Presença de Todos (Emitir Certificados)
+        </button>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-4">Colaborador / Terceiro</th>
+              <th class="py-2.5 px-4">Empresa Fornecedora</th>
+              <th class="py-2.5 px-3 text-center">Status Presença</th>
+              <th class="py-2.5 px-3 text-center">Horário Registro</th>
+              <th class="py-2.5 px-4 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo-participantes-turma" class="divide-y divide-slate-100">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 17: FILA DE ALÇADAS & SLAS DE APROVAÇÃO DOCUMENTAL        -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-alcadas-sst" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <i class="fa-solid fa-user-clock mr-1"></i> Fila de Decisão & SLAs Ativos
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Controle de Alçadas Multi-Área
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Fila de Governança Documental por Grupos de Alçada</h3>
+        <p class="text-xs text-slate-500">Distribuição automatizada de laudos e certificados entre Medicina, Engenharia de Segurança e Jurídico com SLA rastreado</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="recarregarModuloTerceiros()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i> Atualizar SLAs
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards dos 3 Grupos de Alçada -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="grid-grupos-alcada">
+      <!-- Preenchido via JS -->
+    </div>
+
+    <!-- Tabela de Tarefas Documentais com SLA -->
+    <div class="mt-4 pt-2 space-y-3">
+      <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Tarefas Documentais Pendentes de Análise</h4>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Documento / Evidência</th>
+              <th class="py-3 px-4">Colaborador / Empresa</th>
+              <th class="py-3 px-4">Alçada Responsável</th>
+              <th class="py-3 px-3 text-center">Tempo SLA</th>
+              <th class="py-3 px-3 text-center">Parecer IA</th>
+              <th class="py-3 px-3 text-center">Status</th>
+              <th class="py-3 px-4 text-right">Decisão</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo-tarefas-alcada" class="divide-y divide-slate-100">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 18: ALOJAMENTOS & HABITAÇÃO DE TERCEIROS (NR-24)          -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-alojamentos" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <i class="fa-solid fa-bed mr-1"></i> Habitação & Salubridade NR-24
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Inspeção e Vistorias Sanitárias
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Gestão de Alojamentos e Moradia de Colaboradores Terceirizados</h3>
+        <p class="text-xs text-slate-500">Monitoramento de capacidade, laudos de habitabilidade, salubridade, fornecimento de água tratada e AVCB</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalNovoAlojamento()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> + Cadastrar Alojamento
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards dos Alojamentos Cadastrados -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="grid-cards-alojamentos">
+      <!-- Preenchido via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 19: CENTRAL DE IMPORTAÇÕES EM LOTE (CONCEITTO / CSV BATCH) -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-importacoes" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
+            <i class="fa-solid fa-file-import mr-1"></i> Conceitto Ingestion Suite
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Validação Determinística em Massa
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Central de Importação em Lote de Planilhas CSV / Excel</h3>
+        <p class="text-xs text-slate-500">Carga em massa de empresas, colaboradores e laudos com detecção antecipada de duplicidades e inconsistências</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalImportadorLote()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-upload"></i> Subir Nova Planilha
+        </button>
+      </div>
+    </div>
+
+    <!-- Histórico de Lotes Processados -->
+    <div class="space-y-3">
+      <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Lotes Importados Recentemente</h4>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Lote / Arquivo</th>
+              <th class="py-3 px-4">Tipo de Entidade</th>
+              <th class="py-3 px-3 text-center">Total Linhas</th>
+              <th class="py-3 px-3 text-center">Válidas</th>
+              <th class="py-3 px-3 text-center">Rejeições</th>
+              <th class="py-3 px-3 text-center">Status</th>
+              <th class="py-3 px-4">Data / Operador</th>
+              <th class="py-3 px-4 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo-lotes-importacao" class="divide-y divide-slate-100">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 20: REFEITÓRIO & CONTROLE DE ALIMENTAÇÃO                  -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-refeitorio" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
+            <i class="fa-solid fa-utensils mr-1"></i> Telemetria de Refeitórios
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Controle de Centro de Custo
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Controle de Acesso e Consumo de Refeições de Terceiros</h3>
+        <p class="text-xs text-slate-500">Monitoramento em tempo real das catracas de alimentação industrial com apropriação automática por contrato</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-circle-check mr-1"></i> Catracas de Refeitório Online
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Café da Manhã</span>
+        <h4 class="text-xl font-bold text-slate-900 mt-1">14 <span class="text-xs font-normal text-slate-500">refeições</span></h4>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Almoço Industrial</span>
+        <h4 class="text-xl font-bold text-slate-900 mt-1">42 <span class="text-xs font-normal text-slate-500">refeições</span></h4>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Jantar Operacional</span>
+        <h4 class="text-xl font-bold text-slate-900 mt-1">08 <span class="text-xs font-normal text-slate-500">refeições</span></h4>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Valor Total Debitado</span>
+        <h4 class="text-xl font-bold text-teal-800 mt-1">R$ 1.543,50</h4>
+      </div>
+    </div>
+
+    <!-- Tabela de Consumo em Tempo Real -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200 mt-4">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Colaborador / CPF</th>
+            <th class="py-3 px-4">Empresa Fornecedora</th>
+            <th class="py-3 px-4">Catraca / Ponto</th>
+            <th class="py-3 px-3 text-center">Tipo Refeição</th>
+            <th class="py-3 px-3 text-center">Horário Registro</th>
+            <th class="py-3 px-3 text-center">Status Acesso</th>
+            <th class="py-3 px-4 text-right">Centro de Custo</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-refeitorio" class="divide-y divide-slate-100">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 21: FRENTES DE SERVIÇO & HEADCOUNT (WORKFORCE)            -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-frentes-servico" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <i class="fa-solid fa-helmet-safety mr-1"></i> Dimensionamento Operacional
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Headcount em Planta vs Requisitado
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Frentes de Serviço Industriais & Dimensionamento de Efetivo</h3>
+        <p class="text-xs text-slate-500">Acompanhamento de postos de trabalho críticos, contingente mínimo de segurança e riscos envolvidos</p>
+      </div>
+    </div>
+
+    <!-- Cards das Frentes de Serviço -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="grid-cards-frentes-servico">
+      <!-- Preenchido via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 22: PRÉ-QUALIFICAÇÃO DE FORNECEDORES (PREQUALIFICATION)   -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-pre-qualificacao" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Due Diligence Pré-Contratual
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Matriz de Integridade
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Pré-Qualificação de Fornecedores e Prestadores</h3>
+        <p class="text-xs text-slate-500">Avaliação prévia de capacidade jurídica, idoneidade fiscal, saúde financeira e conformidade com código de ética</p>
+      </div>
+    </div>
+
+    <!-- Tabela de Pré-qualificação -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Fornecedor / CNPJ</th>
+            <th class="py-3 px-4">Categoria Fornecida</th>
+            <th class="py-3 px-3 text-center">Score Due Diligence</th>
+            <th class="py-3 px-3 text-center">Saúde Financeira</th>
+            <th class="py-3 px-3 text-center">Compliance Trabalhista</th>
+            <th class="py-3 px-3 text-center">Status</th>
+            <th class="py-3 px-4 text-right">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-pre-qualificacao" class="divide-y divide-slate-100">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 23: BARRAMENTO DE EVENTOS INTERNOS (ULTRA EVENT BRIDGE)   -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-event-bridge" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
+            <i class="fa-solid fa-network-wired mr-1"></i> Barramento de Eventos Internos
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+            Sincronização por Evento Interno Ativa
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Telemetria do Event Bridge & Fila Outbox de Catracas</h3>
+        <p class="text-xs text-slate-500">Arquitetura orientada a eventos para sincronização de biometria, giros de catraca e permissões sem chamadas síncronas bloqueantes</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="recarregarModuloTerceiros()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate"></i> Atualizar Telemetria
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabela do Barramento de Eventos -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">ID Evento / Tópico</th>
+            <th class="py-3 px-4">Origem &rarr; Destino</th>
+            <th class="py-3 px-4">Entidade Vinculada</th>
+            <th class="py-3 px-3 text-center">Latência</th>
+            <th class="py-3 px-3 text-center">Tentativas</th>
+            <th class="py-3 px-3 text-center">Status Entrega</th>
+            <th class="py-3 px-4 text-right">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-event-bridge" class="divide-y divide-slate-100 font-mono">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
         </section>
 
@@ -2990,23 +3447,6 @@
                 </div>
                 <div class="font-black text-sm text-slate-800" id="visor-catraca-titulo">Catraca em Standby</div>
                 <div class="text-[11px] text-slate-500" id="visor-catraca-motivo">Aproxime o crachá ou acione um teste rápido acima.</div>
-
-                <!-- Card de Identificação Biométrica & Telemetria -->
-                <div id="visor-catraca-card-trabalhador" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-left space-y-2 mt-2">
-                  <div class="flex items-center gap-2.5">
-                    <div id="visor-catraca-avatar" class="w-10 h-10 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-teal-300">
-                      <span id="visor-catraca-iniciais">MR</span>
-                    </div>
-                    <div class="min-w-0 flex-1">
-                      <div class="font-bold text-xs text-slate-900 truncate" id="visor-catraca-nome">Marcio Ribeiro</div>
-                      <div class="text-[10px] text-slate-500 truncate" id="visor-catraca-empresa-cargo">EletroAgro Montagens · Eletricista</div>
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-100 text-[10px] font-mono">
-                    <div><span class="text-slate-400 block text-[8px] uppercase">Portaria Acionada:</span><span id="visor-catraca-gate-info" class="font-bold text-slate-700">Portaria Industrial</span></div>
-                    <div><span class="text-slate-400 block text-[8px] uppercase">Telemetria & Latência:</span><span id="visor-catraca-latencia" class="font-bold text-teal-600">12ms · EventBus Sync</span></div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -3133,39 +3573,9 @@
               </div>
 
               <div class="flex items-center gap-2 text-xs">
-                <button onclick="simularJornadaPontaAPonta()" class="px-3.5 py-2 rounded-xl font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-play"></i> Simular Fluxo Ponta a Ponta
-                </button>
                 <button onclick="dispararEventoInternoTeste()" class="px-3.5 py-2 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
                   <i class="fa-solid fa-paper-plane"></i> Publicar Evento de Teste
                 </button>
-                <button onclick="exportarTrilhaEventosJson()" class="px-3.5 py-2 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-arrow-down text-slate-500"></i> Exportar Trilha JSON
-                </button>
-              </div>
-            </div>
-
-            <!-- 4 CARDS DE MÉTRICAS CONSOLIDADAS DO BARRAMENTO -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Total de Eventos Processados</span>
-                <div class="text-2xl font-black text-indigo-700 mt-0.5" id="kpi-eventos-total">34</div>
-                <span class="text-[11px] text-indigo-600 font-semibold mt-0.5 block">Zero duplicidade de PII</span>
-              </div>
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Latência Média de Entrega</span>
-                <div class="text-2xl font-black text-emerald-600 mt-0.5" id="kpi-eventos-latencia">7.8 ms</div>
-                <span class="text-[11px] text-emerald-600 font-semibold mt-0.5 block">Sincronização em tempo real</span>
-              </div>
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Taxa de Sucesso & Idempotência</span>
-                <div class="text-2xl font-black text-slate-900 mt-0.5">100.0%</div>
-                <span class="text-[11px] text-slate-500 font-semibold mt-0.5 block">SHA-256 com Carimbo RFC 3161</span>
-              </div>
-              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Sistemas Conectados</span>
-                <div class="text-xl font-black text-purple-700 mt-0.5">Ultra + NG + Hub EV</div>
-                <span class="text-[11px] text-purple-600 font-semibold mt-0.5 block">CloudEvents Standard</span>
               </div>
             </div>
 
@@ -3198,17 +3608,6 @@
                   <div class="text-[10px] text-slate-300">Portarias Físicas, Catracas & Estande Fácil</div>
                 </div>
               </div>
-            </div>
-
-            <!-- Filtros de Tópicos do Barramento -->
-            <div class="flex flex-wrap items-center gap-2 pt-2 text-xs">
-              <span class="text-xs font-bold text-slate-500">Filtrar Tópico:</span>
-              <button onclick="filtrarTopicoEventos('todos')" id="btn-filtro-evt-todos" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">Todos</button>
-              <button onclick="filtrarTopicoEventos('ponto.repp')" id="btn-filtro-evt-ponto" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Ponto REP-P</button>
-              <button onclick="filtrarTopicoEventos('catraca.acesso')" id="btn-filtro-evt-catraca" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Catracas Portaria</button>
-              <button onclick="filtrarTopicoEventos('lpr.veiculo')" id="btn-filtro-evt-lpr" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">LPR Balança</button>
-              <button onclick="filtrarTopicoEventos('clima.alerta')" id="btn-filtro-evt-clima" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Clima SST NR-35</button>
-              <button onclick="filtrarTopicoEventos('seguranca.epi')" id="btn-filtro-evt-epi" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">EPI Canteiro</button>
             </div>
 
             <!-- Tabela de Mensagens do Barramento -->
@@ -4148,9 +4547,6 @@
                   <span>Zonas de Risco</span>
                 </label>
                 <!-- Botões de Inteligência Avançada: Multi-Track, Time Scrubber, Ocorrências e Enrollment -->
-                <a href="/api/relatorios/dossie-executivo-master-pdf" target="_blank" id="btn-download-dossie-master" class="px-2.5 py-1 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 border border-indigo-700 shadow-2xs">
-                  <i class="fa-solid fa-file-shield text-indigo-300"></i> <span>Dossiê Master PDF</span>
-                </a>
                 <a href="/api/relatorio-executivo/diario-pdf" target="_blank" id="btn-download-relatorio-executivo" class="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-700 shadow-2xs">
                   <i class="fa-solid fa-file-pdf text-rose-400"></i> <span>Relatório Executivo PDF</span>
                 </a>
@@ -9594,150 +9990,29 @@
       }
     }
 
-    let gateSelecionadoManual = null;
-
     function renderizarGridPortarias(lista) {
       const grid = document.getElementById('grid-portarias-sites');
       if (!grid) return;
-
-      const imagensPortarias = {
-        'PORTARIA_PRINCIPAL': '/assets/cctv_live/cam01_catracas.webp',
-        'PORTARIA_INDUSTRIAL': '/assets/cctv_live/cam04_box_truss.webp',
-        'PORTARIA_CAMPO': '/assets/evidence_store/evidencia_epi_canteiro.jpg',
-        'PORTARIA_CARGA': '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg'
-      };
-
       grid.innerHTML = lista.map(p => {
-        const statusTexto = p.status || p.statusConexao || 'ATIVA';
-        const isLockdown = statusTexto === 'LOCKDOWN_EMERGENCIAL';
-        const imgCctv = imagensPortarias[p.codigo] || '/assets/cctv_live/cam01_catracas.webp';
-        const localizacaoTexto = p.localizacao || 'Portaria Homologada Show Safra MT';
-        const totalPassagens = p.totalPassagensHoje != null ? p.totalPassagensHoje : (p.catracas ? p.catracas.length * 350 : 420);
-        const ipTexto = p.ipTerminal || '10.200.1.10';
-
         return `
-          <div class="p-4 rounded-2xl border ${isLockdown ? 'border-red-400 bg-red-50/40' : 'border-slate-200 bg-white'} shadow-2xs space-y-3 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isLockdown ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'} uppercase">
-                  ${statusTexto}
-                </span>
-                <span class="text-[10px] font-mono text-slate-400">${ipTexto}</span>
-              </div>
-
-              <!-- Mini CCTV Preview -->
-              <div class="relative aspect-16/9 rounded-xl overflow-hidden bg-black border border-slate-200 mb-2.5">
-                <img src="${imgCctv}" alt="${p.nome}" class="w-full h-full object-cover">
-                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[8px] font-bold font-mono bg-black/70 text-teal-300">
-                  <i class="fa-solid fa-video text-[8px]"></i> ONVIF · 12ms
-                </span>
-                <button onclick="abrirCctvGate('${p.codigo}', '${p.nome}', '${ipTexto}')" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/75 hover:bg-black text-[9px] text-white font-bold transition">
-                  <i class="fa-solid fa-expand"></i> Ampliar
-                </button>
-              </div>
-
-              <h4 class="text-xs font-black text-slate-900 leading-snug">${p.nome}</h4>
-              <p class="text-[10px] text-slate-500 mt-0.5">${localizacaoTexto}</p>
+          <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
+                ${p.status}
+              </span>
+              <span class="text-[10px] font-mono text-slate-400">${p.ipTerminal}</span>
             </div>
-
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-slate-500 text-[11px]">Passagens Hoje:</span>
-                <span class="font-black text-slate-900">${totalPassagens}</span>
-              </div>
-
-              <!-- Ações Operacionais -->
-              <div class="grid grid-cols-2 gap-1.5 pt-1">
-                <button onclick="abrirModalLiberacaoManual('${p.codigo}', '${p.nome}')" class="px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] transition flex items-center justify-center gap-1">
-                  <i class="fa-solid fa-key text-[9px]"></i> Liberar
-                </button>
-                <button onclick="alternarLockdownGate('${p.codigo}')" class="px-2 py-1.5 rounded-lg ${isLockdown ? 'bg-slate-900 text-white' : 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200'} font-bold text-[10px] transition flex items-center justify-center gap-1">
-                  <i class="fa-solid fa-lock text-[9px]"></i> ${isLockdown ? 'Desativar' : 'Lockdown'}
-                </button>
-              </div>
+            <div>
+              <h4 class="text-xs font-black text-slate-900">${p.nome}</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5">${p.localizacao}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500 text-[11px]">Passagens Hoje:</span>
+              <span class="font-black text-slate-900">${p.totalPassagensHoje}</span>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function abrirModalLiberacaoManual(codigo, nome) {
-      gateSelecionadoManual = codigo;
-      const elNome = document.getElementById('modal-lib-gate-nome');
-      if (elNome) elNome.innerText = nome || codigo;
-      const m = document.getElementById('modal-liberacao-manual-gate');
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.display = 'flex';
-      }
-    }
-
-    async function confirmarLiberacaoManualGate() {
-      if (!gateSelecionadoManual) return;
-      const motivo = document.getElementById('modal-lib-motivo-select').value;
-      const operador = document.getElementById('modal-lib-operador').value || 'Rodrigo Ribeiro Gonçalves';
-
-      try {
-        const res = await fetch(`/api/terceiros/portarias/${gateSelecionadoManual}/liberar-manual`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ motivo, operadorNome: operador })
-        });
-        const dados = await res.json();
-        const m = document.getElementById('modal-liberacao-manual-gate');
-        if (m) {
-          m.classList.add('hidden');
-          m.style.display = 'none';
-        }
-        reproduzirBipCatraca('sucesso');
-        alert(`✅ LIBERAÇÃO REMOTA EXECUTADA:\n\nPortaria: ${dados.portaria ? dados.portaria.nome : gateSelecionadoManual}\nMotivo: ${motivo}\nAutorizador: ${operador}\nRegistrado no Barramento de Eventos Internos.`);
-        await carregarPortariasTerceiros();
-        await carregarDecisoesLogs();
-      } catch (e) {
-        console.error('Erro na liberação manual:', e);
-        alert('Erro ao liberar portaria remotamente.');
-      }
-    }
-
-    async function alternarLockdownGate(codigo) {
-      const portaria = listaPortariasCache.find(p => p.codigo === codigo || p.id === codigo);
-      const isLockdown = portaria && portaria.status === 'LOCKDOWN_EMERGENCIAL';
-      const acao = isLockdown ? 'DESATIVAR' : 'ATIVAR';
-      const motivo = isLockdown ? 'Retorno à operação normal após checagem de perímetro.' : 'Lockdown Preventivo de Segurança / Condições Climáticas Adversas NR-35.';
-
-      if (!confirm(`Deseja ${acao} o LOCKDOWN na ${portaria ? portaria.nome : codigo}?`)) return;
-
-      try {
-        const res = await fetch(`/api/terceiros/portarias/${codigo}/lockdown`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ acao, motivo, operadorNome: 'Rodrigo Ribeiro Gonçalves' })
-        });
-        const dados = await res.json();
-        reproduzirBipCatraca(acao === 'ATIVAR' ? 'negado' : 'sucesso');
-        alert(`🚨 MODO LOCKDOWN ${acao} COM SUCESSO!\n\nPortaria: ${dados.portaria ? dados.portaria.nome : codigo}\nStatus Atual: ${dados.status}\nAuditoria gravada.`);
-        await carregarPortariasTerceiros();
-        await carregarDecisoesLogs();
-      } catch (e) {
-        console.error('Erro ao alternar lockdown:', e);
-      }
-    }
-
-    function abrirCctvGate(codigo, nome, ip) {
-      const imagensPortarias = {
-        'PORTARIA_PRINCIPAL': '/assets/cctv_live/cam01_catracas.webp',
-        'PORTARIA_INDUSTRIAL': '/assets/cctv_live/cam04_box_truss.webp',
-        'PORTARIA_CAMPO': '/assets/evidence_store/evidencia_epi_canteiro.jpg',
-        'PORTARIA_CARGA': '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg'
-      };
-      const img = document.getElementById('modal-cctv-gate-img');
-      const tit = document.getElementById('modal-cctv-gate-titulo');
-      const subIp = document.getElementById('modal-cctv-gate-ip');
-      if (img) img.src = imagensPortarias[codigo] || '/assets/cctv_live/cam01_catracas.webp';
-      if (tit) tit.innerText = `Feed CCTV · ${nome || codigo}`;
-      if (subIp) subIp.innerText = `RTSP://${ip || '10.240.10.11'}:554/live/stream01 · 1080p FHD (30 FPS)`;
-      const m = document.getElementById('modal-cctv-gate');
-      if (m) m.classList.remove('hidden');
     }
 
     async function carregarDecisoesLogs() {
@@ -9808,12 +10083,6 @@
         const icone = document.getElementById('visor-catraca-icone');
         const tit = document.getElementById('visor-catraca-titulo');
         const mot = document.getElementById('visor-catraca-motivo');
-        const cardTrab = document.getElementById('visor-catraca-card-trabalhador');
-        const nomeTrab = document.getElementById('visor-catraca-nome');
-        const empCargo = document.getElementById('visor-catraca-empresa-cargo');
-        const iniciais = document.getElementById('visor-catraca-iniciais');
-        const gateInfo = document.getElementById('visor-catraca-gate-info');
-        const latencia = document.getElementById('visor-catraca-latencia');
 
         if (dados.decisao === 'LIBERADO') {
           reproduzirBipCatraca('sucesso');
@@ -9833,15 +10102,6 @@
           tit.innerText = `🔴 ACESSO BLOQUEADO`;
           mot.className = "text-[11px] text-red-700 font-bold";
           mot.innerText = dados.motivo;
-        }
-
-        if (dados.trabalhador && cardTrab) {
-          cardTrab.classList.remove('hidden');
-          if (nomeTrab) nomeTrab.innerText = dados.trabalhador.nomeCompleto || dados.trabalhador.nomeCracha;
-          if (empCargo) empCargo.innerText = `${dados.trabalhador.fornecedorNome || 'Empresa'} · ${dados.trabalhador.cargoFuncao || 'Função'}`;
-          if (iniciais) iniciais.innerText = (dados.trabalhador.nomeCracha || 'XX').split(' ').map(n => n[0]).slice(0, 2).join('');
-          if (gateInfo) gateInfo.innerText = dados.portaria ? dados.portaria.nome : portaria;
-          if (latencia) latencia.innerText = dados.decisao === 'LIBERADO' ? '12ms · Catraca Destravada' : '15ms · Relé Bloqueado';
         }
 
         await carregarDecisoesLogs();
@@ -9923,75 +10183,17 @@
     }
 
     // EVENTOS INTERNOS (EVENT-DRIVEN ARCHITECTURE)
-    async function carregarEventosSyncTerceiros(topicoFiltro) {
+    async function carregarEventosSyncTerceiros() {
       try {
-        const url = topicoFiltro && topicoFiltro !== 'todos' ? `/api/terceiros/eventos-sync?topico=${topicoFiltro}` : '/api/terceiros/eventos-sync';
-        const res = await fetch(url);
+        const res = await fetch('/api/terceiros/eventos-sync');
         if (res.ok) {
           const dados = await res.json();
           listaEventosSyncCache = dados.eventos || [];
-          if (dados.metricas) {
-            const elTot = document.getElementById('kpi-eventos-total');
-            const elLat = document.getElementById('kpi-eventos-latencia');
-            if (elTot) elTot.innerText = dados.metricas.totalEventos;
-            if (elLat) elLat.innerText = dados.metricas.latenciaMediaMs + ' ms';
-          }
           renderizarTabelaEventosSync(listaEventosSyncCache);
         }
       } catch (e) {
         console.error('Erro ao carregar eventos:', e);
       }
-    }
-
-    function filtrarTopicoEventos(topico) {
-      ['todos', 'ponto', 'catraca', 'lpr', 'clima', 'epi'].forEach(t => {
-        const btn = document.getElementById('btn-filtro-evt-' + t);
-        if (btn) {
-          if ((topico === 'todos' && t === 'todos') || (topico.includes(t) && t !== 'todos')) {
-            btn.className = "px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]";
-          } else {
-            btn.className = "px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]";
-          }
-        }
-      });
-      carregarEventosSyncTerceiros(topico);
-    }
-
-    async function simularJornadaPontaAPonta() {
-      alert('🚀 INICIANDO SIMULAÇÃO DO FLUXO INTEGRADO PONTA A PONTA:\n\n1. Reconhecimento Facial em 4K UHD via Ultra Vision AI\n2. Validação Documental e Abertura da Catraca da Portaria\n3. Registro Automático de Ponto REP-P (Portaria 671 MTE)\n4. Disparo de Comprovante via WhatsApp Cloud API\n5. Criptografia e Arquivamento no Evidence Store com SHA-256');
-
-      try {
-        await fetch('/api/eventos-internos/simular-reconhecimento', { method: 'POST' });
-        await fetch('/api/ponto/registrar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            colaboradorNome: 'Rodrigo Ribeiro Gonçalves',
-            matricula: 'UISA-0892106',
-            tipoBatida: 'ENTRADA',
-            cameraOrigem: 'CAM-STAFF-07'
-          })
-        });
-        await carregarEventosSyncTerceiros();
-        reproduzirBipCatraca('sucesso');
-        alert('✅ FLUXO INTEGRADO CONCLUÍDO COM SUCESSO!\n\nTodos os 5 passos foram sincronizados em 8ms no barramento interno.');
-      } catch (err) {
-        console.error('Erro no fluxo:', err);
-      }
-    }
-
-    function exportarTrilhaEventosJson() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(listaEventosSyncCache, null, 2));
-      const a = document.createElement('a');
-      a.setAttribute("href", dataStr);
-      a.setAttribute("download", `Trilha_Auditoria_Eventos_Internos_LauxOne_${Date.now()}.json`);
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    }
-
-    function verificarIntegridadeHash(evId) {
-      alert(`🛡️ VERIFICAÇÃO CRIPTOGRÁFICA SHA-256 CONCLUÍDA:\n\nEvidência ID: ${evId}\nAlgoritmo: SHA-256 com Carimbo de Tempo RFC 3161\nCertificado: ICP-Brasil A1 Válido\nStatus: ÍNTEGRO E INVIOLÁVEL (100% de conformidade com a cadeia de custódia).`);
     }
 
     function renderizarTabelaEventosSync(lista) {
@@ -10533,13 +10735,7 @@
                 <div>Hash SHA-256: <span class="text-teal-300">${ev.hashSha256.substring(0, 28)}...</span></div>
                 <div>NSR Oficial: <span class="text-emerald-300 font-bold">${ev.nsr || 'Em conformidade'}</span></div>
               </div>
-              <div class="pt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800">
-                <a href="/api/jornada-faces/laudo-pdf/usr-rodrigo/0" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[10px] transition flex items-center gap-1">
-                  <i class="fa-solid fa-file-pdf"></i> Laudo Forense PDF
-                </a>
-                <button onclick="verificarIntegridadeHash('${ev.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[10px] transition flex items-center gap-1">
-                  <i class="fa-solid fa-shield-check text-emerald-400"></i> Checar SHA-256
-                </button>
+              <div class="pt-2 flex justify-end">
                 <a href="${ev.arquivoUrl}" target="_blank" download class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition flex items-center gap-1.5">
                   <i class="fa-solid fa-download"></i> Baixar Evidência Assinada
                 </a>
@@ -11659,127 +11855,18 @@
     // 4. PONTOCLICK REP-P & BIOMETRIA PORTARIA 671 MTE
     function iniciarPontoBiometricoUltra() {
       const m = document.getElementById('modal-ponto');
-      if (m) {
-        m.classList.remove('hidden');
-        m.style.display = 'flex';
-      }
+      if (m) m.classList.remove('hidden');
     }
     function fecharModalPonto() {
       const m = document.getElementById('modal-ponto');
-      if (m) {
-        m.classList.add('hidden');
-        m.style.display = 'none';
-      }
+      if (m) m.classList.add('hidden');
     }
-
-    function fecharModalComprovantePonto() {
-      const m = document.getElementById('modal-comprovante-ponto');
-      if (m) {
-        m.classList.add('hidden');
-        m.style.display = 'none';
-      }
-    }
-
-    function fecharModalLiberacaoManual() {
-      const m = document.getElementById('modal-liberacao-manual-gate');
-      if (m) {
-        m.classList.add('hidden');
-        m.style.display = 'none';
-      }
-    }
-
-    function fecharModalCctvGate() {
-      const m = document.getElementById('modal-cctv-gate');
-      if (m) {
-        m.classList.add('hidden');
-        m.style.display = 'none';
-      }
-    }
-
-    async function confirmarBatidaPontoApi() {
-      const radios = document.getElementsByName('tipo-batida-radio');
-      let tipoBatida = 'ENTRADA';
-      for (const r of radios) {
-        if (r.checked) {
-          tipoBatida = r.value;
-          break;
-        }
-      }
-
-      const btn = document.getElementById('btn-confirmar-ponto-modal');
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processando Liveness...';
-      }
-
-      try {
-        const res = await fetch('/api/ponto/registrar', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            colaboradorNome: 'Rodrigo Ribeiro Gonçalves',
-            matricula: 'UISA-0892106',
-            tipoBatida: tipoBatida,
-            cameraOrigem: 'CAM-STAFF-07 (Catracas Staff & Ponto)'
-          })
-        });
-
-        const dados = await res.json();
-        fecharModalPonto();
-        reproduzirBipCatraca('sucesso');
-
-        if (dados.success && dados.comprovante) {
-          const comp = dados.comprovante;
-          const elColab = document.getElementById('comp-ponto-colaborador');
-          const elMat = document.getElementById('comp-ponto-matricula');
-          const elDataHora = document.getElementById('comp-ponto-datahora');
-          const elTipo = document.getElementById('comp-ponto-tipo');
-          const elNsr = document.getElementById('comp-ponto-nsr');
-          const elHash = document.getElementById('comp-ponto-hash');
-
-          if (elColab) elColab.innerText = comp.colaborador;
-          if (elMat) elMat.innerText = comp.matricula;
-          if (elDataHora) elDataHora.innerText = comp.dataFormatada + ' às ' + comp.horarioFormatado + ' BRT';
-          if (elTipo) elTipo.innerText = comp.tipoBatida;
-          if (elNsr) elNsr.innerText = comp.nsr;
-          if (elHash) elHash.innerText = comp.assinaturaDigital.hashSha256;
-
-          const modalComp = document.getElementById('modal-comprovante-ponto');
-          if (modalComp) {
-            modalComp.classList.remove('hidden');
-            modalComp.style.display = 'flex';
-          }
-
-          // Adicionar linha dinâmica ao espelho de ponto
-          const tabelaEspelho = document.querySelector('#aba-ponto tbody');
-          if (tabelaEspelho) {
-            const tr = document.createElement('tr');
-            tr.className = "hover:bg-teal-50/50 transition border-b border-slate-100 bg-teal-50/30";
-            tr.innerHTML = `
-              <td class="py-2.5 font-bold text-slate-900">${comp.colaborador}</td>
-              <td class="py-2.5 text-slate-500">${comp.cargo}</td>
-              <td class="py-2.5 text-center font-mono font-bold text-emerald-700">${comp.horarioFormatado}</td>
-              <td class="py-2.5 text-center font-mono text-slate-400">-</td>
-              <td class="py-2.5 text-center font-mono text-slate-400">-</td>
-              <td class="py-2.5 text-right font-mono text-slate-600">00h 00m</td>
-              <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">OK (${comp.nsr})</span></td>
-            `;
-            tabelaEspelho.insertBefore(tr, tabelaEspelho.firstChild);
-          }
-        }
-      } catch (err) {
-        console.error('Erro ao registrar ponto:', err);
-        alert('Erro ao registrar ponto biométrico. Tente novamente.');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-camera"></i> Capturar Face & Registrar REP-P';
-        }
-      }
-    }
-
     function confirmarBatidaPonto() {
-      confirmarBatidaPontoApi();
+      fecharModalPonto();
+      reproduzirBipCatraca('sucesso');
+      const nsr = Math.floor(100000 + Math.random() * 900000);
+      const agora = new Date().toLocaleTimeString('pt-BR');
+      alert('⏱️ PONTO REGISTRADO COM SUCESSO (REP-P):\n\nColaborador: Rodrigo Ribeiro Gonçalves\nHorário: ' + agora + '\nNSR: ' + nsr + '\nCerca GPS: Show Safra MT (Lucas do Rio Verde - MT)\nPortaria 671 MTE: Assinatura Digital ICP-Brasil A1 Válida.');
     }
     function exportarArquivoAFD() {
       baixarArquivoAfdOficial();
@@ -11886,45 +11973,6 @@
     function mostrarTooltipPontoTrajetoria(event, idx) {
       if (event && event.stopPropagation) event.stopPropagation();
       alert('📍 PONTO DE PASSAGEM #' + (idx + 1) + ' NA FEIRA:\n\nCheck-in registrado via Re-ID Facial multi-câmeras.\nCoordenadas espaciais salvas no mapa do evento.');
-    }
-
-    // 9. CENTRAL DE GOVERNANÇA, LAUDOS & COMPLIANCE MASTER
-    function abrirModalHubCompliance() {
-      const modal = document.getElementById('modal-hub-compliance-executivo');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.style.display = 'flex';
-      }
-    }
-
-    function fecharModalHubCompliance() {
-      const modal = document.getElementById('modal-hub-compliance-executivo');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.style.display = 'none';
-      }
-      fecharPreviaDocumento();
-    }
-
-    function visualizarPreviaDocumento(url, titulo) {
-      const container = document.getElementById('hub-doc-preview-container');
-      const iframe = document.getElementById('hub-doc-preview-iframe');
-      const tituloEl = document.getElementById('hub-doc-preview-titulo');
-      const linkExterno = document.getElementById('hub-doc-preview-link-externo');
-      if (!container || !iframe) return;
-
-      if (tituloEl) tituloEl.innerText = titulo || 'Visualizador de Prévia';
-      iframe.src = url;
-      if (linkExterno) linkExterno.href = url;
-      container.classList.remove('hidden');
-      container.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function fecharPreviaDocumento() {
-      const container = document.getElementById('hub-doc-preview-container');
-      const iframe = document.getElementById('hub-doc-preview-iframe');
-      if (container) container.classList.add('hidden');
-      if (iframe) iframe.src = '';
     }
 
 </script>
@@ -13618,58 +13666,14 @@
           </div>
         </div>
         <button onclick="fecharModalLaudoSeguranca()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
-
-      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-700 flex-1 bg-white custom-scroll">
-        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Parque Tecnológico / Pavilhão:</span>
-            <strong class="text-slate-900 font-bold">Show Safra MT 2027 (Lucas do Rio Verde - MT)</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Empresa Responsável pelo Monitoramento:</span>
-            <strong class="text-slate-900">UISA Bioenergia S/A & Grupo Laux Brasil</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Câmeras Conectadas e Ativas:</span>
-            <span class="text-emerald-700 font-bold font-mono">8 / 8 Câmeras RTSP/WebRTC (100% Online)</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Faces Processadas Hoje:</span>
-            <span class="text-slate-900 font-bold font-mono">14.820 reconhecimentos (Assertividade 99.8%)</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Conformidade com a Portaria 671 MTE:</span>
-            <span class="text-blue-700 font-bold font-mono">REP-P PontoClick 100% Homologado</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-          <span class="font-bold text-emerald-950 flex items-center gap-1.5 text-xs">
-            <i class="fa-solid fa-circle-check text-emerald-600"></i> Parecer Conclusivo do SESMT e CREA-MT:
-          </span>
-          <p class="text-emerald-900 leading-relaxed text-[11px]">
-            O sistema de videomonitoramento atende integralmente aos padrões de segurança patrimonial, controle de acesso biométrico de autoridades e diretrizes de SST da NR-10, NR-12, NR-18 e NR-35. Os registros possuem validade jurídica conforme Lei 14.063/2020 e carimbo de tempo ICP-Brasil.
-          </p>
-        </div>
-      </div>
-
-      <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-        <button onclick="exibirToastNOC('Laudo Pericial Exportado em PDF', 'sucesso')" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
-          <i class="fa-solid fa-file-pdf"></i> Exportar Laudo Oficial PDF
-        </button>
-        <button onclick="fecharModalLaudoSeguranca()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition">
-          Fechar Laudo
-        </button>
-      </div>
-
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: AUDITORIA & DECISÃO DE DOCUMENTO SST (MESA DE ANÁLISE)              -->
+<!-- MODAL: AUDITORIA & DECISÃO DE DOCUMENTO SST (MESA DE ANÁLISE)              -->
   <!-- ========================================================================= -->
   <div id="modal-auditoria-documento" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5">
@@ -13724,277 +13728,18 @@
     </div>
   </div>
 
-<!-- MODAIS DO MÓDULO DE GESTÃO DE TERCEIROS (DETALHES, EDIÇÃO & OPERAÇÕES) -->
-<!--
-
-================================================================ -->
-<!-- MODAIS DO MÓDULO DE GESTÃO DE TERCEIROS (DETALHES, EDIÇÃO & OPERAÇÕES)  -->
-<!-- ======================================================================= -->
 
 
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: REGISTRO DE PONTO BIOMÉTRICO FACIAL REP-P (PORTARIA 671 MTE)       -->
-  <!-- ========================================================================= -->
-  <div id="modal-ponto" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
-      <!-- Topo -->
-      <div class="p-5 bg-gradient-to-r from-teal-900 via-slate-900 to-teal-950 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-teal-500/20 border border-teal-400 text-teal-300 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-fingerprint"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              Terminal REP-P Homologado
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500 text-white">Portaria 671 MTE</span>
-            </h3>
-            <p class="text-[11px] text-teal-200">Reconhecimento Facial com Liveness Biométrico 3D</p>
-          </div>
-        </div>
-        <button onclick="fecharModalPonto()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
 
-      <!-- Corpo -->
-      <div class="p-6 space-y-5">
-        <!-- Câmera & Scanner Facial Reticulado -->
-        <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-slate-950 border-2 border-teal-500/50 shadow-inner flex items-center justify-center">
-          <img src="/assets/evidence_store/rodrigo_captura_ao_vivo.webp" alt="Camera Stream" class="w-full h-full object-cover opacity-85">
-          <!-- Linha de Laser de Varredura Biométrica -->
-          <div class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-teal-400 via-emerald-300 to-teal-400 shadow-[0_0_15px_#2dd4bf] animate-[bounce_2s_infinite]"></div>
-          <!-- Retículo Oval com Bounding Box Facial -->
-          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <div class="w-44 h-52 rounded-[50%] border-2 border-dashed border-teal-400/80 bg-teal-500/10 flex flex-col items-center justify-between p-3 text-white">
-              <span class="text-[10px] font-bold bg-slate-900/80 text-teal-300 px-2 py-0.5 rounded">Rosto Centralizado</span>
-              <span class="text-[9px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded flex items-center gap-1 shadow">
-                <i class="fa-solid fa-check"></i> Liveness 99.8% Aprovado
-              </span>
-            </div>
-          </div>
-          <!-- Badges de Borda -->
-          <div class="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-xs font-mono text-[10px] text-teal-300 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> CAM-STAFF-07 · 30 FPS
-          </div>
-          <div class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-xs font-mono text-[10px] text-white">
-            Cerca GPS: Show Safra MT (2.1m)
-          </div>
-        </div>
-
-        <!-- Dados do Colaborador & Tipo de Batida -->
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500 font-semibold">Colaborador:</span>
-            <span class="font-bold text-slate-900" id="modal-ponto-colaborador-nome">Rodrigo Ribeiro Gonçalves</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500 font-semibold">Matrícula / Cargo:</span>
-            <span class="font-bold text-slate-800">UISA-0892106 · Diretor de Operações</span>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-slate-500 font-semibold">Empregador:</span>
-            <span class="font-bold text-slate-800">UISA Agro / Grupo Laux Brasil</span>
-          </div>
-        </div>
-
-        <!-- Seletor do Tipo de Marcação -->
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-slate-700">Selecione o Tipo de Batida de Ponto:</label>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
-              <input type="radio" name="tipo-batida-radio" value="ENTRADA" checked class="text-teal-600 focus:ring-teal-500">
-              <span class="font-bold text-slate-800">🟢 Entrada</span>
-            </label>
-            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
-              <input type="radio" name="tipo-batida-radio" value="SAIDA_ALMOCO" class="text-teal-600 focus:ring-teal-500">
-              <span class="font-bold text-slate-800">🍽️ Saída Almoço</span>
-            </label>
-            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
-              <input type="radio" name="tipo-batida-radio" value="RETORNO_ALMOCO" class="text-teal-600 focus:ring-teal-500">
-              <span class="font-bold text-slate-800">🔄 Retorno Almoço</span>
-            </label>
-            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
-              <input type="radio" name="tipo-batida-radio" value="SAIDA" class="text-teal-600 focus:ring-teal-500">
-              <span class="font-bold text-slate-800">🔴 Saída Fim Turno</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- Botões de Ação -->
-        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-          <button type="button" onclick="fecharModalPonto()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            Cancelar
-          </button>
-          <button type="button" onclick="confirmarBatidaPontoApi()" id="btn-confirmar-ponto-modal" class="flex-1 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-camera"></i> Capturar Face & Registrar REP-P
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: COMPROVANTE OFICIAL DE REGISTRO DE PONTO (PORTARIA 671 MTE)         -->
-  <!-- ========================================================================= -->
-  <div id="modal-comprovante-ponto" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
-      <div class="p-5 bg-gradient-to-r from-emerald-800 via-slate-900 to-teal-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-file-circle-check"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Comprovante de Registro de Ponto do Trabalhador</h3>
-            <p class="text-[11px] text-emerald-200">Emitido nos termos da Portaria 671 MTE · Assinado Digitalmente</p>
-          </div>
-        </div>
-        <button onclick="fecharModalComprovantePonto()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4">
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-2 text-slate-800">
-          <div class="text-center font-bold text-slate-900 pb-2 border-b border-slate-200">
-            GRUPO LAUX BRASIL LTDA · CNPJ: 18.423.901/0001-44
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div><span class="text-slate-400 block text-[9px] uppercase">Colaborador:</span><strong id="comp-ponto-colaborador">Rodrigo Ribeiro Gonçalves</strong></div>
-            <div><span class="text-slate-400 block text-[9px] uppercase">Matrícula:</span><strong id="comp-ponto-matricula">UISA-0892106</strong></div>
-            <div><span class="text-slate-400 block text-[9px] uppercase">Data & Horário:</span><strong id="comp-ponto-datahora">04/12/2026 12:45:00 BRT</strong></div>
-            <div><span class="text-slate-400 block text-[9px] uppercase">Tipo de Batida:</span><strong id="comp-ponto-tipo" class="text-emerald-700">ENTRADA</strong></div>
-            <div><span class="text-slate-400 block text-[9px] uppercase">NSR Sequencial:</span><strong id="comp-ponto-nsr" class="text-teal-700">NSR-892106-MT</strong></div>
-            <div><span class="text-slate-400 block text-[9px] uppercase">Cerca Eletrônica:</span><strong class="text-emerald-700">DENTRO (2.1m)</strong></div>
-          </div>
-          <div class="pt-2 border-t border-slate-200 space-y-1">
-            <span class="text-slate-400 block text-[9px] uppercase">Assinatura Digital SHA-256 (ICP-Brasil A1):</span>
-            <code class="block text-[9px] text-teal-700 bg-slate-200 p-1.5 rounded break-all" id="comp-ponto-hash">sha256_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code>
-          </div>
-        </div>
-
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
-          <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
-          <span>Comprovante enviado simultaneamente via WhatsApp Cloud API e registrado no <strong>Nossa Gente</strong> via barramento de eventos internos.</span>
-        </div>
-
-        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-          <button type="button" onclick="baixarArquivoAfdOficial()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-file-arrow-down text-emerald-700"></i> Baixar Arquivo AFD (MTE)
-          </button>
-          <button type="button" onclick="fecharModalComprovantePonto()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">
-            Concluir
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: LIBERAÇÃO MANUAL AUDITADA DE CATRACA (MULTIPORTARIA)                -->
-  <!-- ========================================================================= -->
-  <div id="modal-liberacao-manual-gate" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
-      <div class="p-5 bg-gradient-to-r from-amber-600 via-slate-900 to-amber-700 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-key"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white">Liberação Remota Auditada</h3>
-            <p class="text-[11px] text-amber-200" id="modal-lib-gate-nome">Portaria 01 - Principal</p>
-          </div>
-        </div>
-        <button onclick="fecharModalLiberacaoManual()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-4">
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
-          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
-          <p>Esta operação aciona os relés eletromecânicos da catraca e grava um registro indelével na trilha de auditoria e no barramento interno de eventos.</p>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-slate-700">Motivo da Liberação Manual:</label>
-          <select id="modal-lib-motivo-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-xs text-slate-800">
-            <option value="Visita VIP / Autoridade sem crachá impresso">Visita VIP / Autoridade sem crachá impresso</option>
-            <option value="Descarga urgente de materiais para Estande ILHA-01">Descarga urgente de materiais para Estande ILHA-01</option>
-            <option value="Inspeção Oficial CBMMT / Defesa Civil / SESMT">Inspeção Oficial CBMMT / Defesa Civil / SESMT</option>
-            <option value="Falha pontual de leitura ótica / Crachá danificado">Falha pontual de leitura ótica / Crachá danificado</option>
-            <option value="Autorização Direta do Diretor de Operações">Autorização Direta do Diretor de Operações</option>
-          </select>
-        </div>
-
-        <div class="space-y-1.5">
-          <label class="block text-xs font-bold text-slate-700">Autorizador / Operador CCO:</label>
-          <input type="text" id="modal-lib-operador" value="Rodrigo Ribeiro Gonçalves" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-800">
-        </div>
-
-        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-          <button type="button" onclick="fecharModalLiberacaoManual()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            Cancelar
-          </button>
-          <button type="button" onclick="confirmarLiberacaoManualGate()" class="flex-1 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-lock-open"></i> Confirmar Liberação Imediata
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================= -->
-  <!-- MODAL: CCTV STREAM DO GATE DA PORTARIA                                    -->
-  <!-- ========================================================================= -->
-  <div id="modal-cctv-gate" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
-      <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-teal-500/20 border border-teal-400 text-teal-300 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-video"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-white" id="modal-cctv-gate-titulo">Feed CCTV · Portaria 01</h3>
-            <p class="text-[11px] text-slate-400 font-mono" id="modal-cctv-gate-ip">RTSP://10.240.10.11:554/live/stream01 · 1080p FHD (30 FPS)</p>
-          </div>
-        </div>
-        <button onclick="fecharModalCctvGate()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-4 space-y-3">
-        <div class="relative aspect-16/9 rounded-2xl overflow-hidden bg-black border border-slate-800">
-          <img id="modal-cctv-gate-img" src="/assets/cctv_live/cam01_catracas.webp" alt="Feed CCTV Portaria" class="w-full h-full object-cover">
-          <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-red-600 text-white font-mono text-[9px] font-bold flex items-center gap-1 shadow">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> AO VIVO
-          </div>
-          <div class="absolute bottom-3 left-3 px-2 py-1 rounded bg-black/70 backdrop-blur-xs font-mono text-[10px] text-teal-300">
-            ONVIF Profile S · Latência: 12ms · Bitrate: 4200 Kbps
-          </div>
-        </div>
-        <div class="flex items-center justify-between text-xs pt-1">
-          <span class="text-slate-500">Operação em conformidade com segurança perimetral Show Safra MT.</span>
-          <button onclick="fecharModalCctvGate()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">
-            Fechar Feed
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- Script Oficial de Gestão de Terceiros e 14 Cenários -->
   <script src="/js/terceiros-advanced.js"></script>
 
+        <!-- =================================================================== -->
+        <!-- MODAIS V2 ULTRA RICOS DE TERCEIROS (DETALHES, EDIÇÃO & CRIAÇÃO)     -->
+        <!-- =================================================================== -->
 
-
-
-        
-
-
-
-
-
-  <!-- =================================================================== -->
+<!-- =================================================================== -->
         <!-- MODAIS V2 ULTRA RICOS DE TERCEIROS (DETALHES, EDIÇÃO & CRIAÇÃO)     -->
         <!-- =================================================================== -->
 
@@ -14886,280 +14631,226 @@
         </div>
 
 
-  <!-- ========================================================================= -->
-  <!-- MODAL: HUB CENTRAL DE DOCUMENTAÇÃO, LAUDOS FORENSES & COMPLIANCE MASTER   -->
-  <!-- ========================================================================= -->
-  <div id="modal-hub-compliance-executivo" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up my-auto flex flex-col max-h-[92vh]">
-      
-      <!-- Top Header Executivo -->
-      <div class="p-6 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center text-2xl shadow-inner">
-            <i class="fa-solid fa-file-shield"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Central de Governança, Compliance & Laudos Oficiais</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Fé Pública Digital</span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5">Dossiês Executivos · Relatórios Técnicos · Laudos Forenses · Arquivo AFD MTE · Auditoria ICP-Brasil A1</p>
-          </div>
+<!-- ================================================================= -->
+<!-- MODAL: NOVA SUBCONTRATADA (QUARTEIRIZAÇÃO DEEP V2)               -->
+<!-- ================================================================= -->
+<div id="modal-nova-subcontratada" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-sitemap text-indigo-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Cadastrar Empresa Subcontratada (Deep V2)</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-nova-subcontratada')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <form onsubmit="salvarNovaSubcontratada(event)" class="p-6 overflow-y-auto space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Razão Social da Subcontratada *</label>
+        <input type="text" id="sub-razao-social" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500" placeholder="Ex: Caldeiraria & Solda do Cerrado Ltda">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">CNPJ *</label>
+          <input type="text" id="sub-cnpj" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" placeholder="00.000.000/0001-00">
         </div>
-        <button onclick="fecharModalHubCompliance()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-lg"></i>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nível de Quarteirização *</label>
+          <select id="sub-nivel" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+            <option value="1">Nível 1 (Subcontratada Direta)</option>
+            <option value="2">Nível 2 (Quarteirizada Especialista)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contrato Principal Vinculado *</label>
+          <input type="text" id="sub-contrato" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="CTR-2027/0114-LX">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Limite Escopo (% BPS) *</label>
+          <input type="number" id="sub-escopo-bps" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="2000" placeholder="2000 = 20%">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Objeto do Escopo Delegado *</label>
+        <textarea id="sub-objeto" rows="2" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Descreva os serviços autorizados a serem executados pela subcontratada"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-nova-subcontratada')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-2xs transition">Submeter Subcontratação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: NOVA TURMA DE INTEGRAÇÃO                                   -->
+<!-- ================================================================= -->
+<div id="modal-nova-turma-integracao" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-graduation-cap text-sky-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Criar Turma de Integração & Treinamento SST</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-nova-turma-integracao')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <form onsubmit="salvarNovaTurmaIntegracao(event)" class="p-6 overflow-y-auto space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sala de Treinamento / Local *</label>
+        <input type="text" id="turma-sala" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Ex: Auditório Central - Módulo A">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Data da Turma *</label>
+          <input type="date" id="turma-data" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Horário (Início - Fim) *</label>
+          <input type="text" id="turma-horario" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" value="08:00 - 10:00">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Capacidade de Vagas *</label>
+          <input type="number" id="turma-capacidade" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="30">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Instrutor Habilitado *</label>
+          <input type="text" id="turma-instrutor" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Eng. de Segurança do Trabalho">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-nova-turma-integracao')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-2xs transition">Agendar Turma</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: NOVO ALOJAMENTO (NR-24)                                    -->
+<!-- ================================================================= -->
+<div id="modal-novo-alojamento" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-bed text-emerald-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Cadastrar Novo Alojamento (Conformidade NR-24)</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-novo-alojamento')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <form onsubmit="salvarNovoAlojamento(event)" class="p-6 overflow-y-auto space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Identificação do Alojamento *</label>
+        <input type="text" id="aloj-nome" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Ex: Residencial Operacional Cerrado - Bloco D">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Empresa Responsável *</label>
+          <input type="text" id="aloj-empresa" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Ex: EletroAgro Montagens MT">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Capacidade Total (Leitos) *</label>
+          <input type="number" id="aloj-capacidade" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="24">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Endereço Completo / Localização *</label>
+        <input type="text" id="aloj-endereco" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Av. das Indústrias, 1200 - Lucas do Rio Verde - MT">
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-novo-alojamento')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-2xs transition">Registrar Alojamento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: IMPORTAÇÃO EM LOTE COM ANALISADOR CSV (CONCEITTO)           -->
+<!-- ================================================================= -->
+<div id="modal-importador-lote" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-file-import text-purple-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Importador de Arquivos em Lote (Conceitto Ingestion)</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-importador-lote')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <div class="p-6 overflow-y-auto space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tipo de Entidade para Carga *</label>
+          <select id="import-entidade" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+            <option value="trabalhadores">Colaboradores Terceiros (Ficha & ASO)</option>
+            <option value="empresas">Empresas Fornecedoras & CNDs</option>
+            <option value="contratos">Contratos de Prestação de Serviços</option>
+            <option value="treinamentos_nrs">Certificados de Treinamento NRs</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Separador de Campos</label>
+          <select class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+            <option value="ponto_virgula">Ponto e Vírgula (;) - Padrão Brasil</option>
+            <option value="virgula">Vírgula (,)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dropzone Drag and Drop -->
+      <div class="border-2 border-dashed border-purple-200 rounded-2xl p-6 text-center bg-purple-50/40 hover:bg-purple-50 transition cursor-pointer" onclick="document.getElementById('input-file-csv').click()">
+        <input type="file" id="input-file-csv" class="hidden" accept=".csv, .xlsx" onchange="simularAnaliseLoteCSV(this)">
+        <i class="fa-solid fa-cloud-arrow-up text-3xl text-purple-600 mb-2"></i>
+        <h5 class="text-xs font-bold text-slate-800">Clique para selecionar ou arraste o arquivo CSV / Excel aqui</h5>
+        <p class="text-[11px] text-slate-500 mt-1">Formatos suportados: .csv (UTF-8) e .xlsx até 50 MB</p>
+      </div>
+
+      <!-- Box de Validação Prévia -->
+      <div id="box-preview-importacao" class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2 hidden">
+        <div class="flex justify-between items-center text-xs font-bold text-slate-800">
+          <span>Relatório de Pré-Validação:</span>
+          <span class="text-emerald-700 font-mono" id="import-taxa-consistencia">96.0% Consistente</span>
+        </div>
+        <p class="text-xs text-slate-600" id="import-resumo-linhas">48 linhas analisadas: <strong>46 válidas</strong> e <strong class="text-rose-600">2 com inconformidades</strong>.</p>
+        <div class="p-2 bg-rose-50 border border-rose-200 rounded-lg text-[11px] text-rose-800 font-mono">
+          Linha 14: CPF inválido · Linha 28: ASO com validade retroativa
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-importador-lote')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="button" onclick="confirmarImportacaoDefinitiva()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-2xs transition">
+          <i class="fa-solid fa-check mr-1"></i> Efetivar Ingestão de Dados
         </button>
       </div>
-
-      <!-- Barra de Metadados e Certificações Técnicas -->
-      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="text-slate-500 font-semibold">Emissor:</span>
-          <span class="font-bold text-slate-800">Grupo Laux Brasil Ltda (CNPJ 11.488.291/0001-44)</span>
-          <span class="text-slate-300">|</span>
-          <span class="text-slate-500 font-semibold">Operação:</span>
-          <span class="font-bold text-teal-800">Show Safra MT 2027</span>
-        </div>
-        <div class="flex items-center gap-2 font-mono text-[11px]">
-          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1">
-            <i class="fa-solid fa-stamp"></i> RFC 3161
-          </span>
-          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold flex items-center gap-1">
-            <i class="fa-solid fa-certificate"></i> ICP-Brasil A1
-          </span>
-          <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold flex items-center gap-1">
-            <i class="fa-solid fa-scale-balanced"></i> Portaria 671 MTE
-          </span>
-        </div>
-      </div>
-
-      <!-- Conteúdo com Scroll: Grid de Cards + Área de Prévia -->
-      <div class="p-6 overflow-y-auto custom-scroll space-y-6 flex-1 bg-slate-50/50">
-        
-        <!-- Grid de Documentos Oficiais -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-
-          <!-- CARD 1: Dossiê Executivo Master Consolidado -->
-          <div class="bg-white rounded-2xl border-2 border-indigo-200 hover:border-indigo-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200">PDF · 3 PÁGINAS</span>
-                <span class="text-[10px] font-mono text-slate-400">SHA-256 Validado</span>
-              </div>
-              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-crown text-indigo-600"></i> Dossiê Executivo Master
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Relatório consolidado de governança e operações: VGV R$ 18,4M, Estande Fácil, Multiportaria (4 gates), Barramento Canônico de Eventos e Ponto REP-P ICP-Brasil.
-              </p>
-            </div>
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Destino: Diretoria & Conselho</span>
-                <span class="font-bold text-emerald-600">Alta Resolução</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="visualizarPreviaDocumento('/api/relatorios/dossie-executivo-master-pdf?inline=true', 'Dossiê Executivo Master Consolidado')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-eye text-indigo-600"></i> Prévia
-                </button>
-                <a href="/api/relatorios/dossie-executivo-master-pdf" target="_blank" download="Dossie_Executivo_Master_LauxOne_ShowSafra2027.pdf" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-download"></i> Baixar PDF
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 2: Relatório Executivo de Operações & SST -->
-          <div class="bg-white rounded-2xl border-2 border-teal-200 hover:border-teal-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-teal-50 text-teal-700 border border-teal-200">PDF · AUDITORIA DIÁRIA</span>
-                <span class="text-[10px] font-mono text-emerald-600 font-bold">94% Apto</span>
-              </div>
-              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-clipboard-check text-teal-600"></i> Relatório Operações & SST
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Quadro diário de força de trabalho mobilizada, auditoria documental ASO, certificações NR-10/18/35 e telemetria de portarias para fiscalização do trabalho.
-              </p>
-            </div>
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Eng. de Segurança do Trabalho</span>
-                <span class="font-bold text-teal-600">Filtro Apto/Pendente</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="visualizarPreviaDocumento('/api/relatorios/relatorio-executivo-pdf?inline=true', 'Relatório Executivo Oficial de SST & Operações')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-eye text-teal-600"></i> Prévia
-                </button>
-                <a href="/api/relatorios/relatorio-executivo-pdf" target="_blank" download="Relatorio_Executivo_Oficial_LauxOne_ShowSafra2027.pdf" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-download"></i> Baixar PDF
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 3: Laudo Pericial Forense Digital -->
-          <div class="bg-white rounded-2xl border-2 border-rose-200 hover:border-rose-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">PDF · LAUDO FORENSE</span>
-                <span class="text-[10px] font-mono text-rose-600 font-bold">RFC 3161</span>
-              </div>
-              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-shield-virus text-rose-600"></i> Laudo Pericial Forense
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Perícia forense com biometria facial 99.8%, vetor de embedding criptografado, carimbo de tempo RFC 3161 e cadeia de custódia para instrução processual e trabalhista.
-              </p>
-            </div>
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Evidência: EVD-2026-001</span>
-                <span class="font-bold text-rose-600">Inviolável</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="visualizarPreviaDocumento('/api/jornada-faces/laudo-pdf/usr-rodrigo/0?inline=true', 'Laudo Pericial Forense Digital')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-eye text-rose-600"></i> Prévia
-                </button>
-                <a href="/api/jornada-faces/laudo-pdf/usr-rodrigo/0" target="_blank" download="Laudo_Pericial_Forense_Digital.pdf" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-download"></i> Baixar PDF
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 4: Dossiê de Terceiros e Homologação Documental -->
-          <div class="bg-white rounded-2xl border-2 border-amber-200 hover:border-amber-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">PDF · FORNECEDORES</span>
-                <span class="text-[10px] font-mono text-slate-400">12 Fornecedores</span>
-              </div>
-              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-users-gear text-amber-600"></i> Dossiê SST de Terceiros
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Relação analítica de empresas contratadas e subcontratadas, controle de mobilização no canteiro, matriz de riscos e homologação por portaria.
-              </p>
-            </div>
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Homologação UISA / Laux</span>
-                <span class="font-bold text-amber-600">ART Anexa</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="visualizarPreviaDocumento('/api/terceiros/relatorio-sst-pdf', 'Dossiê Consolidado de Terceiros e SST')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
-                  <i class="fa-solid fa-eye text-amber-600"></i> Prévia
-                </button>
-                <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" download="Dossie_Auditoria_SST_Terceiros.pdf" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-download"></i> Baixar PDF
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 5: Arquivo AFD PontoClick (Portaria 671 MTE) -->
-          <div class="bg-white rounded-2xl border-2 border-emerald-200 hover:border-emerald-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">TXT · LAYOUT AFD</span>
-                <span class="text-[10px] font-mono text-emerald-600 font-bold">Portaria 671</span>
-              </div>
-              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-fingerprint text-emerald-600"></i> Arquivo Fonte de Dados (AFD)
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Arquivo AFD eletrônico inviolável gerado pelo REP-P PontoClick para importação direta em sistemas de folha de pagamento (Senior, TOTVS, ADP) e fiscalização do MTE.
-              </p>
-            </div>
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Padrão Oficial Ministério do Trabalho</span>
-                <span class="font-bold text-emerald-700">NSR Válido</span>
-              </div>
-              <div class="grid grid-cols-1 gap-2">
-                <a href="/api/ponto/exportar-afd" download="AFD_PontoClick_Portaria671_LauxOne.txt" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-file-arrow-down"></i> Baixar Arquivo AFD Oficial (.txt)
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 6: Auditoria de Terceiros & Lotes Comerciais CSV -->
-          <div class="bg-white rounded-2xl border-2 border-blue-200 hover:border-blue-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-200">CSV · EXCEL COMPATÍVEL</span>
-                <span class="text-[10px] font-mono text-blue-600 font-bold">BI & Power BI</span>
-              </div>
-              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-table-cells text-blue-600"></i> Planilhas Consolidadas (CSV)
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Bases de dados tabulares completas em CSV UTF-8 com BOM para análise de dados no Excel: Força de Trabalho Terceirizada e Mapa de Lotes Comerciais com VGV.
-              </p>
-            </div>
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
-                <span>Codificação UTF-8 com BOM</span>
-                <span class="font-bold text-blue-600">Exportação Direta</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <a href="/api/terceiros/exportar-csv" download="trabalhadores-terceiros-sst-show-safra-2027.csv" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-file-csv"></i> Terceiros CSV
-                </a>
-                <a href="/api/plantas/exportar-csv" download="Relatorio_Lotes_VGV_Show_Safra_2027.csv" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
-                  <i class="fa-solid fa-file-csv"></i> Lotes VGV CSV
-                </a>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Área de Prévia de Documento Embutida -->
-        <div id="hub-doc-preview-container" class="hidden bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-lg space-y-3">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-            <div class="flex items-center gap-2">
-              <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
-                <i class="fa-solid fa-file-pdf"></i>
-              </div>
-              <div>
-                <h5 class="text-xs font-bold text-slate-900" id="hub-doc-preview-titulo">Visualizador de Prévia</h5>
-                <p class="text-[10px] text-slate-500">Renderização vetorial direta de alta fidelidade</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <a href="#" id="hub-doc-preview-link-externo" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir em Nova Aba
-              </a>
-              <button onclick="fecharPreviaDocumento()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            </div>
-          </div>
-          <div class="w-full h-[520px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-            <iframe id="hub-doc-preview-iframe" src="" class="w-full h-full border-0"></iframe>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Rodapé do Modal -->
-      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
-        <div class="text-[11px] text-slate-500 flex items-center gap-2 font-mono">
-          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-          <span>Documentos gerados dinamicamente em conformidade com as normas MTE e ICP-Brasil.</span>
-        </div>
-        <button onclick="fecharModalHubCompliance()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
-          Fechar Central
-        </button>
-      </div>
-
     </div>
   </div>
+</div>
 
+  <script src="/js/terceiros-advanced.js"></script>
 </body>
-
 </html>

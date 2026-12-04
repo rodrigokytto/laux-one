@@ -2060,6 +2060,55 @@
                 <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold" id="badge-tab-automacoes">4 Robôs</span>
               </button>
 
+<!-- NOVAS TABS DA BARRA DE NAVEGAÇÃO -->
+<!-- Inserir após tab 14 (automacoes) -->
+
+<button onclick="trocarCenarioTerceiros('subcontratadas')" id="btn-cenario-subcontratadas" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-sitemap text-indigo-600"></i> 15. Subcontratadas (Deep V2)
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-indigo-100 text-indigo-800 font-bold" id="badge-tab-subcontratadas">3 Quarteiriz.</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('integracao-turmas')" id="btn-cenario-integracao-turmas" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-graduation-cap text-sky-600"></i> 16. Agenda de Integrações
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-sky-100 text-sky-800 font-bold" id="badge-tab-integracao-turmas">3 Turmas</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('alcadas-sst')" id="btn-cenario-alcadas-sst" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-user-clock text-amber-600"></i> 17. Fila de Alçadas & SLAs
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-800 font-bold" id="badge-tab-alcadas-sst">3 Grupos</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('alojamentos')" id="btn-cenario-alojamentos" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-bed text-emerald-600"></i> 18. Alojamentos NR-24
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold" id="badge-tab-alojamentos">3 Blocos</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('importacoes')" id="btn-cenario-importacoes" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-file-import text-purple-600"></i> 19. Importações em Lote
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-purple-100 text-purple-800 font-bold" id="badge-tab-importacoes">Conceitto</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('refeitorio')" id="btn-cenario-refeitorio" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-utensils text-rose-600"></i> 20. Refeitório & Acesso
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-rose-100 text-rose-800 font-bold" id="badge-tab-refeitorio">Catracas</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('frentes-servico')" id="btn-cenario-frentes-servico" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-helmet-safety text-amber-700"></i> 21. Frentes de Serviço
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-800 font-bold" id="badge-tab-frentes-servico">3 Frentes</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('pre-qualificacao')" id="btn-cenario-pre-qualificacao" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-shield-halved text-teal-600"></i> 22. Pré-Qualificação
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-teal-100 text-teal-800 font-bold" id="badge-tab-pre-qualificacao">Due Diligence</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('event-bridge')" id="btn-cenario-event-bridge" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-network-wired text-cyan-600"></i> 23. Event Bridge (Ultra Sync)
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-cyan-100 text-cyan-800 font-bold" id="badge-tab-event-bridge">Outbox Ativo</span>
+</button>
+
+
             </div>
           </div>
 
@@ -2112,12 +2161,6 @@
                   <button onclick="trocarCenarioTerceiros('homologacao')" class="text-teal-700 font-bold hover:underline text-[11px] inline-flex items-center gap-1 mt-1">
                     Homologar na Mesa SST <i class="fa-solid fa-arrow-right text-[9px]"></i>
                   </button>
-                  <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5 shadow-2xs">
-                    <i class="fa-solid fa-file-pdf"></i> Dossiê SST (PDF)
-                  </a>
-                  <a href="/api/terceiros/exportar-csv" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-csv"></i> Planilha (CSV)
-                  </a>
                 </div>
               </div>
             </div>
@@ -2523,16 +2566,7 @@
               </div>
 
               <div class="flex items-center gap-2">
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hidden sm:inline-flex items-center gap-1">
-                  <i class="fa-solid fa-brain text-[10px]"></i> Motor IA Ativo
-                </span>
-                <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-pdf"></i> Dossiê Oficial PDF
-                </a>
-                <a href="/api/terceiros/exportar-csv" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-file-csv"></i> Exportar CSV
-                </a>
-                <button onclick="homologarTodosDocumentos()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs flex items-center gap-1.5 transition">
+                <button onclick="homologarTodosDocumentos()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs flex items-center gap-1.5 transition">
                   <i class="fa-solid fa-check-double"></i> Homologar Todos os Aptos (Parecer IA)
                 </button>
               </div>
@@ -2840,6 +2874,7 @@
                   </h3>
                   <p class="text-xs text-slate-500">Agentes autônomos de retaguarda para varredura de vigências, bloqueio automático e conciliação legal</p>
                 </div>
+
                 <span class="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
                   4 Robôs em Execução Contínua
                 </span>
@@ -2852,6 +2887,440 @@
             </div>
 
           </div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 15: SUBCONTRATADAS & CADEIA DE QUARTEIRIZAÇÃO (DEEP V2)   -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-subcontratadas" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+            <i class="fa-solid fa-sitemap mr-1"></i> Quarteirização Deep V2
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Governança de Cadeia Fornecedora
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Gestão de Empresas Subcontratadas e Quarteirizadas</h3>
+        <p class="text-xs text-slate-500">Mapeamento hierárquico em Níveis (1 e 2), limite percentual de escopo (BPS) e homologação técnica de SST</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalNovaSubcontratada()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> + Nova Subcontratada
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabela de Subcontratadas -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Subcontratada / CNPJ</th>
+            <th class="py-3 px-4">Contrato Pai Vinculado</th>
+            <th class="py-3 px-4">Fornecedor Titular</th>
+            <th class="py-3 px-3 text-center">Nível</th>
+            <th class="py-3 px-3 text-center">Escopo Delegado</th>
+            <th class="py-3 px-3 text-center">Compliance</th>
+            <th class="py-3 px-3 text-center">Situação</th>
+            <th class="py-3 px-4 text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-subcontratadas" class="divide-y divide-slate-100 font-sans">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 16: AGENDA DE INTEGRAÇÕES & SALAS DE TREINAMENTO          -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-integracao-turmas" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
+            <i class="fa-solid fa-graduation-cap mr-1"></i> Calendário Operacional SST
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Validade de Credencial: 12 Meses
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Agenda de Integrações, Salas & Turmas de Treinamento</h3>
+        <p class="text-xs text-slate-500">Agendamento de colaboradores, controle de lotação de salas, registro de presenças e questionários de segurança</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalNovaTurmaIntegracao()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-calendar-plus"></i> + Nova Turma
+        </button>
+      </div>
+    </div>
+
+    <!-- Grid de Turmas Ativas -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="grid-turmas-integracao">
+      <!-- Preenchido via JS com Cards de Turmas e Vagas -->
+    </div>
+
+    <!-- Tabela de Participantes da Turma Selecionada -->
+    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider" id="titulo-turma-selecionada">Participantes Inscritos na Turma</h4>
+        <button onclick="confirmarPresencaEmLoteTurma()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition flex items-center gap-1">
+          <i class="fa-solid fa-check-double"></i> Confirmar Presença de Todos (Emitir Certificados)
+        </button>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-4">Colaborador / Terceiro</th>
+              <th class="py-2.5 px-4">Empresa Fornecedora</th>
+              <th class="py-2.5 px-3 text-center">Status Presença</th>
+              <th class="py-2.5 px-3 text-center">Horário Registro</th>
+              <th class="py-2.5 px-4 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo-participantes-turma" class="divide-y divide-slate-100">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 17: FILA DE ALÇADAS & SLAS DE APROVAÇÃO DOCUMENTAL        -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-alcadas-sst" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <i class="fa-solid fa-user-clock mr-1"></i> Fila de Decisão & SLAs Ativos
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Controle de Alçadas Multi-Área
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Fila de Governança Documental por Grupos de Alçada</h3>
+        <p class="text-xs text-slate-500">Distribuição automatizada de laudos e certificados entre Medicina, Engenharia de Segurança e Jurídico com SLA rastreado</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="recarregarModuloTerceiros()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i> Atualizar SLAs
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards dos 3 Grupos de Alçada -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="grid-grupos-alcada">
+      <!-- Preenchido via JS -->
+    </div>
+
+    <!-- Tabela de Tarefas Documentais com SLA -->
+    <div class="mt-4 pt-2 space-y-3">
+      <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Tarefas Documentais Pendentes de Análise</h4>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Documento / Evidência</th>
+              <th class="py-3 px-4">Colaborador / Empresa</th>
+              <th class="py-3 px-4">Alçada Responsável</th>
+              <th class="py-3 px-3 text-center">Tempo SLA</th>
+              <th class="py-3 px-3 text-center">Parecer IA</th>
+              <th class="py-3 px-3 text-center">Status</th>
+              <th class="py-3 px-4 text-right">Decisão</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo-tarefas-alcada" class="divide-y divide-slate-100">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 18: ALOJAMENTOS & HABITAÇÃO DE TERCEIROS (NR-24)          -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-alojamentos" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <i class="fa-solid fa-bed mr-1"></i> Habitação & Salubridade NR-24
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Inspeção e Vistorias Sanitárias
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Gestão de Alojamentos e Moradia de Colaboradores Terceirizados</h3>
+        <p class="text-xs text-slate-500">Monitoramento de capacidade, laudos de habitabilidade, salubridade, fornecimento de água tratada e AVCB</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalNovoAlojamento()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i> + Cadastrar Alojamento
+        </button>
+      </div>
+    </div>
+
+    <!-- Cards dos Alojamentos Cadastrados -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="grid-cards-alojamentos">
+      <!-- Preenchido via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 19: CENTRAL DE IMPORTAÇÕES EM LOTE (CONCEITTO / CSV BATCH) -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-importacoes" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200">
+            <i class="fa-solid fa-file-import mr-1"></i> Conceitto Ingestion Suite
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Validação Determinística em Massa
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Central de Importação em Lote de Planilhas CSV / Excel</h3>
+        <p class="text-xs text-slate-500">Carga em massa de empresas, colaboradores e laudos com detecção antecipada de duplicidades e inconsistências</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="abrirModalImportadorLote()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-upload"></i> Subir Nova Planilha
+        </button>
+      </div>
+    </div>
+
+    <!-- Histórico de Lotes Processados -->
+    <div class="space-y-3">
+      <h4 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Lotes Importados Recentemente</h4>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Lote / Arquivo</th>
+              <th class="py-3 px-4">Tipo de Entidade</th>
+              <th class="py-3 px-3 text-center">Total Linhas</th>
+              <th class="py-3 px-3 text-center">Válidas</th>
+              <th class="py-3 px-3 text-center">Rejeições</th>
+              <th class="py-3 px-3 text-center">Status</th>
+              <th class="py-3 px-4">Data / Operador</th>
+              <th class="py-3 px-4 text-right">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-corpo-lotes-importacao" class="divide-y divide-slate-100">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 20: REFEITÓRIO & CONTROLE DE ALIMENTAÇÃO                  -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-refeitorio" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
+            <i class="fa-solid fa-utensils mr-1"></i> Telemetria de Refeitórios
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Controle de Centro de Custo
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Controle de Acesso e Consumo de Refeições de Terceiros</h3>
+        <p class="text-xs text-slate-500">Monitoramento em tempo real das catracas de alimentação industrial com apropriação automática por contrato</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-circle-check mr-1"></i> Catracas de Refeitório Online
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Café da Manhã</span>
+        <h4 class="text-xl font-bold text-slate-900 mt-1">14 <span class="text-xs font-normal text-slate-500">refeições</span></h4>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Almoço Industrial</span>
+        <h4 class="text-xl font-bold text-slate-900 mt-1">42 <span class="text-xs font-normal text-slate-500">refeições</span></h4>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Jantar Operacional</span>
+        <h4 class="text-xl font-bold text-slate-900 mt-1">08 <span class="text-xs font-normal text-slate-500">refeições</span></h4>
+      </div>
+      <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 text-center">
+        <span class="text-[10px] font-bold uppercase text-slate-500">Valor Total Debitado</span>
+        <h4 class="text-xl font-bold text-teal-800 mt-1">R$ 1.543,50</h4>
+      </div>
+    </div>
+
+    <!-- Tabela de Consumo em Tempo Real -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200 mt-4">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Colaborador / CPF</th>
+            <th class="py-3 px-4">Empresa Fornecedora</th>
+            <th class="py-3 px-4">Catraca / Ponto</th>
+            <th class="py-3 px-3 text-center">Tipo Refeição</th>
+            <th class="py-3 px-3 text-center">Horário Registro</th>
+            <th class="py-3 px-3 text-center">Status Acesso</th>
+            <th class="py-3 px-4 text-right">Centro de Custo</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-refeitorio" class="divide-y divide-slate-100">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 21: FRENTES DE SERVIÇO & HEADCOUNT (WORKFORCE)            -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-frentes-servico" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+            <i class="fa-solid fa-helmet-safety mr-1"></i> Dimensionamento Operacional
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Headcount em Planta vs Requisitado
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Frentes de Serviço Industriais & Dimensionamento de Efetivo</h3>
+        <p class="text-xs text-slate-500">Acompanhamento de postos de trabalho críticos, contingente mínimo de segurança e riscos envolvidos</p>
+      </div>
+    </div>
+
+    <!-- Cards das Frentes de Serviço -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="grid-cards-frentes-servico">
+      <!-- Preenchido via JS -->
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 22: PRÉ-QUALIFICAÇÃO DE FORNECEDORES (PREQUALIFICATION)   -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-pre-qualificacao" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Due Diligence Pré-Contratual
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+            Matriz de Integridade
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Pré-Qualificação de Fornecedores e Prestadores</h3>
+        <p class="text-xs text-slate-500">Avaliação prévia de capacidade jurídica, idoneidade fiscal, saúde financeira e conformidade com código de ética</p>
+      </div>
+    </div>
+
+    <!-- Tabela de Pré-qualificação -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">Fornecedor / CNPJ</th>
+            <th class="py-3 px-4">Categoria Fornecida</th>
+            <th class="py-3 px-3 text-center">Score Due Diligence</th>
+            <th class="py-3 px-3 text-center">Saúde Financeira</th>
+            <th class="py-3 px-3 text-center">Compliance Trabalhista</th>
+            <th class="py-3 px-3 text-center">Status</th>
+            <th class="py-3 px-4 text-right">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-pre-qualificacao" class="divide-y divide-slate-100">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- CENÁRIO 23: BARRAMENTO DE EVENTOS INTERNOS (ULTRA EVENT BRIDGE)   -->
+<!-- ================================================================= -->
+<div id="cenario-conteudo-event-bridge" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-50 text-cyan-800 border border-cyan-200">
+            <i class="fa-solid fa-network-wired mr-1"></i> Barramento de Eventos Internos
+          </span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+            Sincronização por Evento Interno Ativa
+          </span>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900 tracking-tight">Telemetria do Event Bridge & Fila Outbox de Catracas</h3>
+        <p class="text-xs text-slate-500">Arquitetura orientada a eventos para sincronização de biometria, giros de catraca e permissões sem chamadas síncronas bloqueantes</p>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="recarregarModuloTerceiros()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-700 text-white shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrows-rotate"></i> Atualizar Telemetria
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabela do Barramento de Eventos -->
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left text-xs text-slate-600">
+        <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-4">ID Evento / Tópico</th>
+            <th class="py-3 px-4">Origem &rarr; Destino</th>
+            <th class="py-3 px-4">Entidade Vinculada</th>
+            <th class="py-3 px-3 text-center">Latência</th>
+            <th class="py-3 px-3 text-center">Tentativas</th>
+            <th class="py-3 px-3 text-center">Status Entrega</th>
+            <th class="py-3 px-4 text-right">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-corpo-event-bridge" class="divide-y divide-slate-100 font-mono">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 
         </section>
 
@@ -13266,16 +13735,11 @@
   <!-- Script Oficial de Gestão de Terceiros e 14 Cenários -->
   <script src="/js/terceiros-advanced.js"></script>
 
+        <!-- =================================================================== -->
+        <!-- MODAIS V2 ULTRA RICOS DE TERCEIROS (DETALHES, EDIÇÃO & CRIAÇÃO)     -->
+        <!-- =================================================================== -->
 
-
-
-        
-
-
-
-
-
-  <!-- =================================================================== -->
+<!-- =================================================================== -->
         <!-- MODAIS V2 ULTRA RICOS DE TERCEIROS (DETALHES, EDIÇÃO & CRIAÇÃO)     -->
         <!-- =================================================================== -->
 
@@ -14166,6 +14630,227 @@
           </div>
         </div>
 
-</body>
 
+<!-- ================================================================= -->
+<!-- MODAL: NOVA SUBCONTRATADA (QUARTEIRIZAÇÃO DEEP V2)               -->
+<!-- ================================================================= -->
+<div id="modal-nova-subcontratada" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-sitemap text-indigo-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Cadastrar Empresa Subcontratada (Deep V2)</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-nova-subcontratada')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <form onsubmit="salvarNovaSubcontratada(event)" class="p-6 overflow-y-auto space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Razão Social da Subcontratada *</label>
+        <input type="text" id="sub-razao-social" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500" placeholder="Ex: Caldeiraria & Solda do Cerrado Ltda">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">CNPJ *</label>
+          <input type="text" id="sub-cnpj" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" placeholder="00.000.000/0001-00">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nível de Quarteirização *</label>
+          <select id="sub-nivel" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+            <option value="1">Nível 1 (Subcontratada Direta)</option>
+            <option value="2">Nível 2 (Quarteirizada Especialista)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Contrato Principal Vinculado *</label>
+          <input type="text" id="sub-contrato" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="CTR-2027/0114-LX">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Limite Escopo (% BPS) *</label>
+          <input type="number" id="sub-escopo-bps" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="2000" placeholder="2000 = 20%">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Objeto do Escopo Delegado *</label>
+        <textarea id="sub-objeto" rows="2" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Descreva os serviços autorizados a serem executados pela subcontratada"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-nova-subcontratada')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-2xs transition">Submeter Subcontratação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: NOVA TURMA DE INTEGRAÇÃO                                   -->
+<!-- ================================================================= -->
+<div id="modal-nova-turma-integracao" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-graduation-cap text-sky-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Criar Turma de Integração & Treinamento SST</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-nova-turma-integracao')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <form onsubmit="salvarNovaTurmaIntegracao(event)" class="p-6 overflow-y-auto space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sala de Treinamento / Local *</label>
+        <input type="text" id="turma-sala" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Ex: Auditório Central - Módulo A">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Data da Turma *</label>
+          <input type="date" id="turma-data" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Horário (Início - Fim) *</label>
+          <input type="text" id="turma-horario" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" value="08:00 - 10:00">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Capacidade de Vagas *</label>
+          <input type="number" id="turma-capacidade" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="30">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Instrutor Habilitado *</label>
+          <input type="text" id="turma-instrutor" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Eng. de Segurança do Trabalho">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-nova-turma-integracao')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow-2xs transition">Agendar Turma</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: NOVO ALOJAMENTO (NR-24)                                    -->
+<!-- ================================================================= -->
+<div id="modal-novo-alojamento" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-bed text-emerald-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Cadastrar Novo Alojamento (Conformidade NR-24)</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-novo-alojamento')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <form onsubmit="salvarNovoAlojamento(event)" class="p-6 overflow-y-auto space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Identificação do Alojamento *</label>
+        <input type="text" id="aloj-nome" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Ex: Residencial Operacional Cerrado - Bloco D">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Empresa Responsável *</label>
+          <input type="text" id="aloj-empresa" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Ex: EletroAgro Montagens MT">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Capacidade Total (Leitos) *</label>
+          <input type="number" id="aloj-capacidade" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono" value="24">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Endereço Completo / Localização *</label>
+        <input type="text" id="aloj-endereco" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs" placeholder="Av. das Indústrias, 1200 - Lucas do Rio Verde - MT">
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-novo-alojamento')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-2xs transition">Registrar Alojamento</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================================================================= -->
+<!-- MODAL: IMPORTAÇÃO EM LOTE COM ANALISADOR CSV (CONCEITTO)           -->
+<!-- ================================================================= -->
+<div id="modal-importador-lote" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-file-import text-purple-400 text-sm"></i>
+        <h3 class="font-bold text-sm">Importador de Arquivos em Lote (Conceitto Ingestion)</h3>
+      </div>
+      <button onclick="fecharModalTerceiros('modal-importador-lote')" class="text-slate-400 hover:text-white transition">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <div class="p-6 overflow-y-auto space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tipo de Entidade para Carga *</label>
+          <select id="import-entidade" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+            <option value="trabalhadores">Colaboradores Terceiros (Ficha & ASO)</option>
+            <option value="empresas">Empresas Fornecedoras & CNDs</option>
+            <option value="contratos">Contratos de Prestação de Serviços</option>
+            <option value="treinamentos_nrs">Certificados de Treinamento NRs</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Separador de Campos</label>
+          <select class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs">
+            <option value="ponto_virgula">Ponto e Vírgula (;) - Padrão Brasil</option>
+            <option value="virgula">Vírgula (,)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dropzone Drag and Drop -->
+      <div class="border-2 border-dashed border-purple-200 rounded-2xl p-6 text-center bg-purple-50/40 hover:bg-purple-50 transition cursor-pointer" onclick="document.getElementById('input-file-csv').click()">
+        <input type="file" id="input-file-csv" class="hidden" accept=".csv, .xlsx" onchange="simularAnaliseLoteCSV(this)">
+        <i class="fa-solid fa-cloud-arrow-up text-3xl text-purple-600 mb-2"></i>
+        <h5 class="text-xs font-bold text-slate-800">Clique para selecionar ou arraste o arquivo CSV / Excel aqui</h5>
+        <p class="text-[11px] text-slate-500 mt-1">Formatos suportados: .csv (UTF-8) e .xlsx até 50 MB</p>
+      </div>
+
+      <!-- Box de Validação Prévia -->
+      <div id="box-preview-importacao" class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2 hidden">
+        <div class="flex justify-between items-center text-xs font-bold text-slate-800">
+          <span>Relatório de Pré-Validação:</span>
+          <span class="text-emerald-700 font-mono" id="import-taxa-consistencia">96.0% Consistente</span>
+        </div>
+        <p class="text-xs text-slate-600" id="import-resumo-linhas">48 linhas analisadas: <strong>46 válidas</strong> e <strong class="text-rose-600">2 com inconformidades</strong>.</p>
+        <div class="p-2 bg-rose-50 border border-rose-200 rounded-lg text-[11px] text-rose-800 font-mono">
+          Linha 14: CPF inválido · Linha 28: ASO com validade retroativa
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+        <button type="button" onclick="fecharModalTerceiros('modal-importador-lote')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+        <button type="button" onclick="confirmarImportacaoDefinitiva()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-2xs transition">
+          <i class="fa-solid fa-check mr-1"></i> Efetivar Ingestão de Dados
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script src="/js/terceiros-advanced.js"></script>
+</body>
 </html>

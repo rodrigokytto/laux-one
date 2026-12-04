@@ -15,7 +15,7 @@ function gerarDossieSSTPDF(trabalhadores, fornecedores, kpis, evento = 'Show Saf
     margin: 36,
     info: {
       Title: `Dossiê Oficial de Auditoria SST e Terceiros - ${evento} - Laux One`,
-      Author: 'Laux One · Nossa Gente · SST UISA Agro',
+      Author: 'Laux One · Central Corporativa SST · UISA Agro',
       Subject: 'Auditoria de Conformidade Trabalhista e Segurança do Trabalho',
       Keywords: 'SST, NR-10, NR-35, ASO, CREA-MT, eSocial, Terceiros'
     }
@@ -32,7 +32,7 @@ function gerarDossieSSTPDF(trabalhadores, fornecedores, kpis, evento = 'Show Saf
   doc.rect(36, 36, 523, 62).fill('#0f172a');
 
   doc.fillColor('#10b981').fontSize(8.5).font('Helvetica-Bold')
-     .text('NOSSA GENTE · UISA AGRO × LAUX ONE · HUB EV & COMPLIANCE', 48, 46, { width: 370 });
+     .text('CENTRAL CORPORATIVA DE TERCEIROS · UISA AGRO × LAUX ONE · HUB EV & COMPLIANCE', 48, 46, { width: 370 });
 
   doc.fillColor('#ffffff').fontSize(12).font('Helvetica-Bold')
      .text('DOSSIÊ OFICIAL DE AUDITORIA SST & TERCEIROS', 48, 58, { width: 370 });
