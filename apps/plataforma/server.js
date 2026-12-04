@@ -2963,18 +2963,7 @@ app.get('/api/jornada-faces/analytics', (req, res) => {
   });
 });
 
-// 2. OBTER A JORNADA / TRAJETÓRIA COMPLETA DE UMA PESSOA (ROTA NO MAPA)
-app.get('/api/jornada-faces/:id', (req, res) => {
-  const p = pessoasRastreadasBanco.find(item => item.id === req.params.id || item.matricula === req.params.id);
-  if (!p) {
-    return res.status(404).json({ success: false, error: 'Pessoa não encontrada no sistema de rastreamento facial' });
-  }
 
-  res.status(200).json({
-    success: true,
-    pessoa: p
-  });
-});
 
 // 3. REGISTRAR NOVA PASSAGEM (EMISSÃO DE EVENTO INTERNO SYNC)
 app.post('/api/jornada-faces/registrar-passagem', (req, res) => {
@@ -3260,6 +3249,19 @@ app.get('/api/jornada-faces/laudo-pdf/:pessoaId/:checkpointIdx?', (req, res) => 
   }
 });
 
+
+// 2. OBTER A JORNADA / TRAJETÓRIA COMPLETA DE UMA PESSOA (ROTA NO MAPA)
+app.get('/api/jornada-faces/:id', (req, res) => {
+  const p = pessoasRastreadasBanco.find(item => item.id === req.params.id || item.matricula === req.params.id);
+  if (!p) {
+    return res.status(404).json({ success: false, error: 'Pessoa não encontrada no sistema de rastreamento facial' });
+  }
+
+  res.status(200).json({
+    success: true,
+    pessoa: p
+  });
+});
 
 app.get('/api/vision/detections', (req, res) => {
   res.status(200).json({
