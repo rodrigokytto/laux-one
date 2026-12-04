@@ -1,4 +1,5 @@
 const { gerarLaudoPericialPDF } = require('./laudo_pdf_service');
+const plantaRelatorioService = require('./planta_relatorio_service');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -1802,6 +1803,116 @@ app.get('/api/plantas/lotes', (req, res) => {
     evento: 'Show Safra MT 2027',
     resumo: calcularResumoPlanta(),
     lotes: LOTES_PLANTA_STORE
+  });
+});
+
+// Dossiê Executivo Oficial do Pavilhão em PDF
+app.get('/api/plantas/dossie-pdf', (req, res) => {
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', 'attachment; filename="Dossie_Oficial_Pavilhao_Show_Safra_MT_2027.pdf"');
+  plantaRelatorioService.gerarDossiePlantaPDF(LOTES_PLANTA_STORE, calcularResumoPlanta(), 'Show Safra MT 2027', res);
+});
+
+// Exportação Completa de Lotes em CSV (Compatível Excel)
+app.get('/api/plantas/exportar-csv', (req, res) => {
+  const csvData = plantaRelatorioService.gerarPlanilhaLotesCSV(LOTES_PLANTA_STORE, calcularResumoPlanta(), 'Show Safra MT 2027');
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="Relatorio_Lotes_VGV_Show_Safra_2027.csv"');
+  res.status(200).send(csvData);
+});
+
+// Dossiê Unificado de Fechamento de Venda do Lote em PDF
+app.get('/api/plantas/lotes/:id/dossie-venda-pdf', (req, res) => {
+  const { id } = req.params;
+  const lote = LOTES_PLANTA_STORE.find(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (!lote) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado para gerar dossiê de venda' });
+  }
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="Dossie_Venda_${lote.numero}_Show_Safra_2027.pdf"`);
+  plantaRelatorioService.gerarDossieVendaLotePDF(lote, res);
+});
+
+// API de Busca Global Rápida (Ctrl+K)
+app.get('/api/busca-global', (req, res) => {
+  const q = (req.query.q || '').trim().toLowerCase();
+  if (!q) {
+    return res.status(200).json({ totalResultados: 0, lotes: [], os: [], contratos: [], cameras: [] });
+  }
+
+  const lotes = LOTES_PLANTA_STORE.filter(l => 
+    l.numero.toLowerCase().includes(q) ||
+    l.setor.toLowerCase().includes(q) ||
+    (l.comprador && l.comprador.razaoSocial.toLowerCase().includes(q)) ||
+    (l.observacoes && l.observacoes.toLowerCase().includes(q)) ||
+    (l.artCrea && l.artCrea.toLowerCase().includes(q))
+  ).map(l => ({
+    id: l.id,
+    titulo: `Lote ${l.numero} (${l.metragem} m²)`,
+    subtitulo: `${l.setor} · R$ ${(l.valorFinal || l.valorBase).toLocaleString('pt-BR')} · ${l.status}`,
+    tipo: 'lote',
+    icone: 'fa-vector-square',
+    status: l.status
+  }));
+
+  const os = ORDENS_SERVICO.filter(o => 
+    o.id.toString().includes(q) ||
+    o.tipo.toLowerCase().includes(q) ||
+    o.lote.toLowerCase().includes(q) ||
+    o.descricao.toLowerCase().includes(q) ||
+    o.tecnico.toLowerCase().includes(q)
+  ).map(o => ({
+    id: o.id,
+    titulo: `OS #${o.id} · ${o.tipo}`,
+    subtitulo: `Lote ${o.lote} · ${o.status} · Técnico: ${o.tecnico}`,
+    tipo: 'os',
+    icone: 'fa-bolt',
+    status: o.status
+  }));
+
+  const contratos = LOTES_PLANTA_STORE
+    .filter(l => l.venda && (
+      l.venda.contratoNumero.toLowerCase().includes(q) ||
+      l.venda.faturaNumero.toLowerCase().includes(q) ||
+      (l.comprador && l.comprador.razaoSocial.toLowerCase().includes(q))
+    ))
+    .map(l => ({
+      id: l.venda.contratoNumero,
+      titulo: `Contrato ${l.venda.contratoNumero}`,
+      subtitulo: `${l.comprador.razaoSocial} · Lote ${l.numero} · R$ ${l.venda.valorVenda.toLocaleString('pt-BR')}`,
+      tipo: 'contrato',
+      icone: 'fa-file-signature',
+      status: 'ASSINADO'
+    }));
+
+  const cameras = [
+    { id: 'CAM-01', nome: 'Portaria Principal & Catracas A/B', setor: 'Catracas VIP' },
+    { id: 'CAM-02', nome: 'Pavilhão Central & Ilha ILHA-01 UISA', setor: 'Pavilhão Central' },
+    { id: 'CAM-03', nome: 'Estande Especial LX BR & Lounge VIP', setor: 'Lounge Executivo' },
+    { id: 'CAM-04', nome: 'Canteiro Montagem & Estruturas (SST)', setor: 'Canteiro Show Safra' },
+    { id: 'CAM-05', nome: 'Catracas Staff & Ponto Nossa Gente', setor: 'Portaria Staff' },
+    { id: 'CAM-06', nome: 'Praça Central & Hub Tecnológico EV', setor: 'Praça Central' },
+    { id: 'CAM-07', nome: 'Subestação Elétrica 300 kVA (NR-10)', setor: 'Infraestrutura Técnica' },
+    { id: 'CAM-08', nome: 'Portaria Logística & Docas (LPR Placas)', setor: 'Docas de Carga' }
+  ].filter(c => 
+    c.id.toLowerCase().includes(q) ||
+    c.nome.toLowerCase().includes(q) ||
+    c.setor.toLowerCase().includes(q)
+  ).map(c => ({
+    id: c.id,
+    titulo: `${c.id} · ${c.nome}`,
+    subtitulo: `${c.setor} · Stream 4K RTSP Ativo`,
+    tipo: 'camera',
+    icone: 'fa-video',
+    status: 'ONLINE'
+  }));
+
+  res.status(200).json({
+    totalResultados: lotes.length + os.length + contratos.length + cameras.length,
+    lotes,
+    os,
+    contratos,
+    cameras
   });
 });
 

@@ -977,6 +977,283 @@ function filtrarStatusLotes(status) {
   renderizarPlantaLotes();
 }
 
+// ==============================================================================
+// 12. EXPORTAÇÕES OFICIAIS (DOSSIÊ PDF & PLANILHA CSV)
+// ==============================================================================
+
+function exportarDossiePlantaPDF() {
+  const url = '/api/plantas/dossie-pdf';
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.download = 'Dossie_Oficial_Pavilhao_Show_Safra_MT_2027.pdf';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function exportarPlanilhaLotesCSV() {
+  const url = '/api/plantas/exportar-csv';
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.download = 'Relatorio_Lotes_VGV_Show_Safra_2027.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+function baixarDossieVendaAtualPDF() {
+  if (!loteSelecionadoId) {
+    alert('Nenhum lote selecionado para download do dossiê.');
+    return;
+  }
+  const url = `/api/plantas/lotes/${loteSelecionadoId}/dossie-venda-pdf`;
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.download = `Dossie_Venda_${loteSelecionadoId}_Show_Safra_2027.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
+// ==============================================================================
+// 13. BUSCA GLOBAL (SPOTLIGHT / COMMAND PALETTE - CTRL+K)
+// ==============================================================================
+
+let timeoutBuscaGlobal = null;
+
+function abrirModalBuscaGlobal() {
+  const modal = document.getElementById('modal-busca-global');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  const input = document.getElementById('input-busca-global-modal');
+  if (input) {
+    input.value = '';
+    setTimeout(() => input.focus(), 50);
+  }
+  executarBuscaGlobal('');
+}
+
+function fecharModalBuscaGlobal() {
+  const modal = document.getElementById('modal-busca-global');
+  if (modal) modal.classList.add('hidden');
+}
+
+async function executarBuscaGlobal(query) {
+  const container = document.getElementById('resultados-busca-global');
+  if (!container) return;
+
+  const q = (query || '').trim();
+  if (!q) {
+    container.innerHTML = `
+      <div class="p-8 text-center text-slate-400">
+        <i class="fa-solid fa-magnifying-glass text-2xl mb-2 text-slate-300"></i>
+        <p class="text-xs font-medium">Digite para buscar lotes, O.S., contratos, compradores ou câmeras...</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          <button onclick="document.getElementById('input-busca-global-modal').value='ILHA-01'; executarBuscaGlobal('ILHA-01');" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">ILHA-01</button>
+          <button onclick="document.getElementById('input-busca-global-modal').value='Sicredi'; executarBuscaGlobal('Sicredi');" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">Sicredi</button>
+          <button onclick="document.getElementById('input-busca-global-modal').value='UISA'; executarBuscaGlobal('UISA');" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">UISA</button>
+          <button onclick="document.getElementById('input-busca-global-modal').value='1070'; executarBuscaGlobal('1070');" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">OS #1070</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="p-6 text-center text-slate-400">
+      <i class="fa-solid fa-circle-notch fa-spin text-emerald-600 text-xl mb-2"></i>
+      <p class="text-xs">Buscando em todo o ecossistema...</p>
+    </div>
+  `;
+
+  try {
+    const res = await fetch(\`/api/busca-global?q=\${encodeURIComponent(q)}\`);
+    if (!res.ok) throw new Error('Erro na busca');
+    const data = await res.json();
+
+    if (data.totalResultados === 0) {
+      container.innerHTML = `
+        <div class="p-8 text-center text-slate-400">
+          <i class="fa-solid fa-triangle-exclamation text-2xl mb-2 text-amber-500"></i>
+          <p class="text-xs font-bold text-slate-700">Nenhum resultado encontrado para "\${q}"</p>
+          <p class="text-[11px] text-slate-400 mt-1">Verifique o termo digitado ou tente buscar por código do lote, nome do expositor ou número de O.S.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = '';
+
+    // Renderizar Seção Lotes
+    if (data.lotes && data.lotes.length > 0) {
+      const header = document.createElement('div');
+      header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5';
+      header.innerHTML = \`<i class="fa-solid fa-vector-square text-emerald-600"></i> Lotes da Planta Comercial (\${data.lotes.length})\`;
+      container.appendChild(header);
+
+      data.lotes.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'px-4 py-2.5 hover:bg-slate-50 cursor-pointer border-b border-slate-100 transition flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs shrink-0 font-bold">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold \${item.status === 'VENDIDO' ? 'bg-blue-100 text-blue-800' : (item.status === 'RESERVADO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')}">\${item.status}</span>
+        `;
+        row.onclick = () => {
+          fecharModalBuscaGlobal();
+          if (typeof window.navegar === 'function') window.navegar('planta');
+          selecionarLote(item.id);
+        };
+        container.appendChild(row);
+      });
+    }
+
+    // Renderizar Seção Ordens de Serviço
+    if (data.os && data.os.length > 0) {
+      const header = document.createElement('div');
+      header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5 mt-2';
+      header.innerHTML = \`<i class="fa-solid fa-bolt text-amber-600"></i> Ordens de Serviço (\${data.os.length})\`;
+      container.appendChild(header);
+
+      data.os.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'px-4 py-2.5 hover:bg-slate-50 cursor-pointer border-b border-slate-100 transition flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center text-xs shrink-0 font-bold">
+              <i class="fa-solid fa-wrench"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">\${item.status}</span>
+        `;
+        row.onclick = () => {
+          fecharModalBuscaGlobal();
+          if (typeof window.navegar === 'function') window.navegar('os');
+        };
+        container.appendChild(row);
+      });
+    }
+
+    // Renderizar Seção Contratos
+    if (data.contratos && data.contratos.length > 0) {
+      const header = document.createElement('div');
+      header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5 mt-2';
+      header.innerHTML = \`<i class="fa-solid fa-file-signature text-blue-600"></i> Contratos & Faturas (\${data.contratos.length})\`;
+      container.appendChild(header);
+
+      data.contratos.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'px-4 py-2.5 hover:bg-slate-50 cursor-pointer border-b border-slate-100 transition flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center text-xs shrink-0 font-bold">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">\${item.status}</span>
+        `;
+        row.onclick = () => {
+          fecharModalBuscaGlobal();
+          if (typeof window.navegar === 'function') window.navegar('contratos');
+        };
+        container.appendChild(row);
+      });
+    }
+
+    // Renderizar Seção Câmeras
+    if (data.cameras && data.cameras.length > 0) {
+      const header = document.createElement('div');
+      header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5 mt-2';
+      header.innerHTML = \`<i class="fa-solid fa-video text-teal-600"></i> Câmeras & NOC (\${data.cameras.length})\`;
+      container.appendChild(header);
+
+      data.cameras.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'px-4 py-2.5 hover:bg-slate-50 cursor-pointer border-b border-slate-100 transition flex items-center justify-between gap-3';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center text-xs shrink-0 font-bold">
+              <i class="fa-solid fa-video"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">\${item.status}</span>
+        `;
+        row.onclick = () => {
+          fecharModalBuscaGlobal();
+          if (typeof window.navegar === 'function') window.navegar('cameras_facial');
+        };
+        container.appendChild(row);
+      });
+    }
+
+  } catch (err) {
+    container.innerHTML = `
+      <div class="p-6 text-center text-rose-500">
+        <i class="fa-solid fa-circle-exclamation text-xl mb-1"></i>
+        <p class="text-xs font-bold">Falha ao buscar dados: \${err.message}</p>
+      </div>
+    `;
+  }
+}
+
+// ==============================================================================
+// 14. GERENCIADOR GLOBAL DE TECLAS E FECHAMENTO DE MODAIS (ESCAPE & BACKDROP)
+// ==============================================================================
+
+window.addEventListener('keydown', (e) => {
+  // Atalho Ctrl+K ou Cmd+K para Busca Global
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    abrirModalBuscaGlobal();
+    return;
+  }
+
+  // Tecla Escape para fechar qualquer modal aberto
+  if (e.key === 'Escape') {
+    fecharModalGestaoLote();
+    fecharModalSucessoVenda();
+    fecharModalBuscaGlobal();
+    const modalWhatsapp = document.getElementById('modal-whatsapp-alerta-interativo');
+    if (modalWhatsapp) modalWhatsapp.classList.add('hidden');
+    const modalForense = document.getElementById('modal-inspecao-forense-facial');
+    if (modalForense) modalForense.classList.add('hidden');
+    const modalFicha = document.getElementById('modal-ficha-biometrica');
+    if (modalFicha) modalFicha.classList.add('hidden');
+    const modalLaudo = document.getElementById('modal-laudo-seguranca');
+    if (modalLaudo) modalLaudo.classList.add('hidden');
+    const modalVisualizarContrato = document.getElementById('modal-visualizar-contrato');
+    if (modalVisualizarContrato) modalVisualizarContrato.classList.add('hidden');
+    const modalVisualizarFatura = document.getElementById('modal-visualizar-fatura-sicredi');
+    if (modalVisualizarFatura) modalVisualizarFatura.classList.add('hidden');
+    const modalVisualizarOS = document.getElementById('modal-visualizar-os');
+    if (modalVisualizarOS) modalVisualizarOS.classList.add('hidden');
+    const modalVisualizarVistoria = document.getElementById('modal-visualizar-vistoria-crea');
+    if (modalVisualizarVistoria) modalVisualizarVistoria.classList.add('hidden');
+  }
+});
+
 // Iniciar ao carregar a página
 window.addEventListener('DOMContentLoaded', () => {
   carregarLotesPlanta();

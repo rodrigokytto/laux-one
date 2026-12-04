@@ -22,6 +22,6 @@
   "dependencies": {
     "cors": "*",
     "express": "*",
-    "pdfkit": "*"
+    "pdfkit": "^0.21.0"
   }
 }
