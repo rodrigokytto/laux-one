@@ -47,6 +47,16 @@ Roadmap consolidado de engenharia de software, negócios e infraestrutura em nuv
   - Painel de lotação em tempo real (presentes no pavilhão, fluxo de entradas e saídas, pico horário).
   - **Crachás Digitais com QR Code Dinâmico Anti-Fraude:** Carimbo rotativo de segurança atualizado a cada 30 segundos, impedindo cópias por fotos de tela.
   - Cadastro de novas credenciais com geração imediata de crachá e sincronização por eventos internos.
+- **Módulo Avançado de Controle de Acesso & Impressão de Credenciais por Evento:**
+  - **Identidade Visual por Evento:** Personalização temática automática de cores, brasões, logos e regras para *Show Safra MT 2027*, *Agrishow 2027*, *Parecis SuperAgro 2027* e *Exposul 2027*.
+  - **Múltiplos Formatos de Impressão:**
+    - Formato A6 Cordão Oficial (100x140 mm) com tarjas coloridas por categoria (VIP, Expositor, Montagem, Imprensa, Staff, Autoridade).
+    - Formato Cartão PVC Rígido CR-80 (86x54 mm) para impressoras térmicas (Zebra / Evolis).
+    - Grade de Impressão em Lote (Folha A4 2x2) com marcas de corte profissionais (cruzes de alinhamento para guilhotina industrial).
+  - **Regra de Anti-Passback Rigorosa:** Monitoramento de sentido de fluxo que impede dupla entrada consecutiva sem saída, prevenindo repasse de crachás entre pessoas.
+  - **Feed ao Vivo de Passagens nas Catracas:** Auditoria em tempo real com fotos dos credenciados, portaria de passagem, direção e status instantâneo.
+  - **Totem de Autoatendimento Express:** Interface touchscreen para busca rápida por CPF ou voucher e impressão da credencial em menos de 5 segundos.
+  - **Despacho Digital via WhatsApp Cloud API:** Envio direto de voucher e QR Code dinâmico para o smartphone do credenciado.
 - **Esteira Automatizada de Ordens de Serviço (O.S.):**
   - Modal funcional de abertura de chamados técnicos (Elétrica Trifásica 30 kVA, Hidráulica, Marcenaria, Limpeza Fina).
   - Seleção de lote atendido (ex: Lote ILHA-01 150m², Lote A-12).
