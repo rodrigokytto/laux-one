@@ -2993,6 +2993,86 @@ let pessoasRastreadasBanco = [
   }
 ];
 
+
+// ==============================================================================
+// BANCO DE OCORRÊNCIAS FORENSES E MENSAGENS WHATSAPP CLOUD API
+// ==============================================================================
+let ocorrenciasSegurancaBanco = [
+  {
+    id: 'OC-2027-0104',
+    codigo: 'INC-SUB-01',
+    tipo: 'ACESSO_NAO_AUTORIZADO',
+    severidade: 'CRITICAL',
+    titulo: 'Intrusão em Área Restrita de Alta Tensão (NR-10)',
+    descricao: 'Detecção facial de indivíduo sem certificação NR-10 acessando a Cabine Primária da Subestação 30 kVA.',
+    pessoaNome: 'Rodrigo Ribeiro Gonçalves',
+    pessoaCargo: 'Diretor de Operações · UISA',
+    matricula: 'UISA-0892106',
+    cameraCodigo: 'CAM-SUB-06',
+    setor: 'Infraestrutura Técnica (Cabine Primária)',
+    timestamp: '24/03/2027 às 14:20:18 BRT',
+    status: 'EM_ATENDIMENTO', // PENDENTE, EM_ATENDIMENTO, RESOLVIDO
+    laudoPdfUrl: '/api/jornada-faces/laudo-pdf/usr-rodrigo/3',
+    hashSha256: 'c3d4e5f6a1b20718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e',
+    mensagensWhatsApp: [
+      {
+        remetente: 'SISTEMA_LAUX_ONE',
+        autor: 'Laux One Vision AI (Robô Automático)',
+        horario: '14:20:19',
+        texto: '🚨 *URGENTE LAUX ONE*: Acesso Não Autorizado na Subestação 30 kVA (CAM-SUB-06). Indivíduo Rodrigo Ribeiro Gonçalves sem credencial NR-10 detectado. Laudo pericial emitido.',
+        tipo: 'ALERTA_SISTEMA'
+      },
+      {
+        remetente: 'BRIGADA_CAMPO',
+        autor: 'Tenente Moura (Brigada Show Safra)',
+        horario: '14:21:05',
+        texto: 'Ciente! Viatura 02 da Brigada a 100 metros da Subestação. Deslocando para verificação imediata.',
+        tipo: 'RESPOSTA_CAMPO'
+      },
+      {
+        remetente: 'BRIGADA_CAMPO',
+        autor: 'Tenente Moura (Brigada Show Safra)',
+        horario: '14:23:40',
+        texto: 'Abordagem realizada com sucesso. Diretor estava acompanhando vistoria técnica emergencial da concessionária. Perímetro isolado e seguro.',
+        tipo: 'RESPOSTA_CAMPO'
+      }
+    ]
+  },
+  {
+    id: 'OC-2027-0098',
+    codigo: 'INC-DWELL-02',
+    tipo: 'PERMANENCIA_PROLONGADA',
+    severidade: 'WARNING',
+    titulo: 'Permanência Excessiva em Estande Comercial (> 90 min)',
+    descricao: 'Tempo de permanência acumulado de 145 min no Estande ILHA-01 (UISA & LX BR). Alerta comercial para atendimento prioritário.',
+    pessoaNome: 'Rodrigo Ribeiro Gonçalves',
+    pessoaCargo: 'Diretor de Operações · UISA',
+    matricula: 'UISA-0892106',
+    cameraCodigo: 'CAM-ILHA-02',
+    setor: 'Pavilhão Comercial (Estande UISA)',
+    timestamp: '24/03/2027 às 12:40:40 BRT',
+    status: 'RESOLVIDO',
+    laudoPdfUrl: '/api/jornada-faces/laudo-pdf/usr-rodrigo/2',
+    hashSha256: 'b2c3d4e5f6a10718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e',
+    mensagensWhatsApp: [
+      {
+        remetente: 'SISTEMA_LAUX_ONE',
+        autor: 'Laux One Vision AI (Robô Automático)',
+        horario: '12:40:41',
+        texto: '⏱️ *ALERTA COMERCIAL*: Colaborador/Visitante Rodrigo Ribeiro Gonçalves ultrapassou 90 min no Estande UISA (tempo atual: 145 min).',
+        tipo: 'ALERTA_SISTEMA'
+      },
+      {
+        remetente: 'GESTAO_COMERCIAL',
+        autor: 'Mariana Costa (Coord. Estande UISA)',
+        horario: '12:42:15',
+        texto: 'Atendimento em andamento! Reunião comercial estratégica com cooperativa de Lucas do Rio Verde.',
+        tipo: 'RESPOSTA_CAMPO'
+      }
+    ]
+  }
+];
+
 // 1. LISTAR PESSOAS E SUAS ÚLTIMAS LOCALIZAÇÕES NA FEIRA
 app.get('/api/jornada-faces', (req, res) => {
   res.status(200).json({
@@ -3362,6 +3442,198 @@ app.get('/api/jornada-faces/laudo-pdf/:pessoaId/:checkpointIdx?', (req, res) => 
 
 
 // 2. OBTER A JORNADA / TRAJETÓRIA COMPLETA DE UMA PESSOA (ROTA NO MAPA)
+
+// 6. MULTI-TRACK: RASTREAMENTO MULTI-PESSOAS SIMULTÂNEO NO MAPA
+app.get('/api/jornada-faces/multi-track', (req, res) => {
+  const coresTrilhas = {
+    'usr-rodrigo': { primaria: '#06b6d4', secundaria: '#10b981', nomeCor: 'Ciano/Verde Esmeralda' },
+    'usr-camila':  { primaria: '#a855f7', secundaria: '#ec4899', nomeCor: 'Púrpura/Rosa VIP' },
+    'usr-carlos':  { primaria: '#f59e0b', secundaria: '#f97316', nomeCor: 'Âmbar/Laranja Operação' },
+    'usr-lucas':   { primaria: '#3b82f6', secundaria: '#6366f1', nomeCor: 'Azul/Índigo Staff' }
+  };
+
+  const pessoasMultiTrack = pessoasRastreadasBanco.map(p => {
+    const paleta = coresTrilhas[p.id] || { primaria: '#64748b', secundaria: '#94a3b8', nomeCor: 'Ardósia' };
+    return {
+      id: p.id,
+      nome: p.nome,
+      cargo: p.cargo,
+      empresa: p.empresa || p.organizacao,
+      matricula: p.matricula,
+      fotoPerfil: p.fotoPerfil,
+      paletaCores: paleta,
+      ultimaLocalizacao: p.ultimaLocalizacao,
+      totalCheckpoints: p.trajetoria ? p.trajetoria.length : 0,
+      trajetoria: p.trajetoria || []
+    };
+  });
+
+  // Identificação de Cruzamentos de Trajetória / Pontos de Encontro
+  const pontosEncontro = [
+    {
+      setor: 'Pavilhão Comercial (Estande UISA & LX BR - Lote ILHA-01)',
+      camera: 'CAM-ILHA-02',
+      coordenadas: { x: 38.5, y: 42.0 },
+      horarioAproximado: '10:15 às 11:30 BRT',
+      pessoasPresentes: ['Rodrigo Ribeiro Gonçalves', 'Dra. Camila Silveira'],
+      motivo: 'Reunião de Alinhamento de Protocolo de Bioenergia e ESG no Lounge VIP',
+      status: 'PONTO_DE_CONTATO_CONFIRMADO'
+    },
+    {
+      setor: 'Portaria Principal & Catracas Staff',
+      camera: 'CAM-STAFF-07',
+      coordenadas: { x: 18.0, y: 58.0 },
+      horarioAproximado: '08:14 às 08:30 BRT',
+      pessoasPresentes: ['Rodrigo Ribeiro Gonçalves', 'Carlos Eduardo Santos'],
+      motivo: 'Fluxo sincronizado de entrada de Staff e Credenciamento REP-P',
+      status: 'REGISTRO_REP_P_SINCRONIZADO'
+    }
+  ];
+
+  res.status(200).json({
+    success: true,
+    totalPessoasAtivas: pessoasMultiTrack.length,
+    evento: 'Show Safra MT 2027',
+    pessoas: pessoasMultiTrack,
+    pontosEncontro: pontosEncontro
+  });
+});
+
+// 7. CADASTRAR NOVA PESSOA PARA RASTREAMENTO FACIAL AO VIVO (ENROLLMENT)
+app.post('/api/jornada-faces/cadastrar-pessoa', (req, res) => {
+  const { nome, cargo, empresa, matricula, cpf, perfilAcesso, cameraInicial, fotoUrl } = req.body || {};
+
+  if (!nome || !cargo) {
+    return res.status(400).json({ success: false, error: 'Nome e cargo são obrigatórios para o cadastro biométrico.' });
+  }
+
+  const novoId = 'usr-' + (nome.toLowerCase().split(' ')[0]) + '-' + Date.now().toString().slice(-4);
+  const matriculaFinal = matricula || `UISA-${Math.floor(100000 + Math.random() * 900000)}`;
+  const cpfFinal = cpf || '***.331.442-**';
+  const camCodigo = cameraInicial || 'CAM-PAV-01';
+
+  const cam = camerasBanco.find(c => c.codigo === camCodigo) || camerasBanco[0];
+  const agora = new Date();
+  const horarioStr = agora.toLocaleTimeString('pt-BR');
+
+  const novaPessoa = {
+    id: novoId,
+    nome: nome,
+    cargo: cargo,
+    empresa: empresa || 'UISA Bioenergia / Expositor Show Safra',
+    organizacao: empresa || 'UISA Bioenergia / Expositor Show Safra',
+    matricula: matriculaFinal,
+    cpf: cpfFinal,
+    fotoPerfil: fotoUrl || '/assets/evidence_store/jornada_camila_vip_estande.jpg',
+    perfilAcesso: perfilAcesso || 'VIP_CONVIDADO',
+    classificacaoAcesso: perfilAcesso === 'TECNICO_NR10' ? 'ACESSO TÉCNICO HOMOLOGADO (NR-10/NR-35)' : 'ACESSO VIP CONVIDADO',
+    totalCheckpoints: 1,
+    tempoTotalFeira: '0h 15min',
+    tempoTotalFeiraMinutos: 15,
+    ultimaLocalizacao: {
+      camera: cam.codigo,
+      cameraNome: cam.nome,
+      setor: cam.setor,
+      coordenadas: { x: cam.coordenadaX || 28.5, y: cam.coordenadaY || 42.0 },
+      horario: horarioStr,
+      dwellTimeMinutos: 15
+    },
+    trajetoria: [
+      {
+        ordem: 1,
+        cameraId: cam.id,
+        cameraCodigo: cam.codigo,
+        cameraNome: cam.nome,
+        setor: cam.setor,
+        horario: horarioStr,
+        tempoPermanenciaMinutos: 15,
+        coordenadas: { x: cam.coordenadaX || 28.5, y: cam.coordenadaY || 42.0 },
+        confiancaMatch: 0.999,
+        nsr: `NSR-${Math.floor(800000 + Math.random() * 99999)}-MT (Portaria 671 MTE)`,
+        snapshotUrl: fotoUrl || '/assets/evidence_store/jornada_camila_vip_estande.jpg',
+        hashSha256: `sha256_${Date.now()}_enrollment_biometrico_laux_one`,
+        liveness: '99.9% REAL (Anti-Spoofing OK)',
+        temp: '36.5°C',
+        descricaoForense: `Cadastro e primeiro avistamento biométrico facial registrado na câmera ${cam.codigo} (${cam.nome}).`
+      }
+    ]
+  };
+
+  pessoasRastreadasBanco.push(novaPessoa);
+
+  res.status(201).json({
+    success: true,
+    message: `Pessoa ${nome} cadastrada e integrada ao sistema de reconhecimento facial com sucesso!`,
+    pessoa: novaPessoa
+  });
+});
+
+// 8. OCORRÊNCIAS FORENSES E MENSAGENS WHATSAPP
+app.get('/api/jornada-faces/ocorrencias', (req, res) => {
+  res.status(200).json({
+    success: true,
+    totalOcorrencias: ocorrenciasSegurancaBanco.length,
+    ocorrencias: ocorrenciasSegurancaBanco
+  });
+});
+
+// Enviar nova mensagem no chamado do WhatsApp
+app.post('/api/jornada-faces/ocorrencias/:id/responder', (req, res) => {
+  const { texto, autor } = req.body || {};
+  const oc = ocorrenciasSegurancaBanco.find(item => item.id === req.params.id || item.codigo === req.params.id);
+  if (!oc) return res.status(404).json({ success: false, error: 'Ocorrência não encontrada' });
+
+  const agora = new Date();
+  const novaMsg = {
+    remetente: 'OPERADOR_CENTRAL',
+    autor: autor || 'Central de Videomonitoramento Laux One',
+    horario: agora.toLocaleTimeString('pt-BR'),
+    texto: texto || 'Mensagem confirmada pela Central de Operações.',
+    tipo: 'MENSAGEM_OPERADOR'
+  };
+
+  oc.mensagensWhatsApp.push(novaMsg);
+  res.status(201).json({ success: true, ocorrencia: oc, mensagem: novaMsg });
+});
+
+// Resolver ocorrência com assinatura de auditoria
+app.post('/api/jornada-faces/ocorrencias/:id/resolver', (req, res) => {
+  const { conclusao, resolvidoPor } = req.body || {};
+  const oc = ocorrenciasSegurancaBanco.find(item => item.id === req.params.id || item.codigo === req.params.id);
+  if (!oc) return res.status(404).json({ success: false, error: 'Ocorrência não encontrada' });
+
+  oc.status = 'RESOLVIDO';
+  oc.resolvidoEm = new Date().toISOString();
+  oc.resolvidoPor = resolvidoPor || 'Comandante Eduardo Prado (Coord. Segurança)';
+  oc.conclusao = conclusao || 'Ocorrência encerrada. Perímetro vistoriado e laudo pericial anexado.';
+
+  res.status(200).json({ success: true, message: 'Ocorrência resolvida com sucesso!', ocorrencia: oc });
+});
+
+// 9. MATRIZ DE TRANSIÇÃO E FLUXO ORIGEM-DESTINO (ANALYTICS AVANÇADO)
+app.get('/api/jornada-faces/matriz-fluxo', (req, res) => {
+  res.status(200).json({
+    success: true,
+    evento: 'Show Safra MT 2027',
+    transicoes: [
+      { origem: 'Portaria Principal & Catracas', destino: 'Pavilhão Comercial (Estande UISA & LX BR)', volume: 3820, percentual: 54.5, dwellMedioOrigem: '12 min' },
+      { origem: 'Portaria Principal & Catracas', destino: 'Praça Central & Gastronomia', volume: 1840, percentual: 26.2, dwellMedioOrigem: '12 min' },
+      { origem: 'Portaria Principal & Catracas', destino: 'Canteiro Show Safra (Montagem)', volume: 850, percentual: 12.1, dwellMedioOrigem: '12 min' },
+      { origem: 'Pavilhão Comercial (Estande UISA)', destino: 'Lounge Corporativo LX BR (VIP)', volume: 1420, percentual: 37.2, dwellMedioOrigem: '62 min' },
+      { origem: 'Pavilhão Comercial (Estande UISA)', destino: 'Praça Central & Gastronomia', volume: 1680, percentual: 44.1, dwellMedioOrigem: '62 min' },
+      { origem: 'Pavilhão Comercial (Estande UISA)', destino: 'Docas & Logística', volume: 290, percentual: 7.6, dwellMedioOrigem: '62 min' },
+      { origem: 'Praça Central & Gastronomia', destino: 'Subestação 30 kVA (Área Restrita)', volume: 42, percentual: 1.1, dwellMedioOrigem: '38 min', flagRisco: true }
+    ],
+    metricasROI: {
+      estandeMaisAtrativo: 'UISA (Lote ILHA-01 - 150 m²)',
+      custoPorMinutoAtencao: 'R$ 0,14 / visitante / minuto',
+      taxaReincidenciaVisitantes: '42.8% retornaram ao estande no mesmo dia',
+      tempoTotalAtencaoHoras: '4.724 horas de permanência acumulada'
+    }
+  });
+});
+
+
 app.get('/api/jornada-faces/:id', (req, res) => {
   const p = pessoasRastreadasBanco.find(item => item.id === req.params.id || item.matricula === req.params.id);
   if (!p) {

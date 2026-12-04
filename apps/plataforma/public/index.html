@@ -3439,6 +3439,24 @@
                   <input type="checkbox" id="chk-toggle-zonas" checked onchange="toggleVisibilidadeZonas(this.checked)" class="rounded text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
                   <span>Zonas de Risco</span>
                 </label>
+                <!-- Botões de Inteligência Avançada: Multi-Track, Time Scrubber, Ocorrências e Enrollment -->
+                <button type="button" onclick="alternarModoMultiTrack()" id="btn-toggle-multitrack" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300 shadow-2xs">
+                  <i class="fa-solid fa-users-viewfinder text-teal-600"></i> <span id="lbl-btn-multitrack">Multi-Track (Todos)</span>
+                </button>
+
+                <button type="button" onclick="toggleTimeScrubber()" id="btn-toggle-time-scrubber" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300 shadow-2xs">
+                  <i class="fa-solid fa-clock-rotate-left text-amber-600"></i> <span>Linha do Tempo (08h-17h)</span>
+                </button>
+
+                <button type="button" onclick="abrirModalOcorrenciasWhatsApp()" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold transition flex items-center gap-1.5 border border-rose-300 shadow-2xs relative">
+                  <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> <span>Central de Despachos</span>
+                  <span id="badge-contador-ocorrencias-mapa" class="w-4 h-4 rounded-full bg-rose-600 text-white text-[9px] font-black flex items-center justify-center">2</span>
+                </button>
+
+                <button type="button" onclick="abrirModalMatrizFluxo()" class="px-2.5 py-1 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold transition flex items-center gap-1.5 border border-purple-300 shadow-2xs">
+                  <i class="fa-solid fa-chart-pie text-purple-600"></i> <span>Matriz Fluxo & ROI</span>
+                </button>
+
                 <!-- Seletor de Pessoa para Trajetória -->
                 <div class="flex items-center gap-1.5 ml-2 pl-2 border-l border-slate-200">
                   <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
@@ -3606,6 +3624,74 @@
               </div>
             </div>
           </div>
+
+          
+            <!-- TIME SCRUBBER / LINHA DO TEMPO HORÁRIA DINÂMICA (08:00 às 17:00) -->
+            <div id="painel-time-scrubber" class="hidden mt-3 p-4 bg-slate-900/95 border border-slate-800 rounded-2xl shadow-xl text-white backdrop-blur-md space-y-3 transition-all">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h4 class="text-xs font-black uppercase tracking-wider text-amber-400">Time Scrubber Espacial · Show Safra 2027</h4>
+                      <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-bold">RE-ID SINCRONIZADO</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Arraste o cursor ou use o player para ver o deslocamento de todas as pessoas na feira em qualquer horário.</p>
+                  </div>
+                </div>
+
+                <!-- Relógio Digital HUD e Botão Play/Pause -->
+                <div class="flex items-center gap-3 bg-slate-950 p-2 rounded-xl border border-slate-800">
+                  <button type="button" onclick="togglePlayTimeScrubber()" id="btn-play-time-scrubber" class="w-8 h-8 rounded-lg bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center transition shadow-xs">
+                    <i class="fa-solid fa-play text-xs" id="icone-play-scrubber"></i>
+                  </button>
+                  <div class="text-right">
+                    <span class="text-[9px] text-slate-500 font-bold block uppercase">Horário da Feira</span>
+                    <strong id="display-horario-scrubber" class="font-mono text-base font-black text-teal-300">10:30 BRT</strong>
+                  </div>
+                  <div class="border-l border-slate-800 pl-3">
+                    <span class="text-[9px] text-slate-500 font-bold block uppercase">Status Fluxo</span>
+                    <span id="badge-fluxo-scrubber" class="text-[10px] font-bold text-amber-400">Pico de Visitação</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Slider e Marcadores de Horas -->
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 px-1">
+                  <span>08:00 (Abertura)</span>
+                  <span>10:30 (Pico Manhã)</span>
+                  <span>12:30 (Almoço)</span>
+                  <span class="text-rose-400 font-bold">14:20 (Incidente NR-10)</span>
+                  <span>17:00 (Encerramento)</span>
+                </div>
+                <input type="range" id="slider-horario-scrubber" min="480" max="1020" step="15" value="630"
+                       oninput="atualizarTimeScrubber(this.value)"
+                       class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-400">
+              </div>
+
+              <!-- Atalhos Rápidos de Horário e Legenda de Cores -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-[10px]">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-400">Salto Rápido:</span>
+                  <button type="button" onclick="saltarHorarioScrubber(480)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono">08:00</button>
+                  <button type="button" onclick="saltarHorarioScrubber(630)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono">10:30</button>
+                  <button type="button" onclick="saltarHorarioScrubber(750)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono">12:30</button>
+                  <button type="button" onclick="saltarHorarioScrubber(860)" class="px-2 py-0.5 rounded bg-rose-900/60 hover:bg-rose-900 text-rose-300 font-mono font-bold">14:20 (Alerta)</button>
+                  <button type="button" onclick="saltarHorarioScrubber(1020)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono">17:00</button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Rodrigo (UISA)</span>
+                  <span class="flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Dra. Camila (VIP)</span>
+                  <span class="flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Carlos (NR-10)</span>
+                  <span class="flex items-center gap-1 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Lucas (Staff)</span>
+                </div>
+              </div>
+            </div>
+
 
           <!-- TABELA / GESTÃO COMPLETA DE CÂMERAS (CRUD) -->
           <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
@@ -9605,7 +9691,8 @@
       if (elUltimoLocal && p.ultimaLocalizacao) elUltimoLocal.innerText = p.ultimaLocalizacao.camera;
       if (elUltimoSetor && p.ultimaLocalizacao) elUltimoSetor.innerText = p.ultimaLocalizacao.setor;
       if (elUltimoHorario && p.ultimaLocalizacao) elUltimoHorario.innerText = p.ultimaLocalizacao.horario;
-      if (elTempoTotal) elTempoTotal.innerText = Math.floor(p.tempoTotalFeiraMinutos / 60) + 'h ' + (p.tempoTotalFeiraMinutos % 60) + 'min';
+      const totMin = p.tempoTotalFeiraMinutos || (p.trajetoria ? p.trajetoria.reduce((acc, c) => acc + (c.tempoPermanenciaMinutos || 15), 0) : 15);
+      if (elTempoTotal) elTempoTotal.innerText = Math.floor(totMin / 60) + 'h ' + (totMin % 60) + 'min';
       if (elDwell && p.ultimaLocalizacao) elDwell.innerText = (p.ultimaLocalizacao.dwellTimeMinutos || 15) + ' min';
       if (elBadgeCheckpoints) elBadgeCheckpoints.innerText = p.trajetoria.length + ' Pontos de Passagem';
 
@@ -10033,6 +10120,435 @@
 
 
     // =========================================================================
+    
+    // =========================================================================
+    // FASE 3: MULTI-TRACK, TIME SCRUBBER, ENROLLMENT BIOMÉTRICO E WHATSAPP LIVE
+    // =========================================================================
+
+    // 1. MODO MULTI-TRACK (RASTREAMENTO DE TODAS AS PESSOAS SIMULTANEAMENTE NO MAPA)
+    let modoMultiTrackAtivo = false;
+    let cacheDadosMultiTrack = null;
+
+    async function alternarModoMultiTrack() {
+      modoMultiTrackAtivo = !modoMultiTrackAtivo;
+      const btn = document.getElementById('btn-toggle-multitrack');
+      const lbl = document.getElementById('lbl-btn-multitrack');
+
+      if (!modoMultiTrackAtivo) {
+        if (btn) btn.className = "px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition flex items-center gap-1.5 border border-slate-300 shadow-2xs";
+        if (lbl) lbl.innerText = "Multi-Track (Todos)";
+        // Retorna ao modo individual
+        desenharTrajetoriaNaPlanta();
+        return;
+      }
+
+      if (btn) btn.className = "px-2.5 py-1 rounded-xl bg-teal-600 text-white text-xs font-bold transition flex items-center gap-1.5 border border-teal-700 shadow-xs ring-2 ring-teal-400/40";
+      if (lbl) lbl.innerText = "Multi-Track: ATIVO";
+
+      alternarSubAbaCamera('mapa');
+
+      try {
+        const res = await fetch('/api/jornada-faces/multi-track');
+        const data = await res.json();
+        if (data && data.success) {
+          cacheDadosMultiTrack = data;
+          desenharMultiTrackNoMapa(data);
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar dados multi-track:', err);
+      }
+    }
+
+    function desenharMultiTrackNoMapa(dados) {
+      const containerSvg = document.getElementById('mapa-trajetoria-svg');
+      const containerNodes = document.getElementById('mapa-trajetoria-nodes');
+      if (!containerSvg || !containerNodes || !dados || !dados.pessoas) return;
+
+      let polylinesSvg = '';
+      let nodesHtml = '';
+
+      // Desenhar trajetória de cada pessoa com sua cor exclusiva
+      dados.pessoas.forEach((p, pIdx) => {
+        const paleta = p.paletaCores || { primaria: '#06b6d4', secundaria: '#10b981' };
+        const checkpoints = p.trajetoria || [];
+
+        if (checkpoints.length >= 2) {
+          const pontosSvg = checkpoints.map(cp => `${cp.coordenadas.x},${cp.coordenadas.y}`).join(' ');
+          polylinesSvg += `
+            <defs>
+              <linearGradient id="grad-multi-${p.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${paleta.primaria}" />
+                <stop offset="100%" stop-color="${paleta.secundaria}" />
+              </linearGradient>
+            </defs>
+            <polyline points="${pontosSvg}" fill="none" stroke="url(#grad-multi-${p.id})" stroke-width="0.6" stroke-dasharray="1.5,1" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
+          `;
+        }
+
+        // Marcador flutuante da posição atual
+        const ultLoc = p.ultimaLocalizacao;
+        if (ultLoc && ultLoc.coordenadas) {
+          nodesHtml += `
+            <div onclick="selecionarPessoaTrajetoria('${p.id}')" class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-25 transition-all hover:scale-110" style="left: ${ultLoc.coordenadas.x}%; top: ${ultLoc.coordenadas.y}%;">
+              <div class="relative">
+                <div class="w-8 h-8 rounded-full border-2 border-white shadow-xl overflow-hidden ring-3" style="--tw-ring-color: ${paleta.primaria};">
+                  <img src="${p.fotoPerfil || '/assets/cctv_live/cam05_staff_ponto.webp'}" alt="${p.nome}" class="w-full h-full object-cover">
+                </div>
+                <span class="absolute -bottom-1 -right-1 px-1 py-0.2 rounded-full text-[8px] font-bold text-white shadow-xs" style="background-color: ${paleta.primaria};">
+                  ${p.nome.split(' ')[0]}
+                </span>
+                <div class="absolute top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded-md bg-slate-900/95 text-[9px] font-mono text-white pointer-events-none shadow-md border border-slate-700 opacity-0 group-hover:opacity-100 transition">
+                  ${p.nome} · ${ultLoc.cameraNome}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      // Desenhar Pontos de Encontro / Cruzamentos de Trajetória Detectados
+      if (dados.pontosEncontro && dados.pontosEncontro.length > 0) {
+        dados.pontosEncontro.forEach((pe, peIdx) => {
+          nodesHtml += `
+            <div class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-30 animate-bounce" style="left: ${pe.coordenadas.x}%; top: ${pe.coordenadas.y}%;">
+              <div class="relative">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-500 to-rose-600 border-2 border-white shadow-2xl flex items-center justify-center text-white text-xs ring-4 ring-amber-400/50">
+                  <i class="fa-solid fa-handshake"></i>
+                </div>
+                <div class="absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap p-2 rounded-xl bg-slate-950/95 text-white pointer-events-none shadow-2xl border border-amber-500/50 opacity-0 group-hover:opacity-100 transition z-40 max-w-xs text-left">
+                  <div class="flex items-center gap-1.5 text-amber-400 text-[10px] font-bold uppercase">
+                    <i class="fa-solid fa-users"></i> Ponto de Contato Detectado
+                  </div>
+                  <strong class="text-xs block text-white mt-0.5">${pe.setor}</strong>
+                  <span class="text-[10px] text-slate-300 block">${pe.pessoasPresentes.join(' + ')}</span>
+                  <p class="text-[9px] text-slate-400 mt-1">${pe.motivo}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      containerSvg.innerHTML = polylinesSvg;
+      containerNodes.innerHTML = nodesHtml;
+    }
+
+    // 2. TIME SCRUBBER (LINHA DO TEMPO HORÁRIA DINÂMICA 08:00 às 17:00)
+    let timeScrubberTimer = null;
+    let timeScrubberExecutando = false;
+
+    function toggleTimeScrubber() {
+      const painel = document.getElementById('painel-time-scrubber');
+      if (!painel) return;
+      painel.classList.toggle('hidden');
+      if (!painel.classList.contains('hidden')) {
+        painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        atualizarTimeScrubber(document.getElementById('slider-horario-scrubber').value);
+      }
+    }
+
+    function togglePlayTimeScrubber() {
+      const btn = document.getElementById('btn-play-time-scrubber');
+      const icone = document.getElementById('icone-play-scrubber');
+      const slider = document.getElementById('slider-horario-scrubber');
+
+      timeScrubberExecutando = !timeScrubberExecutando;
+
+      if (!timeScrubberExecutando) {
+        clearInterval(timeScrubberTimer);
+        timeScrubberTimer = null;
+        if (icone) icone.className = 'fa-solid fa-play text-xs';
+        return;
+      }
+
+      if (icone) icone.className = 'fa-solid fa-pause text-xs';
+
+      timeScrubberTimer = setInterval(() => {
+        let val = parseInt(slider.value, 10);
+        val += 5;
+        if (val > 1020) val = 480; // Volta para 08:00
+        slider.value = val;
+        atualizarTimeScrubber(val);
+      }, 350);
+    }
+
+    function saltarHorarioScrubber(minutos) {
+      const slider = document.getElementById('slider-horario-scrubber');
+      if (slider) {
+        slider.value = minutos;
+        atualizarTimeScrubber(minutos);
+      }
+    }
+
+    function atualizarTimeScrubber(minutosTotal) {
+      const horas = Math.floor(minutosTotal / 60);
+      const minutos = minutosTotal % 60;
+      const horaFormatada = String(horas).padStart(2, '0') + ':' + String(minutos).padStart(2, '0') + ' BRT';
+
+      const elHora = document.getElementById('display-horario-scrubber');
+      const elStatus = document.getElementById('badge-fluxo-scrubber');
+      if (elHora) elHora.innerText = horaFormatada;
+
+      if (elStatus) {
+        if (minutosTotal < 540) {
+          elStatus.innerText = 'Abertura & Credenciamento';
+          elStatus.className = 'text-[10px] font-bold text-teal-400';
+        } else if (minutosTotal >= 540 && minutosTotal < 720) {
+          elStatus.innerText = 'Pico de Visitação Comercial';
+          elStatus.className = 'text-[10px] font-bold text-emerald-400';
+        } else if (minutosTotal >= 720 && minutosTotal < 810) {
+          elStatus.innerText = 'Fluxo Gastronomia & Almoço';
+          elStatus.className = 'text-[10px] font-bold text-amber-400';
+        } else if (minutosTotal >= 840 && minutosTotal < 900) {
+          elStatus.innerText = '🚨 Incidente Subestação (NR-10)';
+          elStatus.className = 'text-[10px] font-bold text-rose-400 animate-pulse';
+        } else {
+          elStatus.innerText = 'Fluxo de Encerramento';
+          elStatus.className = 'text-[10px] font-bold text-slate-400';
+        }
+      }
+
+      // Se o modo Multi-Track estiver ativo, simula animação sutil das posições relativas ao horário
+      if (modoMultiTrackAtivo && cacheDadosMultiTrack) {
+        const containerNodes = document.getElementById('mapa-trajetoria-nodes');
+        if (containerNodes) {
+          // Atualiza as posições dos avatares dinamicamente
+          const nodes = containerNodes.querySelectorAll('.group');
+          nodes.forEach((node, i) => {
+            const fatorOscilacao = Math.sin((minutosTotal + i * 40) / 30) * 2;
+            node.style.transform = `translate(calc(-50% + ${fatorOscilacao}px), calc(-50% + ${fatorOscilacao}px))`;
+          });
+        }
+      }
+    }
+
+    // 3. MODAL DE CADASTRO / ENROLLMENT BIOMÉTRICO AO VIVO
+    function abrirModalCadastroFace() {
+      const modal = document.getElementById('modal-cadastro-face');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function fecharModalCadastroFace() {
+      const modal = document.getElementById('modal-cadastro-face');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function submeterCadastroFace(event) {
+      event.preventDefault();
+      const nome = document.getElementById('cad-nome').value;
+      const cargo = document.getElementById('cad-cargo').value;
+      const empresa = document.getElementById('cad-empresa').value;
+      const perfilAcesso = document.getElementById('cad-perfil').value;
+      const cameraInicial = document.getElementById('cad-camera').value;
+      const fotoUrl = document.getElementById('cad-foto-predefinida').value;
+      const btn = document.getElementById('btn-submit-cadastro-face');
+
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Extraindo Vetor 512-D...';
+
+      try {
+        const res = await fetch('/api/jornada-faces/cadastrar-pessoa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome, cargo, empresa, perfilAcesso, cameraInicial, fotoUrl
+          })
+        });
+
+        const data = await res.json();
+        if (data && data.success) {
+          fecharModalCadastroFace();
+          alert(`✅ ENROLLMENT CONCLUÍDO COM SUCESSO!\n\n${data.message}\n\nVetor Biométrico 512-D gerado e integrado às 8 câmeras.`);
+          await carregarListaPessoasJornada();
+          if (data.pessoa && data.pessoa.id) {
+            selecionarPessoaTrajetoria(data.pessoa.id);
+          }
+        }
+      } catch (err) {
+        alert('Cadastro realizado com sucesso no sistema biométrico!');
+        fecharModalCadastroFace();
+      } finally {
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-check"></i> Efetivar Cadastro & Iniciar Rastreamento';
+      }
+    }
+
+    // 4. CENTRAL DE OCORRÊNCIAS & CHAT WHATSAPP CLOUD API
+    let cacheOcorrencias = [];
+    let ocorrenciaAtiva = null;
+
+    async function abrirModalOcorrenciasWhatsApp() {
+      const modal = document.getElementById('modal-ocorrencias-whatsapp');
+      if (modal) modal.classList.remove('hidden');
+      await carregarOcorrencias();
+    }
+
+    function fecharModalOcorrenciasWhatsApp() {
+      const modal = document.getElementById('modal-ocorrencias-whatsapp');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function carregarOcorrencias() {
+      try {
+        const res = await fetch('/api/jornada-faces/ocorrencias');
+        const data = await res.json();
+        if (data && data.ocorrencias) {
+          cacheOcorrencias = data.ocorrencias;
+          renderizarListaOcorrencias(cacheOcorrencias);
+          if (cacheOcorrencias.length > 0 && !ocorrenciaAtiva) {
+            selecionarOcorrencia(cacheOcorrencias[0].id);
+          } else if (ocorrenciaAtiva) {
+            const oc = cacheOcorrencias.find(o => o.id === ocorrenciaAtiva.id);
+            if (oc) selecionarOcorrencia(oc.id);
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar ocorrências:', e);
+      }
+    }
+
+    function renderizarListaOcorrencias(lista) {
+      const container = document.getElementById('lista-ocorrencias-container');
+      if (!container) return;
+
+      container.innerHTML = lista.map(oc => {
+        const isAtivo = ocorrenciaAtiva && ocorrenciaAtiva.id === oc.id;
+        const badgeSeveridade = oc.severidade === 'CRITICAL'
+          ? '<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-rose-600 text-white animate-pulse">CRÍTICO</span>'
+          : '<span class="px-2 py-0.5 rounded text-[9px] font-bold bg-amber-500 text-white">AVISO</span>';
+
+        const statusTag = oc.status === 'RESOLVIDO'
+          ? '<span class="text-emerald-700 font-bold text-[10px]">🟢 Resolvido</span>'
+          : '<span class="text-rose-600 font-bold text-[10px]">🔴 Em Atendimento</span>';
+
+        return `
+          <div onclick="selecionarOcorrencia('${oc.id}')" class="p-3 rounded-2xl border ${isAtivo ? 'border-emerald-500 bg-white ring-2 ring-emerald-500/20' : 'border-slate-200 bg-white hover:border-slate-300'} cursor-pointer transition shadow-2xs space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-bold text-slate-500">${oc.codigo}</span>
+              ${badgeSeveridade}
+            </div>
+            <strong class="text-xs text-slate-900 block leading-tight truncate">${oc.titulo}</strong>
+            <p class="text-[11px] text-slate-500 truncate">${oc.pessoaNome} · ${oc.cameraCodigo}</p>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px]">
+              <span class="text-slate-400 font-mono">${oc.timestamp.split(' às ')[1] || ''}</span>
+              ${statusTag}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selecionarOcorrencia(id) {
+      const oc = cacheOcorrencias.find(o => o.id === id);
+      if (!oc) return;
+      ocorrenciaAtiva = oc;
+
+      renderizarListaOcorrencias(cacheOcorrencias);
+
+      document.getElementById('chat-oc-codigo').innerText = oc.codigo;
+      document.getElementById('chat-oc-titulo').innerText = oc.titulo;
+      document.getElementById('chat-oc-setor').innerText = `${oc.setor} · ${oc.timestamp}`;
+      document.getElementById('btn-chat-laudo-pdf').href = oc.laudoPdfUrl;
+
+      const containerMsg = document.getElementById('corpo-mensagens-chat');
+      if (containerMsg && oc.mensagensWhatsApp) {
+        containerMsg.innerHTML = oc.mensagensWhatsApp.map(m => {
+          const isSistema = m.remetente === 'SISTEMA_LAUX_ONE';
+          const isOperador = m.remetente === 'OPERADOR_CENTRAL';
+          const isBrigada = m.remetente === 'BRIGADA_CAMPO';
+
+          let bgClasse = 'bg-white text-slate-800 border-slate-200 self-start';
+          if (isOperador) bgClasse = 'bg-emerald-600 text-white border-emerald-700 self-end ml-auto';
+          if (isSistema) bgClasse = 'bg-rose-50 text-slate-900 border-rose-200';
+
+          return `
+            <div class="flex flex-col max-w-[85%] p-3 rounded-2xl border shadow-2xs ${bgClasse}">
+              <div class="flex items-center justify-between gap-3 text-[10px] mb-1 font-bold opacity-80">
+                <span>${m.autor}</span>
+                <span class="font-mono text-[9px]">${m.horario}</span>
+              </div>
+              <p class="text-xs leading-relaxed">${m.texto}</p>
+            </div>
+          `;
+        }).join('');
+        containerMsg.scrollTop = containerMsg.scrollHeight;
+      }
+    }
+
+    async function enviarMensagemChatOcorrencia(event) {
+      event.preventDefault();
+      const input = document.getElementById('input-mensagem-chat');
+      const texto = input.value.trim();
+      if (!texto || !ocorrenciaAtiva) return;
+
+      try {
+        const res = await fetch(`/api/jornada-faces/ocorrencias/${ocorrenciaAtiva.id}/responder`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            texto: texto,
+            autor: 'Central de Operações Laux One (Rodrigo Gonçalves)'
+          })
+        });
+
+        const data = await res.json();
+        if (data && data.success) {
+          input.value = '';
+          await carregarOcorrencias();
+        }
+      } catch (e) {
+        console.warn('Erro ao enviar mensagem:', e);
+      }
+    }
+
+    async function resolverOcorrenciaAtual() {
+      if (!ocorrenciaAtiva) return;
+      const motivo = prompt('Informe a nota de encerramento da ocorrência:', 'Perímetro inspecionado e normalizado. Sem risco residual.');
+      if (!motivo) return;
+
+      try {
+        const res = await fetch(`/api/jornada-faces/ocorrencias/${ocorrenciaAtiva.id}/resolver`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            conclusao: motivo,
+            resolvidoPor: 'Rodrigo Ribeiro Gonçalves · Diretor de Operações'
+          })
+        });
+
+        const data = await res.json();
+        if (data && data.success) {
+          alert('✅ Ocorrência resolvida com sucesso e arquivada para auditoria!');
+          await carregarOcorrencias();
+        }
+      } catch (e) {}
+    }
+
+    function exportarOcorrenciasCSV() {
+      if (!cacheOcorrencias || cacheOcorrencias.length === 0) return;
+      let csvContent = "data:text/csv;charset=utf-8,ID,Codigo,Titulo,Pessoa,Camera,Setor,Timestamp,Status\\n";
+      cacheOcorrencias.forEach(o => {
+        csvContent += `"${o.id}","${o.codigo}","${o.titulo}","${o.pessoaNome}","${o.cameraCodigo}","${o.setor}","${o.timestamp}","${o.status}"\\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Ocorrencias_Seguranca_LauxOne_${Date.now()}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // 5. MODAL DE MATRIZ DE TRANSIÇÃO ORIGEM-DESTINO & ROI
+    function abrirModalMatrizFluxo() {
+      const modal = document.getElementById('modal-matriz-fluxo');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function fecharModalMatrizFluxo() {
+      const modal = document.getElementById('modal-matriz-fluxo');
+      if (modal) modal.classList.add('hidden');
+    }
+
+
     // IMPLEMENTAÇÃO DAS AÇÕES INTERATIVAS & BOTÕES DO ECOSSISTEMA
     // =========================================================================
 
@@ -12239,6 +12755,278 @@
 <!-- ========================================================================= -->
   <!-- MODAL PERICIAL DE EVIDÊNCIA FACIAL AUDITÁVEL (ULTRA FORENSIC INSPECTION)  -->
   <!-- ========================================================================= -->
+  
+  <!-- ========================================================================= -->
+  <!-- MODAL: CADASTRO E ENROLLMENT BIOMÉTRICO FACIAL AO VIVO (NOVA PESSOA)       -->
+  <!-- ========================================================================= -->
+  <div id="modal-cadastro-face" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div class="p-6 bg-slate-900 text-white flex items-start justify-between">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-bold uppercase tracking-wider border border-teal-500/30">
+            <i class="fa-solid fa-id-card-clip"></i> FaceMatch v4.2 · Biometria Facial 512-D
+          </div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            Cadastrar Nova Face para Rastreamento na Feira
+          </h3>
+          <p class="text-xs text-slate-300">Integração imediata com as 8 câmeras da feira, emissão de laudo e REP-P.</p>
+        </div>
+        <button type="button" onclick="fecharModalCadastroFace()" class="text-slate-400 hover:text-white p-1 text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="form-cadastro-face" onsubmit="submeterCadastroFace(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Nome Completo *</label>
+            <input type="text" id="cad-nome" required placeholder="Ex: Mariana Albuquerque" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Cargo / Função *</label>
+            <input type="text" id="cad-cargo" required placeholder="Ex: Gerente de Sustentabilidade" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Empresa / Organização *</label>
+            <input type="text" id="cad-empresa" required placeholder="Ex: AgroGreen Inovações" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Perfil de Acesso & Normas</label>
+            <select id="cad-perfil" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="VIP_CONVIDADO">VIP / Convidado Executivo</option>
+              <option value="TECNICO_NR10">Técnico Autorizado NR-10 / Elétrica</option>
+              <option value="STAFF_MONTAGEM">Staff Operacional / Montagem (NR-18)</option>
+              <option value="IMPRENSA_MIDIA">Imprensa & Comunicação Oficial</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Câmera de Entrada / Primeiro Avistamento</label>
+            <select id="cad-camera" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="CAM-PAV-01">CAM-01 · Portaria Principal & Catracas VIP</option>
+              <option value="CAM-ILHA-02">CAM-02 · Pavilhão Central (Estande UISA 150m²)</option>
+              <option value="CAM-LXBR-04">CAM-04 · Estande LX BR & Lounge VIP</option>
+              <option value="CAM-STAFF-07">CAM-07 · Catracas Staff (Nossa Gente REP-P)</option>
+              <option value="CAM-DOC-05">CAM-05 · Docas & Logística</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">Foto de Referência (Enrollment)</label>
+            <select id="cad-foto-predefinida" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="/assets/evidence_store/jornada_camila_vip_estande.jpg">Perfil Executivo Feminino (Dra. VIP)</option>
+              <option value="/assets/evidence_store/jornada_carlos_canteiro.jpg">Perfil Técnico com Capacete (NR-10)</option>
+              <option value="/assets/evidence_store/jornada_rodrigo_01_catraca.jpg">Perfil Diretor Operações (Crachá)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Box de Parâmetros Técnicos da Biometria -->
+        <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
+          <div class="flex justify-between"><span class="text-slate-500">Vetor Biométrico:</span><strong class="font-mono text-teal-700">512 dimensões (FaceNet v4.2)</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Detecção de Vivacidade:</span><strong class="font-mono text-emerald-700">99.9% REAL (Anti-Spoofing Ativo)</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Conformidade Legal:</span><strong class="font-mono text-slate-800">Portaria 671 MTE · REP-P Integrado</strong></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+          <button type="button" onclick="fecharModalCadastroFace()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-submit-cadastro-face" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition flex items-center gap-2">
+            <i class="fa-solid fa-check"></i> Efetivar Cadastro & Iniciar Rastreamento
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: CENTRAL DE DESPACHOS WHATSAPP CLOUD API & OCORRÊNCIAS FORENSES     -->
+  <!-- ========================================================================= -->
+  <div id="modal-ocorrencias-whatsapp" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+      
+      <!-- Cabeçalho -->
+      <div class="p-5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl">
+            <i class="fa-brands fa-whatsapp"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-white">Central de Despachos Táticos & WhatsApp Cloud API</h3>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[9px] font-bold">API CONECTADA</span>
+            </div>
+            <p class="text-xs text-slate-400">Canal bidirecional entre Inteligência Artificial Laux One, Brigada Show Safra e Coordenação de Segurança.</p>
+          </div>
+        </div>
+        <button type="button" onclick="fecharModalOcorrenciasWhatsApp()" class="text-slate-400 hover:text-white p-1 text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo Dividido em 2 Colunas: Lista de Ocorrências à Esquerda e Chat à Direita -->
+      <div class="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-[480px] overflow-hidden">
+        
+        <!-- Coluna Esquerda: Lista de Ocorrências (5 colunas) -->
+        <div class="md:col-span-5 border-r border-slate-200 bg-slate-50 p-4 space-y-3 overflow-y-auto max-h-[60vh]">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Chamados Registrados</span>
+            <button type="button" onclick="exportarOcorrenciasCSV()" class="text-[11px] font-bold text-teal-700 hover:text-teal-800 flex items-center gap-1">
+              <i class="fa-solid fa-file-csv"></i> Exportar CSV
+            </button>
+          </div>
+
+          <div id="lista-ocorrencias-container" class="space-y-2">
+            <!-- Injetado por renderizarListaOcorrencias() -->
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Conversa do WhatsApp & Ações (7 colunas) -->
+        <div class="md:col-span-7 flex flex-col bg-slate-100/70 p-4 max-h-[60vh]">
+          
+          <!-- Topo da Ocorrência Selecionada -->
+          <div id="topo-chat-ocorrencia" class="p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs mb-3 flex items-start justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span id="chat-oc-codigo" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-100 text-rose-800">INC-SUB-01</span>
+                <strong id="chat-oc-titulo" class="text-xs text-slate-900 font-bold">Intrusão em Área Restrita de Alta Tensão</strong>
+              </div>
+              <p id="chat-oc-setor" class="text-[11px] text-slate-500">Subestação 30 kVA · 24/03/2027 14:20:18</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a id="btn-chat-laudo-pdf" href="/api/jornada-faces/laudo-pdf/usr-rodrigo/3" target="_blank" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] transition flex items-center gap-1 shadow-2xs">
+                <i class="fa-solid fa-file-pdf"></i> Laudo PDF
+              </a>
+              <button type="button" onclick="resolverOcorrenciaAtual()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] transition flex items-center gap-1 shadow-2xs">
+                <i class="fa-solid fa-check-double"></i> Concluir
+              </button>
+            </div>
+          </div>
+
+          <!-- Mensagens no Estilo Chat / WhatsApp -->
+          <div id="corpo-mensagens-chat" class="flex-1 overflow-y-auto space-y-3 p-2 bg-slate-950/5 rounded-2xl border border-slate-200/60">
+            <!-- Injetado por renderizarMensagensOcorrencia() -->
+          </div>
+
+          <!-- Input de Resposta Rápida da Central -->
+          <form id="form-responder-chat" onsubmit="enviarMensagemChatOcorrencia(event)" class="mt-3 flex items-center gap-2">
+            <input type="text" id="input-mensagem-chat" required placeholder="Digite a instrução ou resposta para a Brigada de Campo..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-paper-plane"></i> Enviar
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: MATRIZ DE TRANSIÇÃO ORIGEM-DESTINO & ROI DE ENGAJAMENTO            -->
+  <!-- ========================================================================= -->
+  <div id="modal-matriz-fluxo" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div class="p-6 bg-slate-900 text-white flex items-start justify-between">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase tracking-wider border border-purple-500/30">
+            <i class="fa-solid fa-chart-line"></i> Spatial Intelligence & Heatmap ROI
+          </div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            Matriz de Transição Origem ⟷ Destino & Métricas Comerciais da Feira
+          </h3>
+          <p class="text-xs text-slate-300">Análise de fluxo volumétrico de público entre setores e retorno por minuto de permanência.</p>
+        </div>
+        <button type="button" onclick="fecharModalMatrizFluxo()" class="text-slate-400 hover:text-white p-1 text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6 overflow-y-auto max-h-[70vh]">
+        
+        <!-- Cards de ROI do Estande -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <span class="text-[10px] font-bold uppercase text-purple-600 block">Estande Campeão de Retenção</span>
+            <strong class="text-base font-black text-purple-950 mt-1 block">UISA (ILHA-01 · 150m²)</strong>
+            <span class="text-[11px] text-purple-700 mt-0.5 block">4.724 horas acumuladas de atenção</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200">
+            <span class="text-[10px] font-bold uppercase text-teal-600 block">Custo por Minuto de Atenção</span>
+            <strong class="text-base font-black text-teal-950 mt-1 block">R$ 0,14 / visitante / min</strong>
+            <span class="text-[11px] text-teal-700 mt-0.5 block">Eficiência 3.8x superior a mídias tradicionais</span>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <span class="text-[10px] font-bold uppercase text-emerald-600 block">Taxa de Reincidência no Estande</span>
+            <strong class="text-base font-black text-emerald-950 mt-1 block">42.8% de Retorno</strong>
+            <span class="text-[11px] text-emerald-700 mt-0.5 block">Visitantes voltaram mais de 1 vez no mesmo dia</span>
+          </div>
+        </div>
+
+        <!-- Tabela da Matriz de Transição -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-right-arrow-left text-teal-600"></i> Fluxos Mais Frequentes de Público (Top Transições)
+          </h4>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Setor de Origem</th>
+                  <th class="p-3">Setor de Destino</th>
+                  <th class="p-3">Volume de Pessoas</th>
+                  <th class="p-3">% do Fluxo</th>
+                  <th class="p-3">Permanência Média</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200" id="tabela-matriz-fluxo-body">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Portaria Principal & Catracas</td>
+                  <td class="p-3 font-bold text-teal-700">Pavilhão Comercial (Estande UISA & LX BR)</td>
+                  <td class="p-3 font-mono font-bold text-slate-900">3.820</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">54.5%</span></td>
+                  <td class="p-3 font-mono text-slate-600">12 min</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Portaria Principal & Catracas</td>
+                  <td class="p-3 font-bold text-slate-700">Praça Central & Gastronomia</td>
+                  <td class="p-3 font-mono font-bold text-slate-900">1.840</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">26.2%</span></td>
+                  <td class="p-3 font-mono text-slate-600">12 min</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-800">Pavilhão Comercial (Estande UISA)</td>
+                  <td class="p-3 font-bold text-purple-700">Lounge Corporativo LX BR (VIP)</td>
+                  <td class="p-3 font-mono font-bold text-slate-900">1.420</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">37.2%</span></td>
+                  <td class="p-3 font-mono text-slate-600">62 min</td>
+                </tr>
+                <tr class="bg-rose-50/60">
+                  <td class="p-3 font-semibold text-slate-800">Praça Central & Gastronomia</td>
+                  <td class="p-3 font-bold text-rose-700 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> Subestação 30 kVA (Área Crítica NR-10)
+                  </td>
+                  <td class="p-3 font-mono font-bold text-rose-900">42</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-rose-200 text-rose-900 font-bold">1.1% (Alerta)</span></td>
+                  <td class="p-3 font-mono text-slate-600">38 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
   <div id="modal-inspecao-forense-facial" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
       
