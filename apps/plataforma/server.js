@@ -654,6 +654,11 @@ const routes = [
   '/hubev',
   '/vistorias',
   '/catracas',
+  '/cameras',
+  '/cameras_facial',
+  '/cameras-facial',
+  '/eventos',
+  '/eventos/cameras',
   '/telemetria'
 ];
 

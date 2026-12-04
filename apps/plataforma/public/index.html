@@ -1078,10 +1078,16 @@
         <!-- 1. COMERCIAL & PAVILHÃO -->
         <div class="space-y-0.5">
           <button onclick="alternarSecao('sec-comercial')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-map-location-dot mr-1.5 text-emerald-600"></i> 1. Comercial & Pavilhão</span>
+            <span><i class="fa-solid fa-map-location-dot mr-1.5 text-emerald-600"></i> 1. Eventos, Comercial & Pavilhão</span>
             <i id="seta-sec-comercial" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
           <div id="sec-comercial" class="space-y-0.5 pt-0.5">
+                        <a href="javascript:void(0)" onclick="navegar('cameras_facial')" id="link-cameras_facial" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-video w-4 text-center text-rose-500"></i> Câmeras & Detecção Facial
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-rose-50 text-rose-700 animate-pulse">Espelho Ultra</span>
+            </a>
             <a href="javascript:void(0)" onclick="navegar('planta')" id="link-planta" class="menu-item-active flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
                 <i class="fa-solid fa-vector-square w-4 text-center text-emerald-600"></i> Planta Lotes Show Safra
@@ -1120,6 +1126,12 @@
             <i id="seta-sec-ultra" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
           <div id="sec-ultra" class="space-y-0.5 pt-0.5">
+                        <a href="javascript:void(0)" onclick="navegar('cameras_facial')" id="link-ultra-facial" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-id-badge w-4 text-center text-purple-600"></i> Detecção Facial (Eventos Hub EV)
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-purple-50 text-purple-700">Nossa Gente</span>
+            </a>
             <a href="javascript:void(0)" onclick="navegar('cameras')" id="link-cameras" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
                 <i class="fa-solid fa-video w-4 text-center text-emerald-600"></i> Multi-Camera Live View
@@ -4097,6 +4109,563 @@
         </div>
       </div>
 
+
+      <!-- =================================================================== -->
+      <!-- ABA: CÂMERAS & DETECÇÃO FACIAL (EVENTOS HUB EV ESPELHADO NO ULTRA) -->
+      <!-- =================================================================== -->
+      <section id="aba-cameras_facial" class="hidden space-y-6">
+
+        <!-- CABEÇALHO DO MÓDULO -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between pb-4 border-b border-slate-100 gap-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 uppercase tracking-wider flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                  EVENTOS HUB EV & SISTEMA ULTRA · CCTV & BIOMETRIA FACIAL
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Espelho Ultra WhatsApp Ativo
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  <i class="fa-solid fa-users-gear text-blue-600 mr-1"></i> Sincronização por Evento Interno: Nossa Gente
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+                  <i class="fa-solid fa-shield-halved text-purple-600 mr-1"></i> Armazenamento Seguro GCS Autorizado
+                </span>
+              </div>
+              <h2 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="fa-solid fa-video text-rose-500"></i> Central de Videomonitoramento, Câmeras Inteligentes & Detecção Facial
+              </h2>
+              <p class="text-xs text-slate-500 mt-1 max-w-4xl leading-relaxed">
+                Módulo oficial de segurança e controle de fluxo do <strong>Pavilhão Show Safra MT 2027</strong>, espelhado integralmente no <strong>Sistema Ultra</strong>. Integra leitura em tempo real de todas as câmeras RTSP/WebRTC, detecção facial com bounding boxes (FaceMatch v4.2), sincronização por evento interno com o <strong>Nossa Gente</strong> (ponto biométrico REP-P e escalas de montagem) e despacho de ocorrências via WhatsApp Cloud API em até 1,8 segundos.
+              </p>
+            </div>
+
+            <!-- Botões de Ação Rápida no Topo -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="simularPassagemFacial('rodrigo')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-user-check"></i> Simular Rodrigo (UISA VIP)
+              </button>
+              <button onclick="simularPassagemFacial('montador')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-id-badge"></i> Simular Montador (Nossa Gente)
+              </button>
+              <button onclick="simularPassagemFacial('alerta')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-triangle-exclamation"></i> Simular Alerta Ultra WhatsApp
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 CARDS DE INDICADORES (KPIS) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center justify-between text-slate-400 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Câmeras Conectadas</span>
+                <i class="fa-solid fa-video text-rose-500"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-black text-slate-900">8 / 8</span>
+                <span class="text-[11px] font-bold text-emerald-600 flex items-center gap-0.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span> 100% Online
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Streams RTSP & WebRTC · Latência média: <strong>16 ms</strong></p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center justify-between text-slate-400 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Faces Detectadas Hoje</span>
+                <i class="fa-solid fa-face-viewfinder text-purple-600"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-black text-slate-900">14.820</span>
+                <span class="text-[11px] font-bold text-purple-600">99.8% Match</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Motor IA FaceMatch v4.2 · 110ms por inferência</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center justify-between text-slate-400 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Staff & VIPs Sincronizados</span>
+                <i class="fa-solid fa-users text-blue-600"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-black text-slate-900">1.412</span>
+                <span class="text-[11px] font-bold text-blue-600">Nossa Gente Sync</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Ponto REP-P Portaria 671 MTE integrado</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="flex items-center justify-between text-slate-400 mb-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Despachos Ultra WhatsApp</span>
+                <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-black text-slate-900">3</span>
+                <span class="text-[11px] font-bold text-amber-600">Rondas Acionadas</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Disparo instantâneo em <strong>1.8s</strong> via Cloud API</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA DE CONTROLE DE FILTROS E MODO DE EXIBIÇÃO -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 flex flex-col md:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap mr-1">Filtro Setores:</span>
+            <button onclick="filtrarGradeCameras('todas')" id="btn-cam-todas" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition whitespace-nowrap">
+              Todas as Câmeras (8)
+            </button>
+            <button onclick="filtrarGradeCameras('cam01')" id="btn-cam-01" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap">
+              CÂM 01: Entrada & Catracas
+            </button>
+            <button onclick="filtrarGradeCameras('cam02')" id="btn-cam-02" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap">
+              CÂM 02: Ilha ILHA-01 (UISA)
+            </button>
+            <button onclick="filtrarGradeCameras('cam04')" id="btn-cam-04" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap">
+              CÂM 04: Canteiro Montagem
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 w-full md:w-auto justify-end text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-slate-700 font-medium">
+              <input type="checkbox" id="chk-boxes" checked onchange="toggleOverlayIA()" class="rounded text-rose-600 focus:ring-rose-500">
+              Bounding Boxes IA
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-slate-700 font-medium">
+              <input type="checkbox" id="chk-nomes" checked onchange="toggleOverlayIA()" class="rounded text-emerald-600 focus:ring-emerald-500">
+              Nomes & Scores
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none text-slate-700 font-medium">
+              <input type="checkbox" id="chk-heatmap" onchange="toggleHeatmap()" class="rounded text-amber-600 focus:ring-amber-500">
+              Heatmap Térmico
+            </label>
+          </div>
+        </div>
+
+        <!-- ÁREA PRINCIPAL: GRID DE CÂMERAS + FEED DE DETECÇÃO LATERAL -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- COLUNA 1 E 2: GRADE DE VÍDEOS DAS CÂMERAS (6 FEEDS PRINCIPAIS) -->
+          <div class="lg:col-span-2 space-y-4">
+            
+            <div id="container-grid-cameras" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <!-- CÂM 01: PORTARIA PRINCIPAL & CATRACAS A/B -->
+              <div id="card-cam-01" class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md relative group">
+                <div class="bg-slate-900/90 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <strong class="font-bold text-white text-[11px]">CÂM-01 · Portaria Principal & Catracas</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="font-mono">4K · 30 FPS</span>
+                    <span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800/60">AO VIVO</span>
+                  </div>
+                </div>
+                <div class="relative aspect-video bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+                  <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                  <svg class="w-full h-full opacity-40" viewBox="0 0 400 225" preserveAspectRatio="none">
+                    <line x1="0" y1="180" x2="400" y2="180" stroke="#475569" stroke-width="2"/>
+                    <rect x="120" y="110" width="30" height="70" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                    <rect x="190" y="110" width="30" height="70" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                    <rect x="260" y="110" width="30" height="70" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+                  </svg>
+
+                  <!-- Bounding Box 1: Rodrigo Gonçalves (Super Admin UISA) -->
+                  <div id="bbox-rodrigo" class="absolute top-[28%] left-[26%] w-[90px] h-[115px] border-2 border-emerald-400 rounded-lg bg-emerald-500/10 p-1 flex flex-col justify-between transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                    <div class="flex items-center justify-between">
+                      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                      <span class="text-[9px] font-black text-emerald-300 font-mono bg-emerald-950/80 px-1 rounded">99.8%</span>
+                    </div>
+                    <div class="bg-slate-900/90 rounded p-1 text-[8px] text-white border border-emerald-500/40">
+                      <strong class="block text-emerald-300 truncate">Rodrigo R. Gonçalves</strong>
+                      <span class="text-slate-300">UISA Admin · VIP Total</span>
+                    </div>
+                  </div>
+
+                  <!-- Bounding Box 2: Visitante Credenciado -->
+                  <div class="absolute top-[32%] left-[54%] w-[80px] h-[105px] border-2 border-sky-400 rounded-lg bg-sky-500/10 p-1 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                      <span class="text-[9px] font-black text-sky-300 font-mono bg-sky-950/80 px-1 rounded">98.4%</span>
+                    </div>
+                    <div class="bg-slate-900/90 rounded p-1 text-[8px] text-white border border-sky-500/40">
+                      <strong class="block text-sky-300 truncate">Expositor Credenciado</strong>
+                      <span class="text-slate-300">Estande Safra A-12</span>
+                    </div>
+                  </div>
+
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/80 px-2 py-1 rounded backdrop-blur-xs font-mono">
+                    <span id="timestamp-cam-01">2026-12-04 13:30:00 BRT</span>
+                    <span class="text-emerald-400">Catraca 01: LIBERADA</span>
+                    <span>Fluxo: 8.940 in / 5.210 out</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CÂM 02: PAVILHÃO COMERCIAL · LOTE ILHA-01 (UISA) -->
+              <div id="card-cam-02" class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md relative group">
+                <div class="bg-slate-900/90 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <strong class="font-bold text-white text-[11px]">CÂM-02 · Pavilhão & Ilha ILHA-01 UISA (150 m²)</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="font-mono">1080p · 60 FPS</span>
+                    <span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800/60">AO VIVO</span>
+                  </div>
+                </div>
+                <div class="relative aspect-video bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+                  <svg class="w-full h-full opacity-35" viewBox="0 0 400 225">
+                    <rect x="130" y="50" width="140" height="120" fill="#047857" fill-opacity="0.25" stroke="#10b981" stroke-width="2" stroke-dasharray="4,2"/>
+                    <text x="200" y="115" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">LOTE ILHA-01 (150 m²)</text>
+                    <text x="200" y="130" fill="#a7f3d0" font-size="9" text-anchor="middle">UISA & GRUPO LAUX BRASIL</text>
+                  </svg>
+                  <div id="overlay-heatmap" class="absolute inset-0 bg-radial from-amber-500/20 via-rose-500/10 to-transparent pointer-events-none opacity-0 transition-opacity duration-300"></div>
+
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/80 px-2 py-1 rounded backdrop-blur-xs font-mono">
+                    <span id="timestamp-cam-02">2026-12-04 13:30:00 BRT</span>
+                    <span class="text-amber-400">Ocupação Ilha: Alta (42 pessoas)</span>
+                    <span>Cerca Virtual: ATIVA</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CÂM 03: ESTANDE ESPECIAL LX BR (72 m²) -->
+              <div id="card-cam-03" class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md relative group">
+                <div class="bg-slate-900/90 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <strong class="font-bold text-white text-[11px]">CÂM-03 · Estande LX BR (72 m²) & Lounge VIP</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="font-mono">1080p · 30 FPS</span>
+                    <span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800/60">AO VIVO</span>
+                  </div>
+                </div>
+                <div class="relative aspect-video bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+                  <svg class="w-full h-full opacity-30" viewBox="0 0 400 225">
+                    <rect x="80" y="40" width="240" height="140" fill="#1e1b4b" stroke="#6366f1" stroke-width="1.5"/>
+                    <text x="200" y="115" fill="#a5b4fc" font-size="12" font-weight="bold" text-anchor="middle">ESTANDE ESPECIAL LX BR</text>
+                  </svg>
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/80 px-2 py-1 rounded backdrop-blur-xs font-mono">
+                    <span id="timestamp-cam-03">2026-12-04 13:30:00 BRT</span>
+                    <span class="text-indigo-400">Lounge Executivo: 14 VIPs</span>
+                    <span>PTZ: Preset 01</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CÂM 04: CANTEIRO DE MONTAGEM (NR-18 & NR-35) -->
+              <div id="card-cam-04" class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md relative group">
+                <div class="bg-slate-900/90 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <strong class="font-bold text-white text-[11px]">CÂM-04 · Canteiro Montagem & Estruturas</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="font-mono">1080p · 30 FPS</span>
+                    <span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800/60">AO VIVO</span>
+                  </div>
+                </div>
+                <div id="video-area-cam-04" class="relative aspect-video bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center overflow-hidden transition-all duration-300">
+                  <svg class="w-full h-full opacity-30" viewBox="0 0 400 225">
+                    <line x1="50" y1="20" x2="50" y2="200" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="350" y1="20" x2="350" y2="200" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="50" y1="60" x2="350" y2="60" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="50" y1="120" x2="350" y2="120" stroke="#f59e0b" stroke-width="2"/>
+                  </svg>
+
+                  <!-- Bounding Box de EPI Operador -->
+                  <div id="bbox-canteiro-alerta" class="absolute top-[30%] left-[38%] w-[85px] h-[110px] border-2 border-emerald-400 rounded bg-emerald-500/10 p-1 flex flex-col justify-between transition-all duration-300">
+                    <span class="text-[8px] font-mono text-emerald-300 bg-slate-950/90 px-1 rounded">EPI: OK (Capacete)</span>
+                    <div class="bg-slate-900/90 rounded p-1 text-[8px] text-white">
+                      <strong class="text-emerald-300 block truncate">Montador LX BR</strong>
+                      <span class="text-slate-400">Nossa Gente ID #4491</span>
+                    </div>
+                  </div>
+
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/80 px-2 py-1 rounded backdrop-blur-xs font-mono">
+                    <span id="timestamp-cam-04">2026-12-04 13:30:00 BRT</span>
+                    <span id="status-canteiro" class="text-emerald-400">Conformidade NR-18: 100%</span>
+                    <span>Ultra O.S.: 0 Pendências</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CÂM 05: CATRACAS STAFF NOSSA GENTE -->
+              <div id="card-cam-05" class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md relative group">
+                <div class="bg-slate-900/90 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <strong class="font-bold text-white text-[11px]">CÂM-05 · Catracas Staff & Ponto Nossa Gente</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="font-mono">4K FaceCam · 60 FPS</span>
+                    <span class="px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 font-bold border border-blue-800/60">REP-P</span>
+                  </div>
+                </div>
+                <div class="relative aspect-video bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+                  <div class="w-24 h-24 rounded-full border-2 border-dashed border-blue-400/70 flex items-center justify-center relative">
+                    <div class="w-20 h-20 rounded-full bg-blue-500/10 flex items-center justify-center">
+                      <i class="fa-solid fa-face-viewfinder text-blue-400 text-3xl"></i>
+                    </div>
+                    <div class="absolute -bottom-3 bg-blue-600 text-white font-bold text-[9px] px-2 py-0.5 rounded-full shadow">
+                      SYNC ATIVO
+                    </div>
+                  </div>
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/80 px-2 py-1 rounded backdrop-blur-xs font-mono">
+                    <span id="timestamp-cam-05">2026-12-04 13:30:00 BRT</span>
+                    <span class="text-blue-400">Ponto Portaria 671 MTE</span>
+                    <span>1.412 colaboradores</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CÂM 06: PRAÇA CENTRAL & CORREDOR TECNOLÓGICO -->
+              <div id="card-cam-06" class="bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md relative group">
+                <div class="bg-slate-900/90 px-3.5 py-2 flex items-center justify-between text-xs text-slate-300 border-b border-slate-800">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <strong class="font-bold text-white text-[11px]">CÂM-06 · Praça Central & Hub Tecnológico</strong>
+                  </div>
+                  <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                    <span class="font-mono">1080p · 30 FPS</span>
+                    <span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800/60">AO VIVO</span>
+                  </div>
+                </div>
+                <div class="relative aspect-video bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center overflow-hidden">
+                  <div class="text-center p-4">
+                    <i class="fa-solid fa-users-rays text-slate-600 text-3xl mb-2"></i>
+                    <p class="text-xs text-slate-300 font-bold">Controle de Lotação e Fluxo</p>
+                    <p class="text-[10px] text-slate-500 font-mono">Densidade: 0.8 pessoas/m² (Faixa Segura)</p>
+                  </div>
+                  <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-slate-300 bg-slate-950/80 px-2 py-1 rounded backdrop-blur-xs font-mono">
+                    <span id="timestamp-cam-06">2026-12-04 13:30:00 BRT</span>
+                    <span class="text-emerald-400">Fluxo Normal</span>
+                    <span>Capacidade: 38%</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- PAINEL DE SINCRONIZAÇÃO POR EVENTO INTERNO (ULTRA X NOSSA GENTE) -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-network-wired"></i>
+                  </span>
+                  <div>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-800">
+                      Arquitetura de Sincronização por Evento Interno
+                    </h3>
+                    <p class="text-[11px] text-slate-500">Barramento assíncrono entre o Hub EV, Sistema Ultra e o Sistema Nossa Gente</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                  internal.event.biometric_bus
+                </span>
+              </div>
+
+              <!-- Fluxo Visual de Evento -->
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-center text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-7 h-7 mx-auto rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mb-1 text-xs">
+                    <i class="fa-solid fa-camera"></i>
+                  </div>
+                  <strong class="block text-slate-800 text-[11px]">1. Câmera Edge IA</strong>
+                  <span class="text-[10px] text-slate-500">Captura de frame & face</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-7 h-7 mx-auto rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mb-1 text-xs">
+                    <i class="fa-solid fa-brain"></i>
+                  </div>
+                  <strong class="block text-slate-800 text-[11px]">2. Motor FaceMatch</strong>
+                  <span class="text-[10px] text-slate-500">Match 99.8% com base</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-7 h-7 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mb-1 text-xs">
+                    <i class="fa-brands fa-whatsapp"></i>
+                  </div>
+                  <strong class="block text-slate-800 text-[11px]">3. Sistema Ultra</strong>
+                  <span class="text-[10px] text-slate-500">Despacho WhatsApp & O.S.</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="w-7 h-7 mx-auto rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mb-1 text-xs">
+                    <i class="fa-solid fa-user-clock"></i>
+                  </div>
+                  <strong class="block text-slate-800 text-[11px]">4. Nossa Gente</strong>
+                  <span class="text-[10px] text-slate-500">Ponto REP-P & Escala</span>
+                </div>
+              </div>
+
+              <!-- Payload do Último Evento Interno -->
+              <div class="bg-slate-900 rounded-xl p-3 text-[11px] font-mono text-slate-300 overflow-x-auto border border-slate-800">
+                <div class="flex items-center justify-between text-slate-400 mb-1 border-b border-slate-800 pb-1">
+                  <span>Último Payload Sincronizado por Evento Interno:</span>
+                  <span class="text-emerald-400">Status: DELIVERED (0 ms)</span>
+                </div>
+                <pre id="json-evento-payload" class="text-slate-300">
+{
+  "event_id": "evt_bio_862346056504_0991",
+  "topic": "internal.event.biometric_match",
+  "source": "cam-01-portaria-principal",
+  "timestamp": "2026-12-04T13:30:00.824Z",
+  "person": {
+    "name": "Rodrigo Ribeiro Gonçalves",
+    "email": "rodrigo.goncalves@uisa.com.br",
+    "role": "Super Admin UISA & Kytto",
+    "access_level": "TOTAL_VIP_ALL_AREAS",
+    "match_confidence": 0.9982
+  },
+  "storage_audit_uri": "gs://laux-one-prod-arquivos/biometria/audit_20261204_0991.webp",
+  "dispatched_to": ["ultra-whatsapp-cloud-api", "nossa-gente-rh-core"]
+}</pre>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- COLUNA 3: FEED LATERAL DE RECONHECIMENTO FACIAL AO VIVO (ESPELHO ULTRA) -->
+          <div class="space-y-4">
+            
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-id-card-clip"></i>
+                  </span>
+                  <div>
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-900">Feed de Biometria Facial</h3>
+                    <p class="text-[10px] text-slate-500">Stream de reconhecimentos em tempo real</p>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  Ao Vivo
+                </span>
+              </div>
+
+              <!-- Lista de Passes Faciais em Tempo Real -->
+              <div id="feed-facial-lista" class="space-y-3 max-h-[640px] overflow-y-auto pr-1">
+
+                <!-- Item 1: Rodrigo Gonçalves (Super Admin UISA) -->
+                <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5 transition-all">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                        RG
+                      </div>
+                      <div>
+                        <h4 class="text-xs font-bold text-slate-900 leading-tight">Rodrigo Ribeiro Gonçalves</h4>
+                        <p class="text-[10px] text-emerald-800 font-semibold">Super Admin · UISA & Kytto</p>
+                        <p class="text-[9px] text-slate-500 font-mono">CÂM-01 · Catraca A · 13:30:12</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-600 text-white shadow-2xs">
+                      99.8%
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] pt-1.5 border-t border-emerald-200/60">
+                    <span class="text-emerald-900 font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-circle-check text-emerald-600"></i> Acesso Total VIP Liberado
+                    </span>
+                    <span class="text-slate-400 font-mono text-[9px]">GCS Criptografado</span>
+                  </div>
+                </div>
+
+                <!-- Item 2: Colaborador Nossa Gente (Engenheiro Montador) -->
+                <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2.5 transition-all">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                        CS
+                      </div>
+                      <div>
+                        <h4 class="text-xs font-bold text-slate-900 leading-tight">Carlos Eduardo Silva</h4>
+                        <p class="text-[10px] text-blue-800 font-semibold">Eng. Montagem · LX BR (ART CREA-MT)</p>
+                        <p class="text-[9px] text-slate-500 font-mono">CÂM-05 · Catraca Staff · 13:28:40</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-blue-600 text-white shadow-2xs">
+                      99.2%
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] pt-1.5 border-t border-blue-200/60">
+                    <span class="text-blue-900 font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-user-clock text-blue-600"></i> Ponto Registrado (Nossa Gente)
+                    </span>
+                    <span class="text-slate-400 font-mono text-[9px]">REP-P Portaria 671</span>
+                  </div>
+                </div>
+
+                <!-- Item 3: Expositor Homologado -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 transition-all">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                        AM
+                      </div>
+                      <div>
+                        <h4 class="text-xs font-bold text-slate-900 leading-tight">Ana Maria Guimarães</h4>
+                        <p class="text-[10px] text-slate-600 font-semibold">Expositora Master · AgroTec MT</p>
+                        <p class="text-[9px] text-slate-500 font-mono">CÂM-01 · Catraca B · 13:26:04</p>
+                      </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-slate-700 text-white shadow-2xs">
+                      98.7%
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] pt-1.5 border-t border-slate-200/80">
+                    <span class="text-slate-700 font-bold flex items-center gap-1">
+                      <i class="fa-solid fa-circle-check text-slate-500"></i> Pavilhão Comercial Liberado
+                    </span>
+                    <span class="text-slate-400 font-mono text-[9px]">Crachá Ultra QR</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- CARD DE DISPARO WHATSAPP CLOUD API (ESPELHO ULTRA) -->
+            <div class="bg-gradient-to-br from-emerald-900 to-slate-900 rounded-2xl p-5 text-white shadow-md space-y-3.5 border border-emerald-800/50">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-2 text-xs font-bold text-emerald-300">
+                  <i class="fa-brands fa-whatsapp text-lg text-emerald-400"></i> Ultra · Alerta Instantâneo WhatsApp
+                </span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/30">
+                  Cloud API v21.0
+                </span>
+              </div>
+              <p class="text-[11px] text-emerald-100/90 leading-relaxed">
+                Qualquer detecção de pessoa não autorizada ou violação de canteiro gera um despacho automático no WhatsApp da equipe de segurança em <strong>menos de 2 segundos</strong>.
+              </p>
+              
+              <!-- Simulação da Mensagem de WhatsApp -->
+              <div class="bg-slate-950/80 rounded-xl p-3 border border-emerald-500/30 text-xs font-sans text-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between text-[10px] text-emerald-400 font-mono">
+                  <span>Robô Ultra Segurança MT</span>
+                  <span>13:30</span>
+                </div>
+                <p class="text-[11px] text-white font-medium" id="msg-whatsapp-preview">
+                  🚨 <strong>ALERTA SHOW SAFRA MT:</strong> Face autorizada (Rodrigo R. Gonçalves) acessou a Portaria Principal Catraca A. Acesso VIP Total Liberado.
+                </p>
+                <div class="flex items-center justify-between text-[9px] text-slate-400 pt-1 border-t border-slate-800">
+                  <span>Foto anexada em storage seguro</span>
+                  <span class="text-emerald-400">✓✓ Entregue</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
     </main>
 
   </div>
@@ -4118,6 +4687,7 @@
       credenciamento: { sec: "Hub EV & Gestão", tit: "Credenciamento QR Code & Staff" },
       os: { sec: "Hub EV & Gestão", tit: "Ordens de Serviço (O.S.) · Elétrica & Limpeza" },
       agencia_ia: { sec: "Atendimento & Conta", tit: "Agência Laux IA (Claude Opus 5.5)" },
+      cameras_facial: { sec: 'Eventos Hub EV (Espelho Ultra)', tit: 'Videomonitoramento de Pavilhão, Câmeras Inteligentes & Detecção Facial' },
       cameras: { sec: "Ultra IA & Câmeras RTSP", tit: "Multi-Camera Live View · Pavilhão & Canteiro" },
       vision_ai: { sec: "Ultra IA & Câmeras RTSP", tit: "Detecção Avançada de IA & Auditoria de EPIs" },
       camera_map: { sec: "Ultra IA & Câmeras RTSP", tit: "Mapa de Câmeras & Cones de Visão (F.O.V.)" },
