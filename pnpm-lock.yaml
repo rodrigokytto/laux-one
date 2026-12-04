@@ -15,7 +15,7 @@ importers:
         specifier: '*'
         version: 4.22.3
       pdfkit:
-        specifier: ^0.21.0
+        specifier: '*'
         version: 0.21.0
     devDependencies:
       turbo:

@@ -1600,6 +1600,238 @@ function registrarRotasTerceiros(app) {
       crachas: lista
     });
   });
+
+  // =========================================================================
+  // 15. AÇÕES EM LOTE E EXPANSÃO ENTERPRISE DE INTERATIVIDADE
+  // =========================================================================
+
+  // Homologar todos os documentos pendentes de uma só vez (Mesa de Análise)
+  app.post('/api/terceiros/documentos-aprovar/homologar-todos', (req, res) => {
+    const agora = new Date().toLocaleString('pt-BR');
+    let totalHomologados = 0;
+    DOCUMENTOS_PARA_APROVAR.forEach(doc => {
+      if (doc.status === 'PENDENTE_APROVACAO') {
+        doc.status = 'APROVADO';
+        doc.aprovador = 'Rodrigo Gonçalves (Compliance UISA / Laux One)';
+        doc.aprovadoEm = agora;
+        doc.motivoDecisao = 'Homologação e carimbo digital ICP-Brasil em lote pela Mesa de Análise SST.';
+        doc.historico.push({ data: agora, acao: 'Homologado em lote com carimbo digital SST UISA' });
+        totalHomologados++;
+      }
+    });
+
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'HOMOLOGACAO_LOTE_SST',
+      origem: 'MESA_ANALISE_SST',
+      destino: 'PORTAL_FORNECEDOR_E_PORTARIAS',
+      entidade: `${totalHomologados} Documentos Homologados em Lote`,
+      detalhe: `Todos os documentos pendentes foram carimbados digitalmente em ${agora}.`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 6,
+      timestamp: agora
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: `${totalHomologados} documentos homologados e carimbados digitalmente com sucesso!`,
+      totalHomologados,
+      documentos: DOCUMENTOS_PARA_APROVAR
+    });
+  });
+
+  // Inscrever colaborador em turma de integração
+  app.post('/api/terceiros/integracoes/:id/inscrever', (req, res) => {
+    const { id } = req.params;
+    const { trabalhadorId, trabalhadorNome, fornecedorNome } = req.body;
+    const turma = TURMAS_INTEGRACAO.find(t => t.id === id);
+    if (!turma) {
+      return res.status(404).json({ sucesso: false, mensagem: 'Turma de integração não encontrada.' });
+    }
+    if (turma.vagasDisponiveis <= 0) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Turma sem vagas disponíveis. Selecione outra turma.' });
+    }
+
+    turma.vagasDisponiveis -= 1;
+    turma.inscritosTotal += 1;
+    const novoInscrito = {
+      id: trabalhadorId || 'terc-' + Math.floor(100 + Math.random() * 900),
+      nome: trabalhadorNome || 'Colaborador Terceiro',
+      empresa: fornecedorNome || 'Prestador Terceiro',
+      presencaConfirmada: false,
+      presencaHora: null
+    };
+    turma.inscritos.push(novoInscrito);
+
+    res.status(200).json({ sucesso: true, mensagem: `Colaborador ${novoInscrito.nome} inscrito com sucesso na turma ${(turma.sala || turma.salaNome)}.`, turma });
+  });
+
+  // Confirmar presenças e emitir certificados da turma
+  app.post('/api/terceiros/integracoes/:id/confirmar-todos', (req, res) => {
+    const { id } = req.params;
+    const turma = TURMAS_INTEGRACAO.find(t => t.id === id);
+    if (!turma) {
+      return res.status(404).json({ sucesso: false, mensagem: 'Turma de integração não encontrada.' });
+    }
+
+    const agora = new Date().toLocaleTimeString('pt-BR');
+    let qtdConfirmados = 0;
+    turma.inscritos.forEach(i => {
+      if (!i.presencaConfirmada) {
+        i.presencaConfirmada = true;
+        i.presencaHora = agora;
+        qtdConfirmados++;
+      }
+    });
+
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'INTEGRACAO_PRESENCA_CONFIRMADA_LOTE',
+      origem: 'SALA_TREINAMENTO_SST',
+      destino: 'PORTARIA_E_CATRACAS',
+      entidade: `Turma ${turma.id} · ${(turma.sala || turma.salaNome)}`,
+      detalhe: `${qtdConfirmados} participantes confirmados com emissão de certificado NR-01.`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 7,
+      timestamp: new Date().toLocaleString('pt-BR')
+    });
+
+    res.status(200).json({ sucesso: true, mensagem: `Presenças confirmadas para ${qtdConfirmados} participantes da turma ${(turma.sala || turma.salaNome)}. Certificados emitidos!`, turma });
+  });
+
+  // Criar nova turma de integração
+  app.post('/api/terceiros/integracoes/nova-turma', (req, res) => {
+    const { salaNome, tipo, data, horario, instrutor, capacidade } = req.body;
+    const novaTurma = {
+      id: 'TURMA-' + Math.floor(100 + Math.random() * 900),
+      salaNome: salaNome || 'Auditório Central Show Safra',
+      tipo: tipo || 'PRESENCIAL',
+      data: data || new Date().toLocaleDateString('pt-BR'),
+      horario: horario || '08:00 - 10:00',
+      instrutor: instrutor || 'Eng. de Segurança do Trabalho (CREA-MT)',
+      capacidadeTotal: Number(capacidade) || 30,
+      vagasDisponiveis: Number(capacidade) || 30,
+      inscritosTotal: 0,
+      inscritos: []
+    };
+    TURMAS_INTEGRACAO.unshift(novaTurma);
+    res.status(201).json({ sucesso: true, mensagem: 'Nova turma de integração criada com sucesso.', turma: novaTurma });
+  });
+
+  // Liberar todas as medições de encargos trabalhistas
+  app.post('/api/terceiros/encargos/liberar-todas', (req, res) => {
+    let liberadas = 0;
+    const agora = new Date().toLocaleString('pt-BR');
+    ENCARGOS_TRABALHISTAS.forEach(enc => {
+      if (enc.statusMedicao !== 'LIBERADO_PARA_PAGAMENTO') {
+        enc.statusMedicao = 'LIBERADO_PARA_PAGAMENTO';
+        enc.aprovadoPor = 'Rodrigo Gonçalves (Diretoria / Laux One)';
+        enc.aprovadoEm = agora;
+        liberadas++;
+      }
+    });
+
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'MEDICOES_LIBERADAS_LOTE',
+      origem: 'COMPLIANCE_TRABALHISTA_SST',
+      destino: 'FINANCEIRO_ERP_SICREDI',
+      entidade: `${liberadas} Medições Contratuais`,
+      detalhe: `Liberação financeira autorizada em ${agora}.`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 5,
+      timestamp: agora
+    });
+
+    res.status(200).json({ sucesso: true, mensagem: `${liberadas} medições liberadas com sucesso para processamento financeiro.`, liberadas, encargos: ENCARGOS_TRABALHISTAS });
+  });
+
+  // Cadastrar novo trabalhador terceiro
+  app.post('/api/terceiros/trabalhadores/novo', (req, res) => {
+    const { nome, cpf, fornecedorNome, fornecedorId, funcao, asoValidade, nrs, zonasAutorizadas, fotoUrl } = req.body;
+    if (!nome || !cpf) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Nome e CPF são obrigatórios.' });
+    }
+
+    const novo = {
+      id: 'terc-' + Math.floor(100 + Math.random() * 900),
+      nome,
+      cpf,
+      fornecedorId: fornecedorId || 'forn-01',
+      fornecedorNome: fornecedorNome || 'Prestador Terceiro Homologado',
+      matriculaPrestador: 'TERC-2027-' + Math.floor(1000 + Math.random() * 9000),
+      funcao: funcao || 'Montador Técnico',
+      fotoUrl: fotoUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
+      statusAcesso: 'ATIVO',
+      antiPassback: 'FORA',
+      localizacaoRecinto: 'Fora do Parque',
+      ultimoAcesso: null,
+      documentosSST: {
+        asoValidade: asoValidade || '31/12/2027',
+        asoStatus: 'CONFORME',
+        treinamentosNR: nrs && nrs.length ? nrs : ['NR-06 (EPI)']
+      },
+      zonasAutorizadas: zonasAutorizadas && zonasAutorizadas.length ? zonasAutorizadas : ['ZONA_GERAL', 'ZONA_VIP'],
+      credencial: {
+        qrcodeHash: 'LX-TRB-' + Math.floor(100000 + Math.random() * 900000),
+        codigoBarras: '789' + Math.floor(100000000 + Math.random() * 900000000),
+        corTarja: '#10B981',
+        tipoCracha: 'A6_CORDAO'
+      }
+    };
+
+    TRABALHADORES_TERCEIROS.unshift(novo);
+
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'TERCEIRO_CADASTRADO',
+      origem: 'GESTAO_TERCEIROS',
+      destino: 'PORTARIAS_BIOMETRICAS_E_CATRACAS',
+      entidade: `${novo.nome} (${novo.fornecedorNome})`,
+      detalhe: `Credencial ${novo.credencial.qrcodeHash} sincronizada com sucesso.`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 8,
+      timestamp: new Date().toLocaleString('pt-BR')
+    });
+
+    res.status(201).json({ sucesso: true, mensagem: `Trabalhador ${novo.nome} cadastrado com sucesso! Credencial emitida.`, trabalhador: novo });
+  });
+
+  // Cadastrar nova empresa fornecedora / contratada
+  app.post('/api/terceiros/fornecedores/novo', (req, res) => {
+    const { razaoSocial, nomeFantasia, cnpj, contratoNumero, gestorContrato, seguroApolice, valorContrato } = req.body;
+    if (!razaoSocial || !cnpj) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Razão Social e CNPJ são obrigatórios.' });
+    }
+
+    const novo = {
+      id: 'forn-' + Math.floor(100 + Math.random() * 900),
+      razaoSocial,
+      nomeFantasia: nomeFantasia || razaoSocial,
+      cnpj,
+      contratoNumero: contratoNumero || 'CTR-2027/' + Math.floor(100 + Math.random() * 900) + '-LX',
+      vigenciaContrato: '15/12/2026 a 30/03/2027',
+      gestorContrato: gestorContrato || 'Rodrigo Gonçalves (Laux One)',
+      statusHomologacao: 'HOMOLOGADO',
+      scoreConformidade: 100,
+      cnds: {
+        receitaFederal: { status: 'ATIVA', validade: '15/06/2027' },
+        trabalhistaCNDT: { status: 'ATIVA', validade: '10/05/2027' },
+        fgtsCRF: { status: 'ATIVA', validade: '20/04/2027' }
+      },
+      seguroResponsabilidadeCivil: {
+        apolice: seguroApolice || 'AP-RC-2027-99120',
+        seguradora: 'Porto Seguro Cia de Seguros',
+        valorCobertura: 'R$ 1.500.000,00',
+        validade: '31/03/2027'
+      },
+      colaboradoresAlocados: 0,
+      colaboradoresNoRecinto: 0
+    };
+
+    FORNECEDORES_CONTRATADAS.unshift(novo);
+    res.status(201).json({ sucesso: true, mensagem: `Fornecedor ${novo.nomeFantasia} cadastrado e homologado com sucesso!`, fornecedor: novo });
+  });
 }
 
 module.exports = { registrarRotasTerceiros };

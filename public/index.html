@@ -2022,6 +2022,9 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                  <button onclick="homologarTodosDocumentosEmLote()" id="btn-homologar-todos-docs" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-check-double"></i> Validar Tudo (Homologar Lote)
+                  </button>
                   <select id="filtro-status-docs-aprovar" onchange="carregarDocumentosAprovar()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
                     <option value="">Todos os Status</option>
                     <option value="PENDENTE_APROVACAO" selected>Apenas Pendentes de Análise</option>
@@ -2072,6 +2075,9 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                  <button onclick="confirmarTodasPresencasEmLote()" id="btn-confirmar-todas-presencas" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-user-check"></i> Validar Todas as Presenças
+                  </button>
                   <button onclick="abrirModalNovaTurmaIntegracao()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-2xs">
                     <i class="fa-solid fa-plus"></i> Nova Turma de Integração
                   </button>
@@ -2103,9 +2109,15 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                  <button onclick="liberarTodasMedicoesEmLote()" id="btn-liberar-todas-medicoes" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-money-bill-transfer"></i> Liberar Todas as Medições
+                  </button>
                   <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     <i class="fa-solid fa-lock mr-1"></i> Compliance Financeiro Ativo
                   </span>
+                  <button onclick="carregarEncargos()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i class="fa-solid fa-rotate"></i>
+                  </button>
                 </div>
               </div>
 
@@ -8012,6 +8024,123 @@
     let turmasIntegracaoCache = [];
     let encargosTrabalhistasCache = [];
 
+
+    // =========================================================================
+    // SISTEMA ENTERPRISE DE TOAST & AÇÕES EM LOTE
+    // =========================================================================
+    function exibirToastEnterprise(titulo, mensagem, tipo = 'sucesso') {
+      const containerId = 'toast-container-enterprise';
+      let container = document.getElementById(containerId);
+      if (!container) {
+        container = document.createElement('div');
+        container.id = containerId;
+        container.className = 'fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none';
+        document.body.appendChild(container);
+      }
+
+      const toast = document.createElement('div');
+      toast.className = `p-4 rounded-2xl shadow-2xl border flex items-start gap-3 text-xs pointer-events-auto transition-all duration-300 ${
+        tipo === 'sucesso' 
+          ? 'bg-slate-900 border-emerald-500/70 text-white' 
+          : tipo === 'alerta'
+          ? 'bg-slate-900 border-amber-500/70 text-white'
+          : 'bg-slate-900 border-rose-500/70 text-white'
+      }`;
+
+      const icone = tipo === 'sucesso' 
+        ? '<i class="fa-solid fa-circle-check text-emerald-400 text-lg mt-0.5"></i>' 
+        : tipo === 'alerta'
+        ? '<i class="fa-solid fa-triangle-exclamation text-amber-400 text-lg mt-0.5"></i>'
+        : '<i class="fa-solid fa-circle-xmark text-rose-400 text-lg mt-0.5"></i>';
+
+      toast.innerHTML = `
+        ${icone}
+        <div class="flex-1 space-y-1">
+          <div class="font-bold text-sm text-slate-100">${titulo}</div>
+          <div class="text-[11px] text-slate-300 leading-relaxed">${mensagem}</div>
+        </div>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 400);
+      }, 3500);
+    }
+
+    async function homologarTodosDocumentosEmLote() {
+      try {
+        const res = await fetch('/api/terceiros/documentos-aprovar/homologar-todos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          const dados = await res.json();
+          if (typeof reproduzirBipCatraca === 'function') reproduzirBipCatraca('sucesso');
+          exibirToastEnterprise('Homologação em Lote Concluída', `${dados.totalHomologados} documentos foram auditados e carimbados digitalmente com SHA-256 e liberados na portaria.`, 'sucesso');
+          await carregarDocumentosAprovar();
+          await carregarKpisTerceiros();
+        }
+      } catch (e) {
+        exibirToastEnterprise('Erro na Homologação', 'Falha ao processar homologação em lote.', 'erro');
+      }
+    }
+
+    async function liberarTodasMedicoesEmLote() {
+      try {
+        const res = await fetch('/api/terceiros/encargos/liberar-todas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          const dados = await res.json();
+          if (typeof reproduzirBipCatraca === 'function') reproduzirBipCatraca('sucesso');
+          exibirToastEnterprise('Medições Financeiras Liberadas', `${dados.liberadas} medições contratuais tiveram suas travas SST removidas e foram enviadas ao financeiro.`, 'sucesso');
+          await carregarEncargos();
+        }
+      } catch (e) {
+        exibirToastEnterprise('Erro ao Liberar', 'Falha ao liberar medições.', 'erro');
+      }
+    }
+
+    async function confirmarTodasPresencasEmLote() {
+      try {
+        const resTurmas = await fetch('/api/terceiros/integracoes');
+        if (resTurmas.ok) {
+          const dados = await resTurmas.json();
+          let count = 0;
+          for (const t of dados.turmas) {
+            await fetch(`/api/terceiros/integracoes/${t.id}/confirmar-todos`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' }
+            });
+            count++;
+          }
+          if (typeof reproduzirBipCatraca === 'function') reproduzirBipCatraca('sucesso');
+          exibirToastEnterprise('Presenças Homologadas', `Presenças validadas com sucesso em todas as turmas e Certificados NR-01 emitidos.`, 'sucesso');
+          await carregarIntegracoes();
+        }
+      } catch (e) {
+        exibirToastEnterprise('Erro na Integração', 'Não foi possível confirmar as presenças em lote.', 'erro');
+      }
+    }
+
+    async function confirmarPresencaEmLote(turmaId) {
+      try {
+        const res = await fetch(`/api/terceiros/integracoes/${turmaId}/confirmar-todos`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          if (typeof reproduzirBipCatraca === 'function') reproduzirBipCatraca('sucesso');
+          exibirToastEnterprise('Presença Confirmada', 'Participantes confirmados com emissão de Certificado NR-01 válido por 12 meses.', 'sucesso');
+          await carregarIntegracoes();
+        }
+      } catch (e) {
+        exibirToastEnterprise('Erro', 'Não foi possível confirmar presença.', 'erro');
+      }
+    }
+
     function abrirSubAbaTerceiros(subaba) {
       const todasSubabas = ['trabalhadores', 'fornecedores', 'homologacao', 'documentos', 'integracao', 'encargos', 'cadastros', 'onboarding'];
       todasSubabas.forEach(s => {
@@ -8269,10 +8398,7 @@
       }
     }
 
-        function confirmarPresencaEmLote(turmaId) {
-      reproduzirBipCatraca('sucesso');
-      alert('Presenca confirmada e Certificado de Integracao emitido com validade de 12 meses conforme NR-01.');
-    }
+
 
     // =========================================================================
     // 3. MATRIZ DE ENCARGOS TRABALHISTAS & LIBERAÇÃO FINANCEIRA
