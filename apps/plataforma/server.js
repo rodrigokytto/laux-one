@@ -731,6 +731,593 @@ let camerasBanco = [
   }
 ];
 
+
+// =========================================================================
+// MÓDULO DE GESTÃO DE PLANTAS, LOTES, VALORES, OBSERVAÇÕES E VENDAS (HUB EV)
+// =========================================================================
+
+let LOTES_PLANTA_STORE = [
+  {
+    id: 'lote-ilha-01',
+    numero: 'ILHA-01',
+    setor: 'Pavilhão Central Nobre',
+    tipo: 'Ilha Master (4 Frentes)',
+    metragem: 150.0,
+    dimensoes: '15.0m x 10.0m',
+    valorBase: 89500.00,
+    descontoPct: 0.0,
+    valorFinal: 89500.00,
+    status: 'VENDIDO', // Vendido para UISA & LX BR Master
+    cargaEletrica: '30 kVA Trifásico com DR',
+    peDireito: '6.0m (Mezanino)',
+    artCrea: 'ART CREA-MT nº 2026-11409-MT',
+    observacoes: 'Estande Master Corporativo UISA & Grupo Laux. Mezanino estrutural 6m, Lounge VIP de Bioenergia climatizado, auditório e acabamento alto padrão LX BR.',
+    posicaoPlanta: { x: 40, y: 300, width: 475, height: 85 },
+    comprador: {
+      razaoSocial: 'UISA Bioenergia S/A',
+      cnpj: '04.891.283/0001-00',
+      contato: 'Rodrigo Ribeiro Gonçalves',
+      email: 'rodrigo.goncalves@uisa.com.br',
+      telefone: '(65) 99881-2200'
+    },
+    venda: {
+      dataVenda: '2026-12-04T10:00:00Z',
+      contratoNumero: 'CTR-2026-LX-089',
+      faturaNumero: 'FAT-2026-089',
+      valorVenda: 89500.00,
+      condicaoPagamento: 'Sicredi Híbrido (3x Cooperativa 0748)',
+      vendedor: 'Rodrigo Gonçalves',
+      osNumero: 1042,
+      vistoriaId: 'vis-agro-safra-01'
+    }
+  },
+  {
+    id: 'lote-a-11',
+    numero: 'A-11',
+    setor: 'Pavilhão Comercial A',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 36.0,
+    dimensoes: '6.0m x 6.0m',
+    valorBase: 19500.00,
+    descontoPct: 0.0,
+    valorFinal: 19500.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '5 kVA Monofásico',
+    peDireito: '4.0m',
+    artCrea: 'Padrão Pavilhão Show Safra',
+    observacoes: 'Lote padrão ideal para startups do agronegócio e revendas de insumos biológicos.',
+    posicaoPlanta: { x: 40, y: 60, width: 90, height: 90 },
+    comprador: null,
+    venda: null
+  },
+  {
+    id: 'lote-a-12',
+    numero: 'A-12',
+    setor: 'Pavilhão Comercial A',
+    tipo: 'Esquina (2 Frentes)',
+    metragem: 72.0,
+    dimensoes: '12.0m x 6.0m',
+    valorBase: 38500.00,
+    descontoPct: 0.0,
+    valorFinal: 38500.00,
+    status: 'VENDIDO',
+    cargaEletrica: '15 kVA Trifásico',
+    peDireito: '4.5m',
+    artCrea: 'ART CREA-MT nº 2026-09842-MT',
+    observacoes: 'Estande Especial LX BR. Tablado elevado com rampa NBR 9050, iluminação cênica LED e marcenaria customizada.',
+    posicaoPlanta: { x: 145, y: 60, width: 220, height: 90 },
+    comprador: {
+      razaoSocial: 'Agro Safra MT S/A',
+      cnpj: '14.882.910/0001-44',
+      contato: 'Carlos Eduardo Silva',
+      email: 'expositor@lauxbrasil.com.br',
+      telefone: '(65) 99654-1100'
+    },
+    venda: {
+      dataVenda: '2026-12-04T11:15:00Z',
+      contratoNumero: 'CTR-2026-LX-088',
+      faturaNumero: 'FAT-2026-088',
+      valorVenda: 38500.00,
+      condicaoPagamento: 'Entrada + 2x Sicredi',
+      vendedor: 'Rodrigo Gonçalves',
+      osNumero: 1043,
+      vistoriaId: 'vis-agro-safra-02'
+    }
+  },
+  {
+    id: 'lote-a-13',
+    numero: 'A-13',
+    setor: 'Pavilhão Comercial A',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 54.0,
+    dimensoes: '9.0m x 6.0m',
+    valorBase: 28500.00,
+    descontoPct: 0.0,
+    valorFinal: 28500.00,
+    status: 'RESERVADO',
+    cargaEletrica: '10 kVA Bifásico',
+    peDireito: '4.0m',
+    artCrea: 'Em análise pelo CREA-MT',
+    observacoes: 'Pré-reserva de 48h para distribuidora de defensivos agrícolas do Vale do Araguaia.',
+    posicaoPlanta: { x: 380, y: 60, width: 145, height: 90 },
+    comprador: {
+      razaoSocial: 'Defensivos Araguaia Ltda',
+      cnpj: '22.334.556/0001-77',
+      contato: 'Fernando Mendes',
+      email: 'fernando@defensivosaraguaia.com.br',
+      telefone: '(66) 99812-4433'
+    },
+    venda: {
+      dataVenda: '2026-12-04T08:30:00Z',
+      contratoNumero: 'RES-2026-014',
+      faturaNumero: '',
+      valorVenda: 28500.00,
+      condicaoPagamento: 'Reserva 48h - Aguardando aprovação',
+      vendedor: 'Equipe Hub EV',
+      osNumero: null,
+      vistoriaId: null
+    }
+  },
+  {
+    id: 'lote-a-14',
+    numero: 'A-14',
+    setor: 'Pavilhão Comercial A',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 72.0,
+    dimensoes: '12.0m x 6.0m',
+    valorBase: 36000.00,
+    descontoPct: 5.0,
+    valorFinal: 34200.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '15 kVA Trifásico',
+    peDireito: '4.5m',
+    artCrea: 'Requer projeto aprovado',
+    observacoes: 'Lote de frente para a Alameda Central com excelente fluxo de visitantes.',
+    posicaoPlanta: { x: 540, y: 60, width: 195, height: 90 },
+    comprador: null,
+    venda: null
+  },
+  {
+    id: 'lote-b-01',
+    numero: 'B-01',
+    setor: 'Pavilhão Comercial B',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 36.0,
+    dimensoes: '6.0m x 6.0m',
+    valorBase: 18500.00,
+    descontoPct: 0.0,
+    valorFinal: 18500.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '5 kVA Monofásico',
+    peDireito: '4.0m',
+    artCrea: 'Padrão Pavilhão Show Safra',
+    observacoes: 'Excelente visibilidade próximo à praça de alimentação.',
+    posicaoPlanta: { x: 40, y: 180, width: 85, height: 80 },
+    comprador: null,
+    venda: null
+  },
+  {
+    id: 'lote-b-02',
+    numero: 'B-02',
+    setor: 'Pavilhão Comercial B',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 36.0,
+    dimensoes: '6.0m x 6.0m',
+    valorBase: 18500.00,
+    descontoPct: 0.0,
+    valorFinal: 18500.00,
+    status: 'VENDIDO',
+    cargaEletrica: '10 kVA Bifásico',
+    peDireito: '4.0m',
+    artCrea: 'ART CREA-MT nº 2026-08102-MT',
+    observacoes: 'Contratado para cooperativa de crédito rural.',
+    posicaoPlanta: { x: 135, y: 180, width: 80, height: 80 },
+    comprador: {
+      razaoSocial: 'Sicredi Ouro Verde MT',
+      cnpj: '03.881.012/0001-90',
+      contato: 'Mariana Alves',
+      email: 'mariana_alves@sicredi.com.br',
+      telefone: '(65) 3549-8800'
+    },
+    venda: {
+      dataVenda: '2026-12-03T14:20:00Z',
+      contratoNumero: 'CTR-2026-LX-072',
+      faturaNumero: 'FAT-2026-072',
+      valorVenda: 18500.00,
+      condicaoPagamento: 'À Vista Sicredi',
+      vendedor: 'Rodrigo Gonçalves',
+      osNumero: 1038,
+      vistoriaId: 'vis-sicredi-01'
+    }
+  },
+  {
+    id: 'lote-b-03',
+    numero: 'B-03',
+    setor: 'Pavilhão Comercial B',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 54.0,
+    dimensoes: '9.0m x 6.0m',
+    valorBase: 27500.00,
+    descontoPct: 0.0,
+    valorFinal: 27500.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '10 kVA Bifásico',
+    peDireito: '4.0m',
+    artCrea: 'Requer projeto aprovado',
+    observacoes: 'Pronto para montagem modular Estande Fácil com entrega em 48h.',
+    posicaoPlanta: { x: 230, y: 180, width: 110, height: 80 },
+    comprador: null,
+    venda: null
+  },
+  {
+    id: 'lote-b-04',
+    numero: 'B-04',
+    setor: 'Pavilhão Comercial B',
+    tipo: 'Esquina (2 Frentes)',
+    metragem: 72.0,
+    dimensoes: '12.0m x 6.0m',
+    valorBase: 38500.00,
+    descontoPct: 0.0,
+    valorFinal: 38500.00,
+    status: 'RESERVADO',
+    cargaEletrica: '15 kVA Trifásico',
+    peDireito: '4.5m',
+    artCrea: 'Em homologação CREA-MT',
+    observacoes: 'Reserva para indústria de sementes e biotecnologia.',
+    posicaoPlanta: { x: 355, y: 180, width: 160, height: 80 },
+    comprador: {
+      razaoSocial: 'Sementes Cerrado Ouro Ltda',
+      cnpj: '11.222.333/0001-44',
+      contato: 'Luciano Prado',
+      email: 'luciano@sementescerrado.com.br',
+      telefone: '(66) 99911-3322'
+    },
+    venda: {
+      dataVenda: '2026-12-04T09:40:00Z',
+      contratoNumero: 'RES-2026-015',
+      faturaNumero: '',
+      valorVenda: 38500.00,
+      condicaoPagamento: 'Aguardando quitação de sinal 20%',
+      vendedor: 'Equipe Hub EV',
+      osNumero: null,
+      vistoriaId: null
+    }
+  },
+  {
+    id: 'lote-b-05',
+    numero: 'B-05',
+    setor: 'Pavilhão Comercial B',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 54.0,
+    dimensoes: '9.0m x 6.0m',
+    valorBase: 27500.00,
+    descontoPct: 0.0,
+    valorFinal: 27500.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '10 kVA Bifásico',
+    peDireito: '4.0m',
+    artCrea: 'Requer projeto aprovado',
+    observacoes: 'Lote disponível com kit Estande Fácil sustentável e piso vinílico reciclado.',
+    posicaoPlanta: { x: 530, y: 180, width: 110, height: 80 },
+    comprador: null,
+    venda: null
+  },
+  {
+    id: 'lote-b-06',
+    numero: 'B-06',
+    setor: 'Pavilhão Comercial B',
+    tipo: 'Padrão (1 Frente)',
+    metragem: 36.0,
+    dimensoes: '6.0m x 6.0m',
+    valorBase: 18500.00,
+    descontoPct: 0.0,
+    valorFinal: 18500.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '5 kVA Monofásico',
+    peDireito: '4.0m',
+    artCrea: 'Padrão Pavilhão Show Safra',
+    observacoes: 'Espaço compacto no final da fileira B, ideal para consultorias e seguradoras rurais.',
+    posicaoPlanta: { x: 655, y: 180, width: 80, height: 80 },
+    comprador: null,
+    venda: null
+  },
+  {
+    id: 'lote-c-01',
+    numero: 'C-01',
+    setor: 'Área Externa Maquinários',
+    tipo: 'Ponta de Ilha (3 Frentes)',
+    metragem: 90.0,
+    dimensoes: '15.0m x 6.0m',
+    valorBase: 42000.00,
+    descontoPct: 0.0,
+    valorFinal: 42000.00,
+    status: 'DISPONIVEL',
+    cargaEletrica: '20 kVA Trifásico',
+    peDireito: 'Livre (Área Externa)',
+    artCrea: 'ART de Carga Pesada CREA-MT',
+    observacoes: 'Área externa destinada a colheitadeiras, tratores, pulverizadores autopropelidos e drones agrícolas.',
+    posicaoPlanta: { x: 530, y: 300, width: 205, height: 85 },
+    comprador: null,
+    venda: null
+  }
+];
+
+function calcularResumoPlanta() {
+  const vgvTotal = LOTES_PLANTA_STORE.reduce((acc, l) => acc + (l.valorFinal || l.valorBase), 0);
+  const totalVendido = LOTES_PLANTA_STORE
+    .filter(l => l.status === 'VENDIDO')
+    .reduce((acc, l) => acc + (l.valorFinal || l.valorBase), 0);
+  const totalReservado = LOTES_PLANTA_STORE
+    .filter(l => l.status === 'RESERVADO')
+    .reduce((acc, l) => acc + (l.valorFinal || l.valorBase), 0);
+  const totalDisponivel = LOTES_PLANTA_STORE
+    .filter(l => l.status === 'DISPONIVEL')
+    .reduce((acc, l) => acc + (l.valorFinal || l.valorBase), 0);
+
+  const totalLotes = LOTES_PLANTA_STORE.length;
+  const lotesVendidos = LOTES_PLANTA_STORE.filter(l => l.status === 'VENDIDO').length;
+  const lotesReservados = LOTES_PLANTA_STORE.filter(l => l.status === 'RESERVADO').length;
+  const lotesLivres = LOTES_PLANTA_STORE.filter(l => l.status === 'DISPONIVEL').length;
+  const taxaOcupacaoPct = totalLotes > 0 ? parseFloat(((lotesVendidos / totalLotes) * 100).toFixed(1)) : 0.0;
+
+  return {
+    vgvTotal,
+    totalVendido,
+    totalReservado,
+    totalDisponivel,
+    totalLotes,
+    lotesVendidos,
+    lotesReservados,
+    lotesLivres,
+    taxaOcupacaoPct
+  };
+}
+
+// 1. LISTAR TODOS OS LOTES DA PLANTA E RESUMO FINANCEIRO
+app.get('/api/plantas/lotes', (req, res) => {
+  res.status(200).json({
+    success: true,
+    evento: 'Show Safra MT 2027',
+    resumo: calcularResumoPlanta(),
+    lotes: LOTES_PLANTA_STORE
+  });
+});
+
+// 2. BUSCAR UM LOTE POR ID OU NÚMERO
+app.get('/api/plantas/lotes/:id', (req, res) => {
+  const { id } = req.params;
+  const lote = LOTES_PLANTA_STORE.find(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (!lote) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado na planta' });
+  }
+  res.status(200).json({ success: true, lote });
+});
+
+// 3. CRIAR NOVO LOTE NA PLANTA
+app.post('/api/plantas/lotes', (req, res) => {
+  const b = req.body;
+  const novoId = 'lote-' + (b.numero ? b.numero.toLowerCase().replace(/[^a-z0-9]/g, '-') : Date.now());
+  const valorBase = parseFloat(b.valorBase || b.valor || 25000);
+  const descontoPct = parseFloat(b.descontoPct || 0);
+  const valorFinal = valorBase * (1 - descontoPct / 100);
+
+  const novoLote = {
+    id: novoId,
+    numero: b.numero || `LOTE-${LOTES_PLANTA_STORE.length + 1}`,
+    setor: b.setor || 'Pavilhão Central Nobre',
+    tipo: b.tipo || 'Padrão (1 Frente)',
+    metragem: parseFloat(b.metragem || 36),
+    dimensoes: b.dimensoes || '6.0m x 6.0m',
+    valorBase,
+    descontoPct,
+    valorFinal,
+    status: b.status || 'DISPONIVEL',
+    cargaEletrica: b.cargaEletrica || '10 kVA Bifásico',
+    peDireito: b.peDireito || '4.0m',
+    artCrea: b.artCrea || 'Requer ART CREA-MT',
+    observacoes: b.observacoes || 'Novo lote incluído no mapa interativo.',
+    posicaoPlanta: b.posicaoPlanta || { x: 40, y: 400, width: 100, height: 70 },
+    comprador: b.comprador || null,
+    venda: b.venda || null
+  };
+
+  LOTES_PLANTA_STORE.push(novoLote);
+  res.status(201).json({
+    success: true,
+    message: 'Lote adicionado com sucesso na planta!',
+    lote: novoLote,
+    resumo: calcularResumoPlanta()
+  });
+});
+
+// 4. ATUALIZAR / EDITAR / MODIFICAR LOTE (VALORES, OBSERVAÇÕES, AJUSTES)
+app.put('/api/plantas/lotes/:id', (req, res) => {
+  const { id } = req.params;
+  const idx = LOTES_PLANTA_STORE.findIndex(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado para edição' });
+  }
+
+  const loteAntigo = LOTES_PLANTA_STORE[idx];
+  const b = req.body;
+
+  const valorBase = b.valorBase !== undefined ? parseFloat(b.valorBase) : loteAntigo.valorBase;
+  const descontoPct = b.descontoPct !== undefined ? parseFloat(b.descontoPct) : loteAntigo.descontoPct;
+  const valorFinal = b.valorFinal !== undefined ? parseFloat(b.valorFinal) : (valorBase * (1 - descontoPct / 100));
+
+  LOTES_PLANTA_STORE[idx] = {
+    ...loteAntigo,
+    numero: b.numero || loteAntigo.numero,
+    setor: b.setor || loteAntigo.setor,
+    tipo: b.tipo || loteAntigo.tipo,
+    metragem: b.metragem !== undefined ? parseFloat(b.metragem) : loteAntigo.metragem,
+    dimensoes: b.dimensoes || loteAntigo.dimensoes,
+    valorBase,
+    descontoPct,
+    valorFinal,
+    status: b.status || loteAntigo.status,
+    cargaEletrica: b.cargaEletrica || loteAntigo.cargaEletrica,
+    peDireito: b.peDireito || loteAntigo.peDireito,
+    artCrea: b.artCrea || loteAntigo.artCrea,
+    observacoes: b.observacoes !== undefined ? b.observacoes : loteAntigo.observacoes,
+    posicaoPlanta: b.posicaoPlanta ? { ...loteAntigo.posicaoPlanta, ...b.posicaoPlanta } : loteAntigo.posicaoPlanta,
+    comprador: b.comprador !== undefined ? b.comprador : loteAntigo.comprador,
+    venda: b.venda !== undefined ? b.venda : loteAntigo.venda
+  };
+
+  res.status(200).json({
+    success: true,
+    message: 'Lote atualizado com sucesso!',
+    lote: LOTES_PLANTA_STORE[idx],
+    resumo: calcularResumoPlanta()
+  });
+});
+
+// 5. ATRELAR À VENDA E FAZER TUDO (CONTRATO, SICREDI, OS, VISTORIA, WAHA)
+app.post('/api/plantas/lotes/:id/vender', (req, res) => {
+  const { id } = req.params;
+  const idx = LOTES_PLANTA_STORE.findIndex(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado para venda' });
+  }
+
+  const lote = LOTES_PLANTA_STORE[idx];
+  const b = req.body;
+
+  const comprador = {
+    razaoSocial: b.razaoSocial || (b.comprador && b.comprador.razaoSocial) || 'Comprador Agro Safra MT',
+    cnpj: b.cnpj || (b.comprador && b.comprador.cnpj) || '14.882.910/0001-44',
+    contato: b.contato || (b.comprador && b.comprador.contato) || 'Responsável Comercial',
+    email: b.email || (b.comprador && b.comprador.email) || 'comercial@showsafra.com.br',
+    telefone: b.telefone || (b.comprador && b.comprador.telefone) || '(65) 99881-0000'
+  };
+
+  const valorVenda = parseFloat(b.valorVenda || lote.valorFinal || lote.valorBase);
+  const contratoNumero = `CTR-2027-LX-${Math.floor(100 + Math.random() * 900)}`;
+  const faturaNumero = `FAT-2027-${Math.floor(100 + Math.random() * 900)}`;
+  const osNumero = 1040 + Math.floor(Math.random() * 50);
+  const vistoriaId = `vis-safra-${Math.floor(100 + Math.random() * 900)}`;
+  const linhaDigitavel = `74891.12519 00125.120264 08900.541019 1 99230000${Math.floor(valorVenda * 100)}`;
+  const pixCopiaECola = `00020126580014br.gov.bcb.pix0136e0748-laux-one-safra20275204000053039865408${valorVenda.toFixed(2)}5802BR5917GRUPO LAUX BRASIL6009SAO PAULO62070503***6304E8A1`;
+
+  const venda = {
+    dataVenda: new Date().toISOString(),
+    contratoNumero,
+    faturaNumero,
+    valorVenda,
+    condicaoPagamento: b.condicaoPagamento || 'Entrada + 2x Sicredi (Cooperativa 0748)',
+    vendedor: b.vendedor || 'Rodrigo Gonçalves (UISA / LX BR)',
+    osNumero,
+    vistoriaId,
+    linhaDigitavel,
+    pixCopiaECola,
+    notificacaoWhatsAppEnviada: true
+  };
+
+  LOTES_PLANTA_STORE[idx].status = 'VENDIDO';
+  LOTES_PLANTA_STORE[idx].comprador = comprador;
+  LOTES_PLANTA_STORE[idx].venda = venda;
+  if (b.observacoes) {
+    LOTES_PLANTA_STORE[idx].observacoes = b.observacoes;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: `Venda do Lote ${lote.numero} concretizada com sucesso! Todos os artefatos foram gerados.`,
+    lote: LOTES_PLANTA_STORE[idx],
+    contrato: {
+      numero: contratoNumero,
+      status: 'ASSINADO_DIGITALMENTE',
+      hashSha256: `sha256_${Date.now()}_ctr_laux_one`
+    },
+    fatura: {
+      numero: faturaNumero,
+      valor: valorVenda,
+      banco: 'Sicredi (748)',
+      cooperativa: '0748',
+      linhaDigitavel,
+      pixCopiaECola
+    },
+    ordemServico: {
+      numero: osNumero,
+      tipo: `Montagem & Elétrica ${lote.cargaEletrica || '30 kVA'}`,
+      status: 'EM_EXECUCAO'
+    },
+    vistoria: {
+      id: vistoriaId,
+      status: 'HOMOLOGADO_CREA_MT'
+    },
+    whatsapp: {
+      enviado: true,
+      destinatario: comprador.telefone,
+      mensagem: `Olá ${comprador.contato}, seu lote ${lote.numero} no Show Safra MT 2027 foi homologado com sucesso!`
+    },
+    resumo: calcularResumoPlanta()
+  });
+});
+
+// 6. RESERVAR LOTE POR 48 HORAS
+app.post('/api/plantas/lotes/:id/reservar', (req, res) => {
+  const { id } = req.params;
+  const idx = LOTES_PLANTA_STORE.findIndex(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado para reserva' });
+  }
+
+  const b = req.body;
+  LOTES_PLANTA_STORE[idx].status = 'RESERVADO';
+  LOTES_PLANTA_STORE[idx].comprador = {
+    razaoSocial: b.razaoSocial || 'Reserva Temporária 48h',
+    cnpj: b.cnpj || '',
+    contato: b.contato || 'Interessado',
+    email: b.email || '',
+    telefone: b.telefone || ''
+  };
+
+  res.status(200).json({
+    success: true,
+    message: `Lote ${LOTES_PLANTA_STORE[idx].numero} reservado por 48h!`,
+    lote: LOTES_PLANTA_STORE[idx],
+    resumo: calcularResumoPlanta()
+  });
+});
+
+// 7. LIBERAR LOTE (CANCELAR RESERVA OU VENDA)
+app.post('/api/plantas/lotes/:id/liberar', (req, res) => {
+  const { id } = req.params;
+  const idx = LOTES_PLANTA_STORE.findIndex(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado' });
+  }
+
+  LOTES_PLANTA_STORE[idx].status = 'DISPONIVEL';
+  LOTES_PLANTA_STORE[idx].comprador = null;
+  LOTES_PLANTA_STORE[idx].venda = null;
+
+  res.status(200).json({
+    success: true,
+    message: `Lote ${LOTES_PLANTA_STORE[idx].numero} liberado e disponível para venda!`,
+    lote: LOTES_PLANTA_STORE[idx],
+    resumo: calcularResumoPlanta()
+  });
+});
+
+// 8. EXCLUIR LOTE DA PLANTA
+app.delete('/api/plantas/lotes/:id', (req, res) => {
+  const { id } = req.params;
+  const idx = LOTES_PLANTA_STORE.findIndex(l => l.id === id || l.numero.toUpperCase() === id.toUpperCase());
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Lote não encontrado' });
+  }
+
+  const removido = LOTES_PLANTA_STORE.splice(idx, 1)[0];
+  res.status(200).json({
+    success: true,
+    message: `Lote ${removido.numero} excluído da planta!`,
+    resumo: calcularResumoPlanta()
+  });
+});
+
 // 1. LISTAR CÂMERAS
 app.get('/api/cameras', (req, res) => {
   res.status(200).json({

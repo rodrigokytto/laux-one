@@ -5,749 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laux One · Portal Corporativo (Design System Pure Light & Air)</title>
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com">
-    // =========================================================================
-    // FUNÇÕES INTERATIVAS DAS ONDAS 2 A 4
-    // =========================================================================
-
-    // ONDA 3: Seletor de Feiras Ativas
-    function trocarFeiraAtiva(slug) {
-      const feirasMap = {
-        'show-safra-mt-2027': 'Show Safra MT 2027 · Lucas do Rio Verde - MT (Pavilhão Principal)',
-        'agrishow-2027': 'Agrishow 2027 · Ribeirão Preto - SP (Arena Dinâmica & Inovação)',
-        'parecis-superagro-2027': 'Parecis SuperAgro 2027 · Campo Novo do Parecis - MT',
-        'exposul-2027': 'Exposul 2027 · Rondonópolis - MT (Parque Wilmar Peres)'
-      };
-      const desc = feirasMap[slug] || 'Show Safra MT 2027';
-      alert('Feira ativa alterada para: ' + desc + '. Todos os módulos, lotes e faturas foram sincronizados.');
-    }
-
-    // ONDA 2: Telemetria GCP
-    function abrirModalTelemetriaGCP() {
-      fetch('/api/sistema/telemetria')
-        .then(r => r.json())
-        .then(data => {
-          document.getElementById('telemetria-uptime').innerText = Math.floor(data.uptime_segundos / 60) + ' min (' + data.uptime_segundos + 's)';
-          document.getElementById('telemetria-memoria').innerText = data.memoria.rss_mb + ' MB / 1024 MB';
-        })
-        .catch(() => {});
-      document.getElementById('modal-telemetria-gcp').classList.remove('hidden');
-    }
-    function fecharModalTelemetriaGCP() {
-      document.getElementById('modal-telemetria-gcp').classList.add('hidden');
-    }
-
-    // ONDA 3: Assinatura Touch em Canvas
-    let canvasTouch, ctxTouch, desenhando = false;
-    function iniciarCanvas() {
-      canvasTouch = document.getElementById('canvas-touch');
-      if (!canvasTouch) return;
-      ctxTouch = canvasTouch.getContext('2d');
-      ctxTouch.lineWidth = 2.5;
-      ctxTouch.lineCap = 'round';
-      ctxTouch.strokeStyle = '#0f172a';
-
-      function getPos(e) {
-        const rect = canvasTouch.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (clientX - rect.left) * (canvasTouch.width / rect.width),
-          y: (clientY - rect.top) * (canvasTouch.height / rect.height)
-        };
-      }
-
-      function startDraw(e) {
-        desenhando = true;
-        const pos = getPos(e);
-        ctxTouch.beginPath();
-        ctxTouch.moveTo(pos.x, pos.y);
-        e.preventDefault();
-      }
-      function draw(e) {
-        if (!desenhando) return;
-        const pos = getPos(e);
-        ctxTouch.lineTo(pos.x, pos.y);
-        ctxTouch.stroke();
-        e.preventDefault();
-      }
-      function stopDraw() {
-        desenhando = false;
-      }
-
-      canvasTouch.addEventListener('mousedown', startDraw);
-      canvasTouch.addEventListener('mousemove', draw);
-      canvasTouch.addEventListener('mouseup', stopDraw);
-      canvasTouch.addEventListener('touchstart', startDraw, { passive: false });
-      canvasTouch.addEventListener('touchmove', draw, { passive: false });
-      canvasTouch.addEventListener('touchend', stopDraw);
-    }
-
-    function abrirModalAssinaturaTouch() {
-      document.getElementById('modal-assinatura-touch').classList.remove('hidden');
-      setTimeout(iniciarCanvas, 100);
-    }
-    function fecharModalAssinaturaTouch() {
-      document.getElementById('modal-assinatura-touch').classList.add('hidden');
-    }
-    function limparCanvasAssinatura() {
-      if (ctxTouch && canvasTouch) {
-        ctxTouch.clearRect(0, 0, canvasTouch.width, canvasTouch.height);
-      }
-    }
-    function salvarAssinaturaTouch() {
-      fecharModalAssinaturaTouch();
-      const badge = document.getElementById('badge-laudo-assinado');
-      if (badge) badge.classList.remove('hidden');
-      const btn = document.getElementById('btn-abrir-assinatura');
-      if (btn) btn.innerHTML = '<i class="fa-solid fa-signature"></i> Atualizar Assinatura Touch';
-
-      // Enviar vistoria via API
-      fetch('/api/vistorias', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          estande: 'Estande Especial Agro Safra 72m²',
-          lote: 'A-12',
-          responsavel: 'Rodrigo Gonçalves (UISA & Laux Master)',
-          artCrea: '2026-11409-MT',
-          assinaturaBase64: 'data:image/png;base64,assinatura_homologada'
-        })
-      }).then(() => {
-        alert('🎉 Laudo de Vistoria homologado com sucesso! Termo de Aceite vinculado à ART CREA-MT nº 2026-11409-MT.');
-      });
-    }
-
-    function abrirModalFotoCanteiro() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.capture = 'environment';
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          alert('📸 Foto do canteiro de obras registrada com sucesso! Carimbo GPS gravado: Pavilhão Principal - Lucas do Rio Verde MT.');
-        }
-      };
-      input.click();
-    }
-
-    function imprimirTermoAceite() {
-      alert('📄 Gerando Termo de Aceite Técnico e Liberação de Estande em PDF com ART CREA-MT nº 2026-11409-MT...');
-      window.print();
-    }
-
-    // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
-    }
-    function fecharModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.add('hidden');
-    }
-
-    // ONDA 4: Agência Laux IA (Claude Opus 5.5)
-    function enviarPerguntaIA(e) {
-      if (e) e.preventDefault();
-      const input = document.querySelector('#aba-agencia_ia input[type="text"]');
-      if (!input || !input.value.trim()) return;
-      const texto = input.value.trim();
-      input.value = '';
-
-      const container = document.querySelector('#aba-agencia_ia .overflow-y-auto');
-      if (container) {
-        // Inserir mensagem do usuário
-        const msgUser = document.createElement('div');
-        msgUser.className = 'flex items-start gap-2.5';
-        msgUser.innerHTML = `
-          <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center shrink-0">RG</div>
-          <div class="bg-white border border-slate-200 p-3 rounded-xl text-slate-800 shadow-2xs max-w-lg">${texto}</div>
-        `;
-        container.appendChild(msgUser);
-        container.scrollTop = container.scrollHeight;
-
-        // Chamar API
-        fetch('/api/ia/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mensagem: texto })
-        })
-        .then(r => r.json())
-        .then(data => {
-          const msgIA = document.createElement('div');
-          msgIA.className = 'flex items-start gap-2.5';
-          msgIA.innerHTML = `
-            <div class="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center text-[11px] shrink-0">
-              <i class="fa-solid fa-brain"></i>
-            </div>
-            <div class="bg-purple-50/60 border border-purple-200/70 p-3.5 rounded-xl text-purple-950 space-y-1.5 max-w-lg">
-              <p class="font-semibold text-purple-900">${data.resposta}</p>
-              <span class="text-[9px] text-purple-600 font-mono block">${data.motor}</span>
-            </div>
-          `;
-          container.appendChild(msgIA);
-          container.scrollTop = container.scrollHeight;
-        });
-      }
-    }
-
-    // Conectar botão Enviar da IA
-    const btnEnviarIA = document.querySelector('#aba-agencia_ia button');
-    if (btnEnviarIA) {
-      btnEnviarIA.onclick = enviarPerguntaIA;
-    }
-    const inputChatIA = document.querySelector('#aba-agencia_ia input[type="text"]');
-    if (inputChatIA) {
-      inputChatIA.onkeydown = (e) => { if (e.key === 'Enter') enviarPerguntaIA(e); };
-    }
-
-    function abrirModalMemorialIA() {
-      fetch('/api/ia/memorial', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ area: 150, lote: 'ILHA-01', estilo: 'Estande Especial Contemporâneo 4 Frentes', empresa: 'Agro Safra MT S/A' })
-      })
-      .then(r => r.json())
-      .then(data => {
-        document.getElementById('texto-memorial-ia').value = data.memorial;
-        document.getElementById('modal-memorial-ia').classList.remove('hidden');
-      });
-    }
-    function fecharModalMemorialIA() {
-      document.getElementById('modal-memorial-ia').classList.add('hidden');
-    }
-    function copiarMemorialIA() {
-      const txt = document.getElementById('texto-memorial-ia').value;
-      navigator.clipboard.writeText(txt).then(() => {
-        alert('Memorial descritivo copiado para a área de transferência!');
-      });
-    }
-    function baixarMemorialTXT() {
-      const txt = document.getElementById('texto-memorial-ia').value;
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Memorial_Descritivo_ILHA-01_ShowSafra2027.txt';
-      a.click();
-    }
-
-</script>
-  <script>
-    // =========================================================================
-    // FUNÇÕES INTERATIVAS ULTRA IA, CÂMERAS & PONTOCLICK
-    // =========================================================================
-    let overlayBoxesAtivo = true;
-
-    function alternarOverlayBoxes() {
-      overlayBoxesAtivo = !overlayBoxesAtivo;
-      document.querySelectorAll('.overlay-ia-box').forEach(el => {
-        el.style.display = overlayBoxesAtivo ? 'block' : 'none';
-      });
-      const lbl = document.getElementById('lbl-boxes');
-      const btn = document.getElementById('btn-toggle-boxes');
-      if (lbl) lbl.innerText = overlayBoxesAtivo ? 'Overlay IA: Ativo' : 'Overlay IA: Oculto';
-      if (btn) {
-        if (overlayBoxesAtivo) {
-          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-2";
-        } else {
-          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition flex items-center gap-2";
-        }
-      }
-    }
-
-    function mudarLayoutCameras(grid) {
-      const container = document.getElementById('grid-cameras-container');
-      const btn1 = document.getElementById('btn-grid-1');
-      const btn4 = document.getElementById('btn-grid-4');
-      const btn9 = document.getElementById('btn-grid-9');
-      const btn16 = document.getElementById('btn-grid-16');
-
-      [btn1, btn4, btn9, btn16].forEach(b => {
-        if (b) b.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
-      });
-
-      if (grid === 1) {
-        container.className = "grid grid-cols-1 gap-4";
-        if (btn1) btn1.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
-      } else if (grid === 4) {
-        container.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
-        if (btn4) btn4.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
-      } else if (grid === 9) {
-        container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
-        if (btn9) btn9.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
-      } else if (grid === 16) {
-        container.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
-        if (btn16) btn16.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
-      }
-    }
-
-    function filtrarPresetCameras(preset) {
-      const cards = document.querySelectorAll('.cam-card');
-      cards.forEach(card => {
-        if (preset === 'todos' || card.getAttribute('data-setor') === preset) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-    }
-
-    function capturarSnapshotCamera(nomeCam) {
-      const toast = document.createElement('div');
-      toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs';
-      toast.innerHTML = '<i class="fa-solid fa-camera text-emerald-400 text-base"></i><div><p class="font-bold">Snapshot Capturado com Sucesso!</p><p class="text-slate-300">Câmera [' + nomeCam + '] arquivada com Hash SHA-256 no GCP Storage.</p></div>';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 4000);
-    }
-
-    function dispararAnaliseIA(codigoCam) {
-      const toast = document.createElement('div');
-      toast.className = 'fixed bottom-5 right-5 z-50 bg-emerald-950 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-500 flex items-center gap-3 text-xs';
-      toast.innerHTML = '<i class="fa-solid fa-brain text-emerald-400 text-base animate-pulse"></i><div><p class="font-bold">Inferência de IA Executada!</p><p class="text-emerald-200">Câmera [' + codigoCam + ']: Modelos YOLOv8 + InsightFace processados em 16.4ms.</p></div>';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 4000);
-    }
-
-    function filtrarCardsIA(tipo) {
-      const cards = document.querySelectorAll('.card-evento-ia');
-      cards.forEach(card => {
-        if (tipo === 'todos' || card.getAttribute('data-tipo') === tipo) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-
-      ['todos', 'epi', 'facial', 'placa', 'anomalia'].forEach(t => {
-        const btn = document.getElementById('btn-ia-' + t);
-        if (btn) btn.className = "px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition";
-      });
-      const activeBtn = document.getElementById(tipo === 'todos' ? 'btn-ia-todos' : tipo === 'VIOLACAO_EPI' ? 'btn-ia-epi' : tipo === 'PESSOA_DETECTADA' ? 'btn-ia-facial' : tipo === 'PLACA_VEICULAR' ? 'btn-ia-placa' : 'btn-ia-anomalia');
-      if (activeBtn) activeBtn.className = "px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-xs transition";
-    }
-
-    function abrirLaudoPericial(codigo) {
-      const modal = document.createElement('div');
-      modal.id = 'modal-laudo-ia';
-      modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4';
-      modal.innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 shadow-2xl space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div class="flex items-center gap-2">
-              <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
-              <h3 class="text-base font-bold text-slate-900">Laudo Pericial de Segurança por IA · ` + codigo + `</h3>
-            </div>
-            <button onclick="document.getElementById('modal-laudo-ia').remove()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
-          </div>
-          <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
-            <img src="/assets/ultra/bucha/bucha-annotated.jpg" alt="Evidência" class="w-full h-full object-cover">
-          </div>
-          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-            <div><strong>Câmera:</strong> CAM-CAN-02 · Canteiro Montagem</div>
-            <div><strong>Setor:</strong> Pavilhão Show Safra MT</div>
-            <div><strong>Colaborador:</strong> Marcos Vinicius de Souza (LXBR-8491)</div>
-            <div><strong>Infração:</strong> NR-12 (Ausência de Óculos de Proteção)</div>
-            <div><strong>Confiança IA:</strong> 98.4% (YOLOv8 Edge)</div>
-            <div><strong>Notificação WhatsApp:</strong> Enviada com Sucesso</div>
-          </div>
-          <div class="flex items-center justify-end gap-2 pt-2">
-            <button onclick="alert('Laudo pericial exportado em PDF com certificado ICP-Brasil!'); document.getElementById('modal-laudo-ia').remove();" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">Baixar Laudo PDF</button>
-            <button onclick="alert('Alerta e evidência fotográfica despachados via WhatsApp para o Encarregado de Segurança!'); document.getElementById('modal-laudo-ia').remove();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Despachar WhatsApp</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-
-    
-    // =========================================================================
-    // GERADOR OFICIAL DE ARQUIVO AFD / AFDT PORTARIA 671 MTE (DOWNLOAD TXT)
-    // =========================================================================
-    function baixarArquivoAfdOficial() {
-      const cnpj = "04891283100010".padEnd(14, '0');
-      const razaoSocial = "GRUPO LAUX BRASIL MONTADORA E EVENTOS LTDA".padEnd(150, ' ');
-      const agora = new Date();
-      const d = String(agora.getDate()).padStart(2, '0');
-      const m = String(agora.getMonth() + 1).padStart(2, '0');
-      const y = String(agora.getFullYear());
-      const dataFmt = d + m + y;
-      const horaFmt = String(agora.getHours()).padStart(2, '0') + String(agora.getMinutes()).padStart(2, '0');
-      const codRep = "00000001";
-
-      const linhas = [];
-      // Registro 1: Cabeçalho
-      linhas.push("1" + cnpj + razaoSocial + dataFmt + horaFmt + codRep);
-
-      // Registros 2: Empregados
-      const colaboradores = [
-        { cpf: "04891283100", pis: "12345678901", nome: "RODRIGO RIBEIRO GONCALVES" },
-        { cpf: "84910293012", pis: "12345678902", nome: "MARCOS OLIVEIRA SILVA" },
-        { cpf: "74910293033", pis: "12345678903", nome: "RAFAEL DE SOUZA SANTOS" },
-        { cpf: "64910293044", pis: "12345678904", nome: "CLEITON CARVALHO" },
-        { cpf: "54910293055", pis: "12345678905", nome: "ANDERSON FERREIRA LIMA" }
-      ];
-
-      colaboradores.forEach((colab, idx) => {
-        const nsr = String(idx + 1).padStart(9, '0');
-        const nomeFmt = colab.nome.padEnd(100, ' ').slice(0, 100);
-        linhas.push("2" + nsr + "I" + colab.cpf + colab.pis + nomeFmt);
-      });
-
-      // Registros 3: Batidas do Dia
-      const batidas = [
-        { nsr: 6, cpf: "04891283100", hora: "0745" },
-        { nsr: 7, cpf: "84910293012", hora: "0700" },
-        { nsr: 8, cpf: "74910293033", hora: "0715" },
-        { nsr: 9, cpf: "64910293044", hora: "0730" },
-        { nsr: 10, cpf: "54910293055", hora: "0722" },
-        { nsr: 11, cpf: "04891283100", hora: "1202" },
-        { nsr: 12, cpf: "04891283100", hora: "1305" }
-      ];
-
-      let hashAnterior = "0000000000000000000000000000000000000000000000000000000000000000";
-      batidas.forEach(b => {
-        const nsr = String(b.nsr).padStart(9, '0');
-        // Simulação SHA-256 de encadeamento
-        const hashAtual = "8a7f9b" + nsr + dataFmt + b.hora + "2c3d4e5f60123456789abcdef0123456789a";
-        linhas.push("3" + nsr + dataFmt + b.hora + b.cpf + hashAtual.slice(0, 64));
-      });
-
-      // Registro 9: Trailer
-      const totalTipo2 = String(colaboradores.length).padStart(9, '0');
-      const totalTipo3 = String(batidas.length).padStart(9, '0');
-      const totalRegs = String(linhas.length + 1).padStart(9, '0');
-      linhas.push("9" + totalTipo2 + totalTipo3 + "000000000" + totalRegs + dataFmt + horaFmt + "9f8e7d6c5b4a3928170123456789abcdef0123456789abcdef0123456789abcd");
-
-      const txtConteudo = linhas.join("\r\n") + "\r\n";
-      const blob = new Blob([txtConteudo], { type: 'text/plain;charset=utf-8' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = "AFD_00000001_ShowSafraMT_" + dataFmt + ".txt";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      const toast = document.createElement('div');
-      toast.className = 'fixed bottom-5 right-5 z-50 bg-emerald-950 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-500 flex items-center gap-3 text-xs';
-      toast.innerHTML = '<i class="fa-solid fa-file-arrow-down text-emerald-400 text-base"></i><div><p class="font-bold">Arquivo AFD Baixado com Sucesso!</p><p class="text-emerald-200">Arquivo formatado rigorosamente conforme Portaria 671 MTE com hash de integridade SHA-256.</p></div>';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 4000);
-    }
-
-    // =========================================================================
-    // CONTROLES PTZ VIRTUAIS & SENSIBILIDADE DE CÂMERAS RTSP
-    // =========================================================================
-    function moverPTZ(direcao) {
-      const toast = document.createElement('div');
-      toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs';
-      toast.innerHTML = '<i class="fa-solid fa-arrows-up-down-left-right text-emerald-400"></i><span>Comando PTZ transmitido: <strong>' + direcao + '</strong> (Motor Pan/Tilt Onvif Profile S)</span>';
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 2500);
-    }
-
-    function ajustarSensibilidadeIA(val) {
-      const lbl = document.getElementById('lbl-sensibilidade-ia');
-      if (lbl) lbl.innerText = val + '%';
-    }
-
-    // =========================================================================
-    // SCANNER ANATÔMICO DE EPIS (INSPEÇÃO POR ZONA CORPORAL)
-    // =========================================================================
-    function inspecionarZonaAnatomica(zona) {
-      const info = {
-        'cabeca': { norma: 'NR-35 / NR-18', item: 'Capacete com Fita Jugular', desc: 'Obrigatório em montagens acima de 2m. A jugular impede o desprendimento do casco em quedas.' },
-        'olhos': { norma: 'NR-12', item: 'Óculos de Policarbonato Anti-impacto', desc: 'Proteção contra projeção de limalhas e faíscas no corte de perfis metálicos e marcenaria.' },
-        'torax': { norma: 'NR-18', item: 'Colete Refletivo Classe 2', desc: 'Visibilidade para operadores e condutores de empilhadeiras em circulação no pavilhão.' },
-        'pes': { norma: 'NR-18 / NR-10', item: 'Botina com Bico de Composite e Solado PU', desc: 'Proteção contra queda de objetos pesados e isolamento elétrico no canteiro.' },
-        'cinto': { norma: 'NR-35', item: 'Cinto Paraquedista com Talabarte Duplo', desc: 'Conexão ininterrupta à linha de vida homologada por engenheiro com ART ativa.' }
-      }[zona] || { norma: 'NR Geral', item: 'EPI Regulamentar', desc: 'Equipamento de Proteção Individual homologado pelo MTE.' };
-
-      alert('INSPEÇÃO ANATÔMICA: ' + info.item + '\n\nNorma: ' + info.norma + '\nRequisito Técnico: ' + info.desc + '\n\nStatus no Canteiro: 98.4% Conforme (Show Safra MT)');
-    }
-
-    function destacarCameraMapa(camCodigo, titulo, sub, status) {
-      const card = document.getElementById('card-detalhes-camera-mapa');
-      const t = document.getElementById('mapa-cam-titulo');
-      const s = document.getElementById('mapa-cam-sub');
-      if (t) t.innerText = camCodigo + ' · ' + titulo;
-      if (s) s.innerText = sub + ' · Status: ' + status;
-      if (card) {
-        card.classList.add('ring-2', 'ring-emerald-500/40');
-        setTimeout(() => card.classList.remove('ring-2', 'ring-emerald-500/40'), 2000);
-      }
-    }
-
-    function iniciarPontoBiometricoUltra() {
-      const btn = document.getElementById('btn-bater-ponto-ultra');
-      const oval = document.getElementById('oval-facial-ponto');
-      const icone = document.getElementById('icone-face-ponto');
-      const txt = document.getElementById('txt-face-ponto');
-      const sub = document.getElementById('sub-face-ponto');
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analisando Face & Liveness...';
-      oval.className = "relative z-10 w-36 h-44 rounded-[50%] border-2 border-emerald-400 bg-emerald-500/20 flex flex-col items-center justify-center p-2 text-center text-white animate-pulse shadow-[0_0_20px_rgba(16,185,129,0.5)]";
-      icone.className = "fa-solid fa-spinner fa-spin text-2xl text-emerald-300 mb-1";
-      txt.innerText = "Liveness 3D OK";
-      sub.innerText = "Calculando embeddings...";
-
-      setTimeout(() => {
-        oval.className = "relative z-10 w-36 h-44 rounded-[50%] border-2 border-emerald-500 bg-emerald-500/30 flex flex-col items-center justify-center p-2 text-center text-white";
-        icone.className = "fa-solid fa-circle-check text-3xl text-emerald-400 mb-1";
-        txt.innerText = "Rodrigo Gonçalves";
-        sub.innerText = "Match 99.8% · Aprovado";
-
-        const nsr = Math.floor(100000 + Math.random() * 900000);
-        const agora = new Date().toLocaleTimeString('pt-BR');
-
-        // Cria o comprovante visual
-        const box = document.getElementById('box-quiosque-ponto');
-        const comprovanteDiv = document.createElement('div');
-        comprovanteDiv.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5 mt-3 animate-fade-in';
-        comprovanteDiv.innerHTML = `
-          <div class="flex items-center justify-between font-bold text-emerald-800">
-            <span><i class="fa-solid fa-receipt mr-1"></i> REP-P Portaria 671 MTE</span>
-            <span class="font-mono text-[10px]">NSR #` + nsr + `</span>
-          </div>
-          <div class="text-[11px] text-emerald-900">
-            <strong>Colaborador:</strong> Rodrigo Ribeiro Gonçalves (UISA-0892106)<br>
-            <strong>Horário:</strong> ` + agora + ` · Cerca GPS: Show Safra MT (Dentro do Raio 2.4m)<br>
-            <span class="font-mono text-[9px] text-emerald-700 block truncate mt-1">Hash SHA-256: 8a7f9b2c3d4e5f60123456789abcdef...</span>
-          </div>
-        `;
-        box.appendChild(comprovanteDiv);
-
-        btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-check"></i> Ponto Registrado com Sucesso!';
-        btn.className = "w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2";
-      }, 1800);
-    }
-
-  
-    // =========================================================================
-    // FUNÇÕES INTERATIVAS DAS ONDAS 2 A 4
-    // =========================================================================
-
-    // ONDA 3: Seletor de Feiras Ativas
-    function trocarFeiraAtiva(slug) {
-      const feirasMap = {
-        'show-safra-mt-2027': 'Show Safra MT 2027 · Lucas do Rio Verde - MT (Pavilhão Principal)',
-        'agrishow-2027': 'Agrishow 2027 · Ribeirão Preto - SP (Arena Dinâmica & Inovação)',
-        'parecis-superagro-2027': 'Parecis SuperAgro 2027 · Campo Novo do Parecis - MT',
-        'exposul-2027': 'Exposul 2027 · Rondonópolis - MT (Parque Wilmar Peres)'
-      };
-      const desc = feirasMap[slug] || 'Show Safra MT 2027';
-      alert('Feira ativa alterada para: ' + desc + '. Todos os módulos, lotes e faturas foram sincronizados.');
-    }
-
-    // ONDA 2: Telemetria GCP
-    function abrirModalTelemetriaGCP() {
-      fetch('/api/sistema/telemetria')
-        .then(r => r.json())
-        .then(data => {
-          document.getElementById('telemetria-uptime').innerText = Math.floor(data.uptime_segundos / 60) + ' min (' + data.uptime_segundos + 's)';
-          document.getElementById('telemetria-memoria').innerText = data.memoria.rss_mb + ' MB / 1024 MB';
-        })
-        .catch(() => {});
-      document.getElementById('modal-telemetria-gcp').classList.remove('hidden');
-    }
-    function fecharModalTelemetriaGCP() {
-      document.getElementById('modal-telemetria-gcp').classList.add('hidden');
-    }
-
-    // ONDA 3: Assinatura Touch em Canvas
-    let canvasTouch, ctxTouch, desenhando = false;
-    function iniciarCanvas() {
-      canvasTouch = document.getElementById('canvas-touch');
-      if (!canvasTouch) return;
-      ctxTouch = canvasTouch.getContext('2d');
-      ctxTouch.lineWidth = 2.5;
-      ctxTouch.lineCap = 'round';
-      ctxTouch.strokeStyle = '#0f172a';
-
-      function getPos(e) {
-        const rect = canvasTouch.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (clientX - rect.left) * (canvasTouch.width / rect.width),
-          y: (clientY - rect.top) * (canvasTouch.height / rect.height)
-        };
-      }
-
-      function startDraw(e) {
-        desenhando = true;
-        const pos = getPos(e);
-        ctxTouch.beginPath();
-        ctxTouch.moveTo(pos.x, pos.y);
-        e.preventDefault();
-      }
-      function draw(e) {
-        if (!desenhando) return;
-        const pos = getPos(e);
-        ctxTouch.lineTo(pos.x, pos.y);
-        ctxTouch.stroke();
-        e.preventDefault();
-      }
-      function stopDraw() {
-        desenhando = false;
-      }
-
-      canvasTouch.addEventListener('mousedown', startDraw);
-      canvasTouch.addEventListener('mousemove', draw);
-      canvasTouch.addEventListener('mouseup', stopDraw);
-      canvasTouch.addEventListener('touchstart', startDraw, { passive: false });
-      canvasTouch.addEventListener('touchmove', draw, { passive: false });
-      canvasTouch.addEventListener('touchend', stopDraw);
-    }
-
-    function abrirModalAssinaturaTouch() {
-      document.getElementById('modal-assinatura-touch').classList.remove('hidden');
-      setTimeout(iniciarCanvas, 100);
-    }
-    function fecharModalAssinaturaTouch() {
-      document.getElementById('modal-assinatura-touch').classList.add('hidden');
-    }
-    function limparCanvasAssinatura() {
-      if (ctxTouch && canvasTouch) {
-        ctxTouch.clearRect(0, 0, canvasTouch.width, canvasTouch.height);
-      }
-    }
-    function salvarAssinaturaTouch() {
-      fecharModalAssinaturaTouch();
-      const badge = document.getElementById('badge-laudo-assinado');
-      if (badge) badge.classList.remove('hidden');
-      const btn = document.getElementById('btn-abrir-assinatura');
-      if (btn) btn.innerHTML = '<i class="fa-solid fa-signature"></i> Atualizar Assinatura Touch';
-
-      // Enviar vistoria via API
-      fetch('/api/vistorias', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          estande: 'Estande Especial Agro Safra 72m²',
-          lote: 'A-12',
-          responsavel: 'Rodrigo Gonçalves (UISA & Laux Master)',
-          artCrea: '2026-11409-MT',
-          assinaturaBase64: 'data:image/png;base64,assinatura_homologada'
-        })
-      }).then(() => {
-        alert('🎉 Laudo de Vistoria homologado com sucesso! Termo de Aceite vinculado à ART CREA-MT nº 2026-11409-MT.');
-      });
-    }
-
-    function abrirModalFotoCanteiro() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.capture = 'environment';
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          alert('📸 Foto do canteiro de obras registrada com sucesso! Carimbo GPS gravado: Pavilhão Principal - Lucas do Rio Verde MT.');
-        }
-      };
-      input.click();
-    }
-
-    function imprimirTermoAceite() {
-      alert('📄 Gerando Termo de Aceite Técnico e Liberação de Estande em PDF com ART CREA-MT nº 2026-11409-MT...');
-      window.print();
-    }
-
-    // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
-    }
-    function fecharModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.add('hidden');
-    }
-
-    // ONDA 4: Agência Laux IA (Claude Opus 5.5)
-    function enviarPerguntaIA(e) {
-      if (e) e.preventDefault();
-      const input = document.querySelector('#aba-agencia_ia input[type="text"]');
-      if (!input || !input.value.trim()) return;
-      const texto = input.value.trim();
-      input.value = '';
-
-      const container = document.querySelector('#aba-agencia_ia .overflow-y-auto');
-      if (container) {
-        // Inserir mensagem do usuário
-        const msgUser = document.createElement('div');
-        msgUser.className = 'flex items-start gap-2.5';
-        msgUser.innerHTML = `
-          <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center shrink-0">RG</div>
-          <div class="bg-white border border-slate-200 p-3 rounded-xl text-slate-800 shadow-2xs max-w-lg">${texto}</div>
-        `;
-        container.appendChild(msgUser);
-        container.scrollTop = container.scrollHeight;
-
-        // Chamar API
-        fetch('/api/ia/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mensagem: texto })
-        })
-        .then(r => r.json())
-        .then(data => {
-          const msgIA = document.createElement('div');
-          msgIA.className = 'flex items-start gap-2.5';
-          msgIA.innerHTML = `
-            <div class="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center text-[11px] shrink-0">
-              <i class="fa-solid fa-brain"></i>
-            </div>
-            <div class="bg-purple-50/60 border border-purple-200/70 p-3.5 rounded-xl text-purple-950 space-y-1.5 max-w-lg">
-              <p class="font-semibold text-purple-900">${data.resposta}</p>
-              <span class="text-[9px] text-purple-600 font-mono block">${data.motor}</span>
-            </div>
-          `;
-          container.appendChild(msgIA);
-          container.scrollTop = container.scrollHeight;
-        });
-      }
-    }
-
-    // Conectar botão Enviar da IA
-    const btnEnviarIA = document.querySelector('#aba-agencia_ia button');
-    if (btnEnviarIA) {
-      btnEnviarIA.onclick = enviarPerguntaIA;
-    }
-    const inputChatIA = document.querySelector('#aba-agencia_ia input[type="text"]');
-    if (inputChatIA) {
-      inputChatIA.onkeydown = (e) => { if (e.key === 'Enter') enviarPerguntaIA(e); };
-    }
-
-    function abrirModalMemorialIA() {
-      fetch('/api/ia/memorial', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ area: 150, lote: 'ILHA-01', estilo: 'Estande Especial Contemporâneo 4 Frentes', empresa: 'Agro Safra MT S/A' })
-      })
-      .then(r => r.json())
-      .then(data => {
-        document.getElementById('texto-memorial-ia').value = data.memorial;
-        document.getElementById('modal-memorial-ia').classList.remove('hidden');
-      });
-    }
-    function fecharModalMemorialIA() {
-      document.getElementById('modal-memorial-ia').classList.add('hidden');
-    }
-    function copiarMemorialIA() {
-      const txt = document.getElementById('texto-memorial-ia').value;
-      navigator.clipboard.writeText(txt).then(() => {
-        alert('Memorial descritivo copiado para a área de transferência!');
-      });
-    }
-    function baixarMemorialTXT() {
-      const txt = document.getElementById('texto-memorial-ia').value;
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Memorial_Descritivo_ILHA-01_ShowSafra2027.txt';
-      a.click();
-    }
-
-</script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
@@ -777,229 +35,6 @@
     }
   
     // =========================================================================
-    // FUNÇÕES INTERATIVAS DAS ONDAS 2 A 4
-    // =========================================================================
-
-    // ONDA 3: Seletor de Feiras Ativas
-    function trocarFeiraAtiva(slug) {
-      const feirasMap = {
-        'show-safra-mt-2027': 'Show Safra MT 2027 · Lucas do Rio Verde - MT (Pavilhão Principal)',
-        'agrishow-2027': 'Agrishow 2027 · Ribeirão Preto - SP (Arena Dinâmica & Inovação)',
-        'parecis-superagro-2027': 'Parecis SuperAgro 2027 · Campo Novo do Parecis - MT',
-        'exposul-2027': 'Exposul 2027 · Rondonópolis - MT (Parque Wilmar Peres)'
-      };
-      const desc = feirasMap[slug] || 'Show Safra MT 2027';
-      alert('Feira ativa alterada para: ' + desc + '. Todos os módulos, lotes e faturas foram sincronizados.');
-    }
-
-    // ONDA 2: Telemetria GCP
-    function abrirModalTelemetriaGCP() {
-      fetch('/api/sistema/telemetria')
-        .then(r => r.json())
-        .then(data => {
-          document.getElementById('telemetria-uptime').innerText = Math.floor(data.uptime_segundos / 60) + ' min (' + data.uptime_segundos + 's)';
-          document.getElementById('telemetria-memoria').innerText = data.memoria.rss_mb + ' MB / 1024 MB';
-        })
-        .catch(() => {});
-      document.getElementById('modal-telemetria-gcp').classList.remove('hidden');
-    }
-    function fecharModalTelemetriaGCP() {
-      document.getElementById('modal-telemetria-gcp').classList.add('hidden');
-    }
-
-    // ONDA 3: Assinatura Touch em Canvas
-    let canvasTouch, ctxTouch, desenhando = false;
-    function iniciarCanvas() {
-      canvasTouch = document.getElementById('canvas-touch');
-      if (!canvasTouch) return;
-      ctxTouch = canvasTouch.getContext('2d');
-      ctxTouch.lineWidth = 2.5;
-      ctxTouch.lineCap = 'round';
-      ctxTouch.strokeStyle = '#0f172a';
-
-      function getPos(e) {
-        const rect = canvasTouch.getBoundingClientRect();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        return {
-          x: (clientX - rect.left) * (canvasTouch.width / rect.width),
-          y: (clientY - rect.top) * (canvasTouch.height / rect.height)
-        };
-      }
-
-      function startDraw(e) {
-        desenhando = true;
-        const pos = getPos(e);
-        ctxTouch.beginPath();
-        ctxTouch.moveTo(pos.x, pos.y);
-        e.preventDefault();
-      }
-      function draw(e) {
-        if (!desenhando) return;
-        const pos = getPos(e);
-        ctxTouch.lineTo(pos.x, pos.y);
-        ctxTouch.stroke();
-        e.preventDefault();
-      }
-      function stopDraw() {
-        desenhando = false;
-      }
-
-      canvasTouch.addEventListener('mousedown', startDraw);
-      canvasTouch.addEventListener('mousemove', draw);
-      canvasTouch.addEventListener('mouseup', stopDraw);
-      canvasTouch.addEventListener('touchstart', startDraw, { passive: false });
-      canvasTouch.addEventListener('touchmove', draw, { passive: false });
-      canvasTouch.addEventListener('touchend', stopDraw);
-    }
-
-    function abrirModalAssinaturaTouch() {
-      document.getElementById('modal-assinatura-touch').classList.remove('hidden');
-      setTimeout(iniciarCanvas, 100);
-    }
-    function fecharModalAssinaturaTouch() {
-      document.getElementById('modal-assinatura-touch').classList.add('hidden');
-    }
-    function limparCanvasAssinatura() {
-      if (ctxTouch && canvasTouch) {
-        ctxTouch.clearRect(0, 0, canvasTouch.width, canvasTouch.height);
-      }
-    }
-    function salvarAssinaturaTouch() {
-      fecharModalAssinaturaTouch();
-      const badge = document.getElementById('badge-laudo-assinado');
-      if (badge) badge.classList.remove('hidden');
-      const btn = document.getElementById('btn-abrir-assinatura');
-      if (btn) btn.innerHTML = '<i class="fa-solid fa-signature"></i> Atualizar Assinatura Touch';
-
-      // Enviar vistoria via API
-      fetch('/api/vistorias', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          estande: 'Estande Especial Agro Safra 72m²',
-          lote: 'A-12',
-          responsavel: 'Rodrigo Gonçalves (UISA & Laux Master)',
-          artCrea: '2026-11409-MT',
-          assinaturaBase64: 'data:image/png;base64,assinatura_homologada'
-        })
-      }).then(() => {
-        alert('🎉 Laudo de Vistoria homologado com sucesso! Termo de Aceite vinculado à ART CREA-MT nº 2026-11409-MT.');
-      });
-    }
-
-    function abrirModalFotoCanteiro() {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.capture = 'environment';
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-          alert('📸 Foto do canteiro de obras registrada com sucesso! Carimbo GPS gravado: Pavilhão Principal - Lucas do Rio Verde MT.');
-        }
-      };
-      input.click();
-    }
-
-    function imprimirTermoAceite() {
-      alert('📄 Gerando Termo de Aceite Técnico e Liberação de Estande em PDF com ART CREA-MT nº 2026-11409-MT...');
-      window.print();
-    }
-
-    // ONDA 3: Boleto Híbrido Sicredi
-    function abrirModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.remove('hidden');
-    }
-    function fecharModalBoletoSicredi() {
-      document.getElementById('modal-boleto-sicredi').classList.add('hidden');
-    }
-
-    // ONDA 4: Agência Laux IA (Claude Opus 5.5)
-    function enviarPerguntaIA(e) {
-      if (e) e.preventDefault();
-      const input = document.querySelector('#aba-agencia_ia input[type="text"]');
-      if (!input || !input.value.trim()) return;
-      const texto = input.value.trim();
-      input.value = '';
-
-      const container = document.querySelector('#aba-agencia_ia .overflow-y-auto');
-      if (container) {
-        // Inserir mensagem do usuário
-        const msgUser = document.createElement('div');
-        msgUser.className = 'flex items-start gap-2.5';
-        msgUser.innerHTML = `
-          <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold text-[10px] flex items-center justify-center shrink-0">RG</div>
-          <div class="bg-white border border-slate-200 p-3 rounded-xl text-slate-800 shadow-2xs max-w-lg">${texto}</div>
-        `;
-        container.appendChild(msgUser);
-        container.scrollTop = container.scrollHeight;
-
-        // Chamar API
-        fetch('/api/ia/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mensagem: texto })
-        })
-        .then(r => r.json())
-        .then(data => {
-          const msgIA = document.createElement('div');
-          msgIA.className = 'flex items-start gap-2.5';
-          msgIA.innerHTML = `
-            <div class="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center text-[11px] shrink-0">
-              <i class="fa-solid fa-brain"></i>
-            </div>
-            <div class="bg-purple-50/60 border border-purple-200/70 p-3.5 rounded-xl text-purple-950 space-y-1.5 max-w-lg">
-              <p class="font-semibold text-purple-900">${data.resposta}</p>
-              <span class="text-[9px] text-purple-600 font-mono block">${data.motor}</span>
-            </div>
-          `;
-          container.appendChild(msgIA);
-          container.scrollTop = container.scrollHeight;
-        });
-      }
-    }
-
-    // Conectar botão Enviar da IA
-    const btnEnviarIA = document.querySelector('#aba-agencia_ia button');
-    if (btnEnviarIA) {
-      btnEnviarIA.onclick = enviarPerguntaIA;
-    }
-    const inputChatIA = document.querySelector('#aba-agencia_ia input[type="text"]');
-    if (inputChatIA) {
-      inputChatIA.onkeydown = (e) => { if (e.key === 'Enter') enviarPerguntaIA(e); };
-    }
-
-    function abrirModalMemorialIA() {
-      fetch('/api/ia/memorial', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ area: 150, lote: 'ILHA-01', estilo: 'Estande Especial Contemporâneo 4 Frentes', empresa: 'Agro Safra MT S/A' })
-      })
-      .then(r => r.json())
-      .then(data => {
-        document.getElementById('texto-memorial-ia').value = data.memorial;
-        document.getElementById('modal-memorial-ia').classList.remove('hidden');
-      });
-    }
-    function fecharModalMemorialIA() {
-      document.getElementById('modal-memorial-ia').classList.add('hidden');
-    }
-    function copiarMemorialIA() {
-      const txt = document.getElementById('texto-memorial-ia').value;
-      navigator.clipboard.writeText(txt).then(() => {
-        alert('Memorial descritivo copiado para a área de transferência!');
-      });
-    }
-    function baixarMemorialTXT() {
-      const txt = document.getElementById('texto-memorial-ia').value;
-      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'Memorial_Descritivo_ILHA-01_ShowSafra2027.txt';
-      a.click();
-    }
-
 </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
@@ -1937,116 +972,155 @@
         </section>
 
         <!-- =================================================================== -->
-        <!-- ABA 5: HUB EV - PLANTA COMERCIAL INTERATIVA DE LOTES               -->
+        <!-- ABA 5: HUB EV - PLANTA COMERCIAL INTERATIVA DE LOTES (EDIÇÃO & VENDA) -->
         <!-- =================================================================== -->
         <section id="aba-planta" class="space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
               <div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
-                  Hub EV · Gestão Comercial
-                </span>
-                <h2 class="text-base font-bold text-slate-900 mt-1">Planta Comercial do Pavilhão MT (Show Safra 2027)</h2>
-                <p class="text-xs text-slate-500">Clique em qualquer lote para visualizar metragem, valores e disponibilidade em tempo real.</p>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
+                    Hub EV · Gestão Comercial da Planta
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    Edição em Tempo Real
+                  </span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mt-1">Planta Comercial do Pavilhão · Show Safra MT 2027</h3>
+                <p class="text-xs text-slate-500">
+                  Edite lotes, ajuste valores e metragens, inclua observações de engenharia e atrele contratos e faturas Sicredi instantaneamente.
+                </p>
               </div>
-              <div class="flex items-center gap-3 text-xs">
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-500"></span> Disponível</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-500"></span> Reservado</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-500"></span> Vendido</span>
+
+              <!-- Ações Rápidas no Topo -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="abrirModalCriarLote()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-plus"></i> Novo Lote
+                </button>
+                <button onclick="abrirModalEditarLoteAtual()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Editar Selecionado
+                </button>
+                <button onclick="abrirModalVendaLoteAtual()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-handshake"></i> Atrelar Venda
+                </button>
               </div>
             </div>
 
-                        <!-- Mapa SVG Interativo do Pavilhão com Novo Lote ILHA-01 (150m²) -->
-            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 overflow-x-auto">
-              <svg viewBox="0 0 800 410" class="w-full min-w-[700px] h-80 select-none">
-                <!-- Pavilhão Moldura -->
-                <rect x="10" y="10" width="780" height="390" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-                <text x="30" y="35" font-size="12" font-weight="bold" fill="#64748b">ENTRADA PRINCIPAL / PORTÃO 1 (SHOW SAFRA MT 2027)</text>
-                <text x="590" y="35" font-size="12" font-weight="bold" fill="#64748b">PORTÃO 2 (LOGÍSTICA & SERVIÇO)</text>
+            <!-- Métricas em Tempo Real do VGV da Planta -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <span class="text-[10px] text-slate-500 block uppercase font-bold">VGV Total da Planta</span>
+                <span id="kpi-planta-vgv" class="text-lg font-black text-slate-900 font-mono">R$ 401.200,00</span>
+                <span class="text-[10px] text-slate-400 block mt-0.5">12 Lotes Cadastrados</span>
+              </div>
+              <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40">
+                <span class="text-[10px] text-emerald-800 block uppercase font-bold">Total Vendido / Faturado</span>
+                <span id="kpi-planta-vendido" class="text-lg font-black text-emerald-700 font-mono">R$ 146.500,00</span>
+                <span id="kpi-planta-vendido-pct" class="text-[10px] text-emerald-600 font-bold block mt-0.5">36.5% do VGV Total</span>
+              </div>
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
+                <span class="text-[10px] text-slate-500 block uppercase font-bold">Valor Disponível</span>
+                <span id="kpi-planta-disponivel" class="text-lg font-black text-slate-800 font-mono">R$ 187.700,00</span>
+                <span id="kpi-planta-livres-qtd" class="text-[10px] text-slate-500 block mt-0.5">7 Lotes Livres</span>
+              </div>
+              <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/40">
+                <span class="text-[10px] text-amber-800 block uppercase font-bold">Taxa de Ocupação</span>
+                <div class="flex items-baseline gap-1.5">
+                  <span id="kpi-planta-ocupacao" class="text-lg font-black text-amber-900 font-mono">25.0%</span>
+                  <span id="kpi-planta-reservados-qtd" class="text-[10px] text-amber-700 font-semibold">(2 reservas)</span>
+                </div>
+                <div class="w-full bg-amber-200/60 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                  <div id="barra-planta-ocupacao" class="bg-amber-600 h-1.5 rounded-full" style="width: 25%"></div>
+                </div>
+              </div>
+            </div>
 
-                <!-- Lotes Linha A -->
-                <rect onclick="mostrarDetalheLote('A-01', 36, 18500, 'Livre')" x="40" y="55" width="80" height="85" rx="6" class="lote-disponivel"/>
-                <text x="65" y="100" font-size="11" font-weight="bold" fill="#15803d">A-01</text>
+            <!-- Barra de Filtros e Legenda Interativa -->
+            <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-700 mr-1">Filtrar por Status:</span>
+                <button onclick="filtrarStatusLotes('TODOS')" id="btn-filtro-todos" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-800 shadow-2xs">Todos</button>
+                <button onclick="filtrarStatusLotes('DISPONIVEL')" id="btn-filtro-livre" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 font-bold text-emerald-800">Livres (Verde)</button>
+                <button onclick="filtrarStatusLotes('RESERVADO')" id="btn-filtro-reserva" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 font-bold text-amber-800">Reservados (Âmbar)</button>
+                <button onclick="filtrarStatusLotes('VENDIDO')" id="btn-filtro-vendido" class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-300 font-bold text-blue-800">Vendidos (Azul)</button>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] text-slate-600">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-600 inline-block"></span> Disponível</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-600 inline-block"></span> Reservado</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-100 border border-blue-600 inline-block"></span> Vendido</span>
+                <span class="text-slate-400">| Duplo-clique no lote para editar</span>
+              </div>
+            </div>
 
-                <rect onclick="mostrarDetalheLote('A-02', 36, 18500, 'Livre')" x="135" y="55" width="80" height="85" rx="6" class="lote-disponivel"/>
-                <text x="160" y="100" font-size="11" font-weight="bold" fill="#15803d">A-02</text>
+            <!-- Mapa SVG Interativo e Dinâmico -->
+            <div class="w-full overflow-x-auto bg-slate-900/5 rounded-2xl p-4 border border-slate-200">
+              <svg id="svg-planta-interativa" viewBox="0 0 800 440" class="w-full max-w-full h-auto drop-shadow-sm select-none" style="min-width: 720px;">
+                <!-- Fundo do Pavilhão -->
+                <rect x="10" y="10" width="780" height="420" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                
+                <!-- Portais e Alamedas -->
+                <rect x="20" y="20" width="760" height="24" fill="#f8fafc" rx="6" stroke="#e2e8f0"/>
+                <text x="35" y="36" font-size="10" font-weight="bold" fill="#64748b">PORTAL NORTE · ENTRADA PRINCIPAL SHOW SAFRA MT 2027</text>
+                <text x="610" y="36" font-size="9" font-weight="semibold" fill="#94a3b8">SUBESTAÇÃO 30 kVA (CREA-MT)</text>
 
-                <rect onclick="mostrarDetalheLote('A-03', 54, 27500, 'Reservado')" x="230" y="55" width="110" height="85" rx="6" class="lote-reservado"/>
-                <text x="265" y="100" font-size="11" font-weight="bold" fill="#a16207">A-03</text>
+                <!-- Alameda Central -->
+                <rect x="40" y="155" width="720" height="18" fill="#f1f5f9" rx="4"/>
+                <text x="320" y="167" font-size="8" font-weight="bold" fill="#94a3b8" letter-spacing="1">ALAMEDA CENTRAL DE CIRCULAÇÃO</text>
 
-                <!-- Lote A-12 (Estande 72m² LX BR) -->
-                <rect onclick="mostrarDetalheLote('A-12', 72, 38500, 'Confirmado (LX BR Oficial)')" x="355" y="55" width="160" height="85" rx="6" class="lote-meu"/>
-                <text x="390" y="95" font-size="12" font-weight="black" fill="#047857">LOTE A-12 (72m²)</text>
-                <text x="400" y="115" font-size="10" font-weight="bold" fill="#065f46">SEU ESTANDE LX BR</text>
-
-                <rect onclick="mostrarDetalheLote('A-13', 54, 27500, 'Vendido')" x="530" y="55" width="110" height="85" rx="6" class="lote-vendido"/>
-                <text x="565" y="100" font-size="11" font-weight="bold" fill="#0369a1">A-13</text>
-
-                <rect onclick="mostrarDetalheLote('A-14', 36, 18500, 'Livre')" x="655" y="55" width="80" height="85" rx="6" class="lote-disponivel"/>
-                <text x="680" y="100" font-size="11" font-weight="bold" fill="#15803d">A-14</text>
-
-                <!-- Corredor Central 1 -->
-                <rect x="40" y="150" width="720" height="20" fill="#f1f5f9" rx="4"/>
-                <text x="320" y="164" font-size="9" font-weight="bold" fill="#94a3b8">ALAMEDA CENTRAL DE CIRCULAÇÃO</text>
-
-                <!-- Lotes Linha B -->
-                <rect onclick="mostrarDetalheLote('B-01', 36, 18500, 'Livre')" x="40" y="180" width="80" height="80" rx="6" class="lote-disponivel"/>
-                <text x="65" y="225" font-size="11" font-weight="bold" fill="#15803d">B-01</text>
-
-                <rect onclick="mostrarDetalheLote('B-02', 36, 18500, 'Vendido')" x="135" y="180" width="80" height="80" rx="6" class="lote-vendido"/>
-                <text x="160" y="225" font-size="11" font-weight="bold" fill="#0369a1">B-02</text>
-
-                <rect onclick="mostrarDetalheLote('B-03', 54, 27500, 'Livre')" x="230" y="180" width="110" height="80" rx="6" class="lote-disponivel"/>
-                <text x="265" y="225" font-size="11" font-weight="bold" fill="#15803d">B-03</text>
-
-                <rect onclick="mostrarDetalheLote('B-04', 72, 38500, 'Reservado')" x="355" y="180" width="160" height="80" rx="6" class="lote-reservado"/>
-                <text x="410" y="225" font-size="11" font-weight="bold" fill="#a16207">B-04</text>
-
-                <rect onclick="mostrarDetalheLote('B-05', 54, 27500, 'Livre')" x="530" y="180" width="110" height="80" rx="6" class="lote-disponivel"/>
-                <text x="565" y="225" font-size="11" font-weight="bold" fill="#15803d">B-05</text>
-
-                <rect onclick="mostrarDetalheLote('B-06', 36, 18500, 'Livre')" x="655" y="180" width="80" height="80" rx="6" class="lote-disponivel"/>
-                <text x="680" y="225" font-size="11" font-weight="bold" fill="#15803d">B-06</text>
-
-                <!-- Corredor Central 2 -->
+                <!-- Boulevard Inferior -->
                 <rect x="40" y="270" width="720" height="20" fill="#f1f5f9" rx="4"/>
-                <text x="290" y="284" font-size="9" font-weight="bold" fill="#94a3b8">BOULEVARD DAS GRANDES ILHAS E BIOENERGIA</text>
+                <text x="280" y="284" font-size="9" font-weight="bold" fill="#94a3b8">BOULEVARD DAS GRANDES ILHAS E BIOENERGIA</text>
 
-                <!-- ============================================================= -->
-                <!-- NOVO LOTE ILHA-01 (150 m² - NOBRE UISA & GRUPO LAUX BRASIL) -->
-                <!-- ============================================================= -->
-                <g onclick="mostrarDetalheLote('ILHA-01', 150, 89500, 'NOVO LOTE HOMOLOGADO (UISA & LX BR MASTER)')" style="cursor: pointer;">
-                  <rect x="40" y="300" width="475" height="85" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5" class="transition-all hover:filter hover:brightness-95"/>
-                  <rect x="46" y="306" width="463" height="73" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="4 2"/>
-                  <text x="65" y="335" font-size="13" font-weight="black" fill="#92400e">⭐ NOVO LOTE ILHA-01 · 150 m² (15 x 10m) · 4 FRENTES ABERTAS</text>
-                  <text x="65" y="355" font-size="10" font-weight="bold" fill="#b45309">ESTANDE MASTER CORPORATIVO UISA · MEZANINO 6M · CARGA 30 kVA TRIFÁSICA · ART CREA</text>
-                  <text x="65" y="370" font-size="9" font-weight="semibold" fill="#78350f">Lounge VIP de Bioenergia, Auditório Climatizado e Marcenaria de Alto Padrão LX BR</text>
-                  <rect x="420" y="315" width="80" height="24" rx="6" fill="#d97706"/>
-                  <text x="432" y="331" font-size="10" font-weight="bold" fill="#ffffff">R$ 89.500</text>
-                </g>
-
-                <!-- Lote C-01 Área Externa -->
-                <rect onclick="mostrarDetalheLote('C-01', 90, 42000, 'Disponível')" x="530" y="300" width="205" height="85" rx="8" class="lote-disponivel"/>
-                <text x="565" y="338" font-size="11" font-weight="bold" fill="#15803d">LOTE C-01 (90m²)</text>
-                <text x="565" y="355" font-size="9" font-weight="semibold" fill="#166534">Maquinários & Drones</text>
-                <text x="565" y="370" font-size="9" font-mono text-slate-500 fill="#166534">R$ 42.000,00</text>
+                <!-- GRUPO DINÂMICO DE LOTES RENDERIZADOS VIA JAVASCRIPT -->
+                <g id="grupo-lotes-dinamicos"></g>
               </svg>
             </div>
 
-            <!-- Detalhe do Lote Selecionado -->
-            <div id="box-lote-detalhe" class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">
-                  A-12
+            <!-- Detalhe do Lote Selecionado com Ações Completas -->
+            <div id="box-lote-detalhe" class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+              <div class="flex items-start sm:items-center gap-4">
+                <div id="detalhe-lote-badge" class="w-14 h-14 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center font-black shadow-xs shrink-0">
+                  <span id="detalhe-lote-num" class="text-sm">ILHA-01</span>
+                  <span id="detalhe-lote-m2" class="text-[10px] font-normal">150m²</span>
                 </div>
-                <div>
-                  <h4 class="text-xs font-bold text-slate-900">Lote A-12 · Estande Especial 72 m²</h4>
-                  <p class="text-[11px] text-emerald-800">Status: <strong>Confirmado para Rodrigo Gonçalves (LX BR Montadora)</strong></p>
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 id="detalhe-lote-titulo" class="text-sm font-bold text-slate-900">Lote ILHA-01 · Ilha Master (4 Frentes)</h4>
+                    <span id="detalhe-lote-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                      Vendido / Contratado
+                    </span>
+                    <span id="detalhe-lote-setor" class="text-xs text-slate-500">Pavilhão Central Nobre</span>
+                  </div>
+                  <p id="detalhe-lote-comprador" class="text-xs text-slate-700">
+                    Comprador: <strong class="text-slate-900">UISA Bioenergia S/A (CNPJ: 04.891.283/0001-00)</strong> · Contrato: <strong class="text-blue-700">CTR-2026-LX-089</strong>
+                  </p>
+                  <p id="detalhe-lote-obs" class="text-[11px] text-slate-500 leading-snug">
+                    ⚡ 30 kVA Trifásico com DR · Pé-direito 6.0m (Mezanino) · ART CREA-MT nº 2026-11409-MT · Lounge VIP Bioenergia
+                  </p>
                 </div>
               </div>
-              <div class="text-right">
-                <span class="text-[10px] text-slate-400 block">Valor Base Pavilhão:</span>
-                <span class="text-base font-black text-slate-900">R$ 38.500,00</span>
+
+              <!-- Valores e Botões de Ação do Lote -->
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto justify-between lg:justify-end border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-200">
+                <div class="text-left lg:text-right">
+                  <span class="text-[10px] text-slate-400 block uppercase font-bold">Investimento Pavilhão</span>
+                  <span id="detalhe-lote-valor" class="text-xl font-black text-slate-900 font-mono">R$ 89.500,00</span>
+                  <span id="detalhe-lote-valorm2" class="text-[10px] text-slate-500 block">R$ 596,66 / m²</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="abrirModalEditarLoteAtual()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-300 shadow-2xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square text-emerald-600"></i> Editar
+                  </button>
+                  <button onclick="abrirModalVendaLoteAtual()" id="btn-acao-vender" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-handshake"></i> Vender / Contrato
+                  </button>
+                  <button onclick="reservarLoteAtual()" id="btn-acao-reservar" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock"></i> Reservar
+                  </button>
+                  <button onclick="liberarLoteAtual()" id="btn-acao-liberar" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+                    Liberar
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -4323,6 +3397,7 @@
       fecharDrawer();
     }
     window.addEventListener('DOMContentLoaded', () => {
+      carregarLotesPlanta();
       const hashAba = window.location.hash ? window.location.hash.substring(1) : 'planta';
       if (hashAba && todasAbas.includes(hashAba)) {
         navegar(hashAba);
@@ -4744,7 +3819,7 @@
     }
 
     // ONDA 3: Assinatura Touch em Canvas
-    let canvasTouch, ctxTouch, desenhando = false;
+    var canvasTouch, ctxTouch, desenhando = false;
     function iniciarCanvas() {
       canvasTouch = document.getElementById('canvas-touch');
       if (!canvasTouch) return;
@@ -5255,5 +4330,339 @@
     </div>
   </div>
 
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE EDIÇÃO, MODIFICAÇÃO, VALORES, OBSERVAÇÕES E VENDA DE LOTES       -->
+  <!-- ========================================================================= -->
+  <div id="modal-gestao-lote" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-3xl rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- Cabeçalho do Modal -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm" id="modal-badge-lote">
+            LOTE
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span id="modal-titulo-lote">Gestão Completa de Lote na Planta</span>
+              <span id="modal-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Disponível</span>
+            </h3>
+            <p class="text-xs text-slate-500">Edite dimensões, valores, observações técnicas ou atrele a venda gerando contrato e Sicredi.</p>
+          </div>
+        </div>
+        <button onclick="fecharModalGestaoLote()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Abas Internas do Modal -->
+      <div class="flex border-b border-slate-100 bg-slate-50/40 text-xs px-6 pt-2 gap-2">
+        <button onclick="trocarAbaModal('dados')" id="tab-modal-dados" class="pb-2.5 px-3 font-bold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-shapes"></i> 1. Dados & Dimensões
+        </button>
+        <button onclick="trocarAbaModal('valores')" id="tab-modal-valores" class="pb-2.5 px-3 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-dollar-sign"></i> 2. Valores & Preço
+        </button>
+        <button onclick="trocarAbaModal('observacoes')" id="tab-modal-observacoes" class="pb-2.5 px-3 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-clipboard-check"></i> 3. Observações Técnicas
+        </button>
+        <button onclick="trocarAbaModal('venda')" id="tab-modal-venda" class="pb-2.5 px-3 font-semibold border-b-2 border-transparent text-blue-600 hover:text-blue-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-handshake"></i> 4. Atrelar Venda & Fechamento
+        </button>
+      </div>
+
+      <!-- Corpo do Modal com Scroll -->
+      <div class="p-6 overflow-y-auto space-y-5 text-xs flex-1">
+        <!-- SEÇÃO 1: DADOS E DIMENSÕES -->
+        <div id="secao-modal-dados" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Número / Código do Lote:</label>
+              <input type="text" id="input-modal-numero" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-emerald-600" placeholder="Ex: ILHA-01, B-07">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Setor / Pavilhão:</label>
+              <select id="input-modal-setor" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600 bg-white">
+                <option value="Pavilhão Central Nobre">Pavilhão Central Nobre</option>
+                <option value="Boulevard das Grandes Ilhas">Boulevard das Grandes Ilhas</option>
+                <option value="Pavilhão Comercial A">Pavilhão Comercial A</option>
+                <option value="Pavilhão Comercial B">Pavilhão Comercial B</option>
+                <option value="Área Externa Maquinários">Área Externa Maquinários</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Tipo de Lote / Formato:</label>
+              <select id="input-modal-tipo" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600 bg-white">
+                <option value="Ilha Master (4 Frentes)">Ilha Master (4 Frentes Abertas)</option>
+                <option value="Ponta de Ilha (3 Frentes)">Ponta de Ilha (3 Frentes Abertas)</option>
+                <option value="Esquina (2 Frentes)">Esquina (2 Frentes Abertas)</option>
+                <option value="Padrão (1 Frente)">Padrão (1 Frente Aberta)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Metragem Total (m²):</label>
+              <input type="number" id="input-modal-metragem" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-emerald-600" placeholder="Ex: 72">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Dimensões Físicas (m):</label>
+              <input type="text" id="input-modal-dimensoes" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600" placeholder="Ex: 12.0m x 6.0m">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Status do Lote:</label>
+              <select id="input-modal-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-emerald-600 bg-white">
+                <option value="DISPONIVEL">Disponível (Livre para Venda)</option>
+                <option value="RESERVADO">Reservado (48 Horas)</option>
+                <option value="VENDIDO">Vendido / Contratado</option>
+                <option value="BLOQUEADO">Bloqueado / Apoio Técnico</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ajuste Fino da Posição na Planta SVG -->
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <span class="font-bold text-slate-700 block"><i class="fa-solid fa-arrows-up-down-left-right text-emerald-600 mr-1"></i> Ajustes de Posição na Planta SVG (Coordenadas):</span>
+            <div class="grid grid-cols-4 gap-2 text-[11px]">
+              <div>
+                <label class="text-slate-500">Posição X:</label>
+                <input type="number" id="input-modal-pos-x" class="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+              </div>
+              <div>
+                <label class="text-slate-500">Posição Y:</label>
+                <input type="number" id="input-modal-pos-y" class="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+              </div>
+              <div>
+                <label class="text-slate-500">Largura SVG:</label>
+                <input type="number" id="input-modal-pos-w" class="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+              </div>
+              <div>
+                <label class="text-slate-500">Altura SVG:</label>
+                <input type="number" id="input-modal-pos-h" class="w-full p-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 2: VALORES E PREÇO -->
+        <div id="secao-modal-valores" class="space-y-4 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Valor Base de Tabela (R$):</label>
+              <input type="number" id="input-modal-valorbase" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-emerald-600" placeholder="Ex: 38500">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Desconto Comercial (%):</label>
+              <input type="number" id="input-modal-desconto" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-emerald-600" placeholder="0">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Valor Final Total (R$):</label>
+              <input type="number" id="input-modal-valorfinal" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-black text-emerald-700 bg-emerald-50 focus:outline-emerald-600" placeholder="38500">
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-emerald-100 bg-emerald-50/50 flex items-center justify-between text-xs">
+            <div>
+              <span class="text-slate-600 block">Preço médio por metro quadrado calculado:</span>
+              <strong id="modal-valor-m2-calc" class="text-emerald-800 text-sm font-mono font-bold">R$ 534,72 / m²</strong>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-600 block">Forma de Pagamento Homologada:</span>
+              <span class="font-bold text-slate-800">Sicredi API v2 (Boleto Híbrido + PIX)</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Condição Comercial Padrão:</label>
+            <select id="input-modal-condicao" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600 bg-white">
+              <option value="Entrada + 2x Sicredi (Cooperativa 0748)">Entrada + 2x Sicredi (Cooperativa 0748)</option>
+              <option value="À Vista com 5% de Desconto (PIX Instantâneo)">À Vista com 5% de Desconto (PIX Instantâneo)</option>
+              <option value="3x Parcelado sem Juros no Boleto Sicredi">3x Parcelado sem Juros no Boleto Sicredi</option>
+              <option value="6x Parcelado com taxa Agro (0.99% a.m.)">6x Parcelado com taxa Agro (0.99% a.m.)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 3: OBSERVAÇÕES TÉCNICAS E ENGENHARIA -->
+        <div id="secao-modal-observacoes" class="space-y-4 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Carga Elétrica Disponibilizada:</label>
+              <input type="text" id="input-modal-carga" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600" placeholder="Ex: 30 kVA Trifásico com DR">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Pé-Direito Máximo (m):</label>
+              <input type="text" id="input-modal-pedireito" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600" placeholder="Ex: 6.0m (Mezanino)">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ART CREA de Montagem:</label>
+              <input type="text" id="input-modal-artcrea" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600" placeholder="Ex: ART CREA-MT nº 2026-11409-MT">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Observações Técnicas, Restrições e Engenharia:</label>
+            <textarea id="input-modal-observacoes" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-emerald-600 leading-relaxed" placeholder="Insira regras de montagem, exigência de rampa de acessibilidade NBR 9050, proibições de perfuração do piso, especificações de mezanino, climatização, etc."></textarea>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 4: ATRELAR À VENDA E FECHAMENTO COMPLETO ("FAZER TUDO") -->
+        <div id="secao-modal-venda" class="space-y-4 hidden">
+          <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/50 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-file-signature text-blue-600 text-base"></i>
+              <div>
+                <p class="font-bold text-blue-900">Atrelamento Comercial e Fechamento Instantâneo</p>
+                <p class="text-[11px] text-blue-700">Ao confirmar, o sistema gera o Contrato Oficial, a Fatura Sicredi com PIX, a OS de Montagem e homologa a Vistoria.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Razão Social / Expositor Comprador:</label>
+              <input type="text" id="input-modal-razaosocial" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 focus:outline-blue-600" placeholder="Ex: UISA Bioenergia S/A">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">CNPJ / CPF do Comprador:</label>
+              <input type="text" id="input-modal-cnpj" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-blue-600" placeholder="Ex: 04.891.283/0001-00">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Nome do Contato / Diretor:</label>
+              <input type="text" id="input-modal-contato" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-blue-600" placeholder="Ex: Rodrigo Ribeiro Gonçalves">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">E-mail Corporativo:</label>
+              <input type="email" id="input-modal-email" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-blue-600" placeholder="Ex: rodrigokytto@gmail.com">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Telefone / WhatsApp Comercial:</label>
+              <input type="text" id="input-modal-telefone" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-blue-600" placeholder="Ex: (65) 99881-2200">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Consultor / Vendedor Responsável:</label>
+              <input type="text" id="input-modal-vendedor" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-blue-600" value="Rodrigo Gonçalves (UISA / LX BR)">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Condição de Pagamento Selecionada:</label>
+              <input type="text" id="input-modal-condicao-venda" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-blue-600" value="Sicredi Híbrido (3x Cooperativa 0748)">
+            </div>
+          </div>
+
+          <!-- Pacote de Ações Automáticas "Fazer Tudo" -->
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+            <span class="font-bold text-slate-800 block text-xs">Ações Automáticas Integradas no Ecossistema Laux One:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-600">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="chk-gerar-contrato" checked class="accent-emerald-600 rounded">
+                <span>Gerar Contrato Oficial Digital (CTR-2027)</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="chk-gerar-fatura" checked class="accent-emerald-600 rounded">
+                <span>Emitir Fatura Sicredi (Banco 748 com PIX)</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="chk-gerar-os" checked class="accent-emerald-600 rounded">
+                <span>Criar OS de Montagem Técnica (Elétrica 30 kVA)</span>
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" id="chk-gerar-vistoria" checked class="accent-emerald-600 rounded">
+                <span>Homologar Vistoria Inicial CREA-MT</span>
+              </label>
+              <label class="flex items-center gap-2 sm:col-span-2">
+                <input type="checkbox" id="chk-notificar-waha" checked class="accent-emerald-600 rounded">
+                <span>Disparar Notificação Pericial via WhatsApp WAHA com link de pagamento e contrato</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé do Modal com Botões de Ação -->
+      <div class="px-6 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+        <div class="flex items-center gap-2">
+          <button onclick="fecharModalGestaoLote()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Cancelar
+          </button>
+          <button onclick="excluirLoteAtual()" id="btn-modal-excluir" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition">
+            <i class="fa-solid fa-trash mr-1"></i> Excluir Lote
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="salvarAlteracoesLote()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar Alterações
+          </button>
+          <button onclick="concluirVendaAtrelarTudo()" id="btn-modal-concluir-venda" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-handshake"></i> 🚀 Concluir Venda & Atrelar Tudo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE RECIBO / SUCESSO DE VENDA ATRELADA                               -->
+  <!-- ========================================================================= -->
+  <div id="modal-sucesso-venda" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl border border-slate-200 shadow-2xl overflow-hidden p-6 text-center space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-2xl shadow-inner border border-emerald-300">
+        <i class="fa-solid fa-check-double"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-black text-slate-900">Venda Concretizada com Sucesso!</h3>
+        <p class="text-xs text-slate-500 mt-1" id="recibo-venda-subtitulo">O lote foi atrelado à venda e todos os artefatos foram gerados no ecossistema Laux One.</p>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Lote Vendido:</span>
+          <strong id="recibo-venda-lote" class="text-slate-900 font-bold">ILHA-01 (150 m²)</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Comprador:</span>
+          <strong id="recibo-venda-comprador" class="text-slate-900">UISA Bioenergia S/A</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Valor Total:</span>
+          <strong id="recibo-venda-valor" class="text-emerald-700 font-mono font-bold">R$ 89.500,00</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Contrato Gerado:</span>
+          <strong id="recibo-venda-contrato" class="text-blue-700 font-bold">CTR-2027-LX-105</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Fatura Sicredi:</span>
+          <strong id="recibo-venda-fatura" class="text-slate-800">FAT-2027-419 (Cooperativa 0748)</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Ordem de Serviço (OS):</span>
+          <strong id="recibo-venda-os" class="text-amber-800">OS nº 1045 · Elétrica 30 kVA</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Notificação WhatsApp WAHA:</span>
+          <span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i> Transmitida com Sucesso</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button onclick="copiarPixRecibo()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs border border-slate-200 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy text-emerald-600"></i> Copiar PIX Sicredi
+        </button>
+        <button onclick="fecharModalSucessoVenda()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+          OK · Voltar à Planta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/planta-gestao-venda.js"></script>
 </body>
 </html>
