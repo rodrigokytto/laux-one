@@ -33,6 +33,13 @@ enum StatusEstande {
   HOMOLOGADO
 }
 
+enum StatusOS {
+  EM_ABERTO
+  EM_EXECUCAO
+  CONCLUIDO
+  CANCELADO
+}
+
 model User {
   id            String       @id @default(cuid())
   name          String?
@@ -101,6 +108,7 @@ model Estande {
   artHomologada  Boolean        @default(false)
   cargaEletrica  String         @default("15 kVA Trifásico")
   peDireito      Float          @default(4.5)
+  vistorias      Vistoria[]
 }
 
 model Fatura {
@@ -123,24 +131,70 @@ model Fatura {
 }
 
 model Credencial {
-  id          String     @id @default(cuid())
+  id          String              @id @default(cuid())
   nome        String
   cargo       String
   tipoAcesso  String
-  tokenQr     String     @unique
+  tokenQr     String              @unique
   userId      String
-  user        User       @relation(fields: [userId], references: [id])
+  user        User                @relation(fields: [userId], references: [id])
   checkinEm   DateTime?
+  logsAcesso  ControleAcessoLog[]
 }
 
 model OrdemServico {
-  id          String     @id @default(cuid())
-  numero      Int        @unique @default(autoincrement())
-  tipo        String
-  descricao   String
-  status      String     @default("EM_ABERTO")
-  prioridade  String     @default("MEDIA")
-  criadoEm    DateTime   @default(now())
+  id                 String     @id @default(cuid())
+  numero             Int        @unique @default(autoincrement())
+  tipo               String
+  lote               String     @default("A-12")
+  descricao          String
+  status             StatusOS   @default(EM_ABERTO)
+  prioridade         String     @default("MEDIA")
+  tecnico            String?
+  whatsappNotificado Boolean    @default(false)
+  criadoEm           DateTime   @default(now())
+  concluidoEm        DateTime?
+}
+
+model Vistoria {
+  id                 String     @id @default(cuid())
+  estandeId          String
+  estande            Estande    @relation(fields: [estandeId], references: [id])
+  canteiro           String     @default("Pavilhão Principal")
+  responsavel        String
+  nivelamentoPiso    Boolean    @default(true)
+  eletricaDR         Boolean    @default(true)
+  comunicacaoVisual  Boolean    @default(true)
+  climatizacao       Boolean    @default(true)
+  assinaturaBase64   String?    @db.Text
+  fotoUrl            String?
+  artCrea            String     @default("2026-11409-MT")
+  observacoes        String?
+  status             String     @default("HOMOLOGADO")
+  realizadoEm        DateTime   @default(now())
+}
+
+model ControleAcessoLog {
+  id             String     @id @default(cuid())
+  credencialId   String
+  credencial     Credencial @relation(fields: [credencialId], references: [id])
+  portaria       String     @default("Portaria Principal 01")
+  direcao        String     @default("ENTRADA")
+  horario        DateTime   @default(now())
+  modoOffline    Boolean    @default(false)
+  sincronizadoEm DateTime   @default(now())
+}
+
+model AgenciaIABriefing {
+  id             String     @id @default(cuid())
+  eventoSlug     String
+  expositorNome  String
+  empresa        String
+  metragem       Float
+  estilo         String
+  cargaKva       Float
+  memorialTexto  String     @db.Text
+  geradoEm       DateTime   @default(now())
 }
 
 // =========================================================================
