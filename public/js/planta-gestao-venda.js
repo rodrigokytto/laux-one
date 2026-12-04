@@ -1070,7 +1070,7 @@ async function executarBuscaGlobal(query) {
   `;
 
   try {
-    const res = await fetch(\`/api/busca-global?q=\${encodeURIComponent(q)}\`);
+    const res = await fetch(`/api/busca-global?q=${encodeURIComponent(q)}`);
     if (!res.ok) throw new Error('Erro na busca');
     const data = await res.json();
 
@@ -1078,7 +1078,7 @@ async function executarBuscaGlobal(query) {
       container.innerHTML = `
         <div class="p-8 text-center text-slate-400">
           <i class="fa-solid fa-triangle-exclamation text-2xl mb-2 text-amber-500"></i>
-          <p class="text-xs font-bold text-slate-700">Nenhum resultado encontrado para "\${q}"</p>
+          <p class="text-xs font-bold text-slate-700">Nenhum resultado encontrado para "${q}"</p>
           <p class="text-[11px] text-slate-400 mt-1">Verifique o termo digitado ou tente buscar por código do lote, nome do expositor ou número de O.S.</p>
         </div>
       `;
@@ -1091,7 +1091,7 @@ async function executarBuscaGlobal(query) {
     if (data.lotes && data.lotes.length > 0) {
       const header = document.createElement('div');
       header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5';
-      header.innerHTML = \`<i class="fa-solid fa-vector-square text-emerald-600"></i> Lotes da Planta Comercial (\${data.lotes.length})\`;
+      header.innerHTML = `<i class="fa-solid fa-vector-square text-emerald-600"></i> Lotes da Planta Comercial (${data.lotes.length})`;
       container.appendChild(header);
 
       data.lotes.forEach(item => {
@@ -1103,11 +1103,11 @@ async function executarBuscaGlobal(query) {
               <i class="fa-solid fa-map-location-dot"></i>
             </div>
             <div>
-              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
-              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+              <p class="text-xs font-bold text-slate-900">${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">${item.subtitulo}</p>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold \${item.status === 'VENDIDO' ? 'bg-blue-100 text-blue-800' : (item.status === 'RESERVADO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')}">\${item.status}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${item.status === 'VENDIDO' ? 'bg-blue-100 text-blue-800' : (item.status === 'RESERVADO' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')}">${item.status}</span>
         `;
         row.onclick = () => {
           fecharModalBuscaGlobal();
@@ -1122,7 +1122,7 @@ async function executarBuscaGlobal(query) {
     if (data.os && data.os.length > 0) {
       const header = document.createElement('div');
       header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5 mt-2';
-      header.innerHTML = \`<i class="fa-solid fa-bolt text-amber-600"></i> Ordens de Serviço (\${data.os.length})\`;
+      header.innerHTML = `<i class="fa-solid fa-bolt text-amber-600"></i> Ordens de Serviço (${data.os.length})`;
       container.appendChild(header);
 
       data.os.forEach(item => {
@@ -1134,11 +1134,11 @@ async function executarBuscaGlobal(query) {
               <i class="fa-solid fa-wrench"></i>
             </div>
             <div>
-              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
-              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+              <p class="text-xs font-bold text-slate-900">${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">${item.subtitulo}</p>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">\${item.status}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800">${item.status}</span>
         `;
         row.onclick = () => {
           fecharModalBuscaGlobal();
@@ -1152,7 +1152,7 @@ async function executarBuscaGlobal(query) {
     if (data.contratos && data.contratos.length > 0) {
       const header = document.createElement('div');
       header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5 mt-2';
-      header.innerHTML = \`<i class="fa-solid fa-file-signature text-blue-600"></i> Contratos & Faturas (\${data.contratos.length})\`;
+      header.innerHTML = `<i class="fa-solid fa-file-signature text-blue-600"></i> Contratos & Faturas (${data.contratos.length})`;
       container.appendChild(header);
 
       data.contratos.forEach(item => {
@@ -1164,11 +1164,11 @@ async function executarBuscaGlobal(query) {
               <i class="fa-solid fa-file-invoice-dollar"></i>
             </div>
             <div>
-              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
-              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+              <p class="text-xs font-bold text-slate-900">${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">${item.subtitulo}</p>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">\${item.status}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">${item.status}</span>
         `;
         row.onclick = () => {
           fecharModalBuscaGlobal();
@@ -1182,7 +1182,7 @@ async function executarBuscaGlobal(query) {
     if (data.cameras && data.cameras.length > 0) {
       const header = document.createElement('div');
       header.className = 'px-4 py-1.5 bg-slate-100 text-[10px] font-black uppercase text-slate-600 tracking-wider flex items-center gap-1.5 mt-2';
-      header.innerHTML = \`<i class="fa-solid fa-video text-teal-600"></i> Câmeras & NOC (\${data.cameras.length})\`;
+      header.innerHTML = `<i class="fa-solid fa-video text-teal-600"></i> Câmeras & NOC (${data.cameras.length})`;
       container.appendChild(header);
 
       data.cameras.forEach(item => {
@@ -1194,11 +1194,11 @@ async function executarBuscaGlobal(query) {
               <i class="fa-solid fa-video"></i>
             </div>
             <div>
-              <p class="text-xs font-bold text-slate-900">\${item.titulo}</p>
-              <p class="text-[11px] text-slate-500">\${item.subtitulo}</p>
+              <p class="text-xs font-bold text-slate-900">${item.titulo}</p>
+              <p class="text-[11px] text-slate-500">${item.subtitulo}</p>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">\${item.status}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-800">${item.status}</span>
         `;
         row.onclick = () => {
           fecharModalBuscaGlobal();
@@ -1212,7 +1212,7 @@ async function executarBuscaGlobal(query) {
     container.innerHTML = `
       <div class="p-6 text-center text-rose-500">
         <i class="fa-solid fa-circle-exclamation text-xl mb-1"></i>
-        <p class="text-xs font-bold">Falha ao buscar dados: \${err.message}</p>
+        <p class="text-xs font-bold">Falha ao buscar dados: ${err.message}</p>
       </div>
     `;
   }
