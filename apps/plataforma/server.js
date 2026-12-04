@@ -1565,6 +1565,327 @@ app.post('/api/cameras/test-stream', (req, res) => {
 });
 
 
+
+// =========================================================================
+// 8. BARRAMENTO DE SINCRONIZAÇÃO POR EVENTO INTERNO (ULTRA ⟷ NOSSA GENTE)
+// =========================================================================
+const EventEmitter = require('events');
+class UltraNossaGenteEventBus extends EventEmitter {}
+const eventBus = new UltraNossaGenteEventBus();
+
+// Histórico de eventos internos sincronizados (circular buffer)
+let historicoEventosInternos = [
+  {
+    id: 'evt-109281',
+    tipo: 'FACE_RECOGNIZED',
+    origem: 'ULTRA_VISION_AI',
+    camera: 'CAM-STAFF-07 (Catracas Staff & Ponto)',
+    colaborador: 'Rodrigo Ribeiro Gonçalves',
+    matricula: 'UISA-0892106',
+    cargo: 'Diretor de Operações',
+    confianca: 0.998,
+    statusNossaGente: 'PONTO_ELETRONICO_REGISTRADO',
+    nsr: 'NSR-892106-MT',
+    hashSha256: 'sha256_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    cercaGps: 'DENTRO_DO_PERIMETRO_PAVILHAO',
+    whatsappDespachado: true,
+    whatsappDestino: '+5565999881122',
+    evidenciaUrl: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg',
+    timestamp: new Date(Date.now() - 12 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'evt-109282',
+    tipo: 'EPI_VIOLATION',
+    origem: 'ULTRA_SAFETY_AI',
+    camera: 'CAM-CAN-03 (Canteiro Show Safra)',
+    colaborador: 'Operador de Tablado (Não identificado)',
+    infracao: 'Ausência de Óculos de Proteção (NR-12/35)',
+    statusNossaGente: 'PRONTUARIO_SST_NOTIFICADO',
+    whatsappDespachado: true,
+    whatsappDestino: '+5565999881122',
+    evidenciaUrl: '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+    timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'evt-109283',
+    tipo: 'LPR_DETECTED',
+    origem: 'ULTRA_LOGISTICS_AI',
+    camera: 'CAM-DOC-05 (Portaria Sul & Doca)',
+    veiculo: 'Scania R450 · Placa RZA-4D92',
+    carga: 'Estruturas Metálicas & Tablado Lote ILHA-01 (150 m²)',
+    statusNossaGente: 'AUTORIZACAO_DESCARGA_EMITIDA',
+    whatsappDespachado: true,
+    whatsappDestino: '+5565999881122',
+    evidenciaUrl: '/assets/ultra/plant/planta_uisa_satelite.webp',
+    timestamp: new Date(Date.now() - 90 * 60 * 1000).toISOString()
+  }
+];
+
+// Listener Interno 1: Reconhecimento Facial -> Sincroniza Ponto no Nossa Gente
+eventBus.on('internal:face_recognized', (payload) => {
+  console.log(`[EVENTO INTERNO SYNC] Reconhecimento Facial recebido para ${payload.colaborador}`);
+  const nsr = 'NSR-' + Math.floor(100000 + Math.random() * 900000) + '-MT';
+  const novoEvento = {
+    id: 'evt-' + Date.now(),
+    tipo: 'FACE_RECOGNIZED',
+    origem: 'ULTRA_VISION_AI',
+    camera: payload.camera || 'CAM-STAFF-07 (Catracas Staff & Ponto)',
+    colaborador: payload.colaborador || 'Rodrigo Ribeiro Gonçalves',
+    matricula: payload.matricula || 'UISA-0892106',
+    cargo: payload.cargo || 'Diretor de Operações',
+    confianca: payload.confianca || 0.998,
+    statusNossaGente: 'PONTO_ELETRONICO_REGISTRADO',
+    nsr,
+    hashSha256: `sha256_${Date.now()}_rep_p_laux_ultra`,
+    cercaGps: 'DENTRO_DO_PERIMETRO_PAVILHAO',
+    whatsappDespachado: true,
+    whatsappDestino: payload.whatsappDestino || '+5565999881122',
+    evidenciaUrl: payload.evidenciaUrl || '/assets/evidence_store/evidencia_ponto_rodrigo.jpg',
+    timestamp: new Date().toISOString()
+  };
+  historicoEventosInternos.unshift(novoEvento);
+  if (historicoEventosInternos.length > 50) historicoEventosInternos.pop();
+});
+
+// Listener Interno 2: Violação de EPI -> Notifica Nossa Gente SST e WhatsApp
+eventBus.on('internal:epi_violation', (payload) => {
+  console.log(`[EVENTO INTERNO SYNC] Violação de EPI recebida: ${payload.infracao}`);
+  const novoEvento = {
+    id: 'evt-' + Date.now(),
+    tipo: 'EPI_VIOLATION',
+    origem: 'ULTRA_SAFETY_AI',
+    camera: payload.camera || 'CAM-CAN-03 (Canteiro Show Safra)',
+    colaborador: payload.colaborador || 'Colaborador Montagem Tablado',
+    infracao: payload.infracao || 'Ausência de EPI Obrigatório (NR-18/35)',
+    statusNossaGente: 'PRONTUARIO_SST_NOTIFICADO',
+    whatsappDespachado: true,
+    whatsappDestino: payload.whatsappDestino || '+5565999881122',
+    evidenciaUrl: payload.evidenciaUrl || '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+    timestamp: new Date().toISOString()
+  };
+  historicoEventosInternos.unshift(novoEvento);
+  if (historicoEventosInternos.length > 50) historicoEventosInternos.pop();
+});
+
+// =========================================================================
+// 9. ZONAS DE RISCO & GEOFENCING NO PAVILHÃO SHOW SAFRA MT
+// =========================================================================
+let zonasRiscoBanco = [
+  {
+    id: 'zona-01',
+    codigo: 'ZONA-SUB-30KVA',
+    nome: 'Subestação Elétrica 30 kVA (Lote ILHA-01)',
+    nivelRisco: 'CRITICO_ALTO',
+    cor: '#ef4444',
+    limitePessoas: 2,
+    ocupacaoAtual: 1,
+    regras: ['NR-10 Obrigatória', 'ART CREA-MT nº 2026-11409-MT', 'Bloqueio de Não Eletricistas'],
+    coordenadasPoligono: [
+      { x: 78.0, y: 50.0 },
+      { x: 88.0, y: 50.0 },
+      { x: 88.0, y: 64.0 },
+      { x: 78.0, y: 64.0 }
+    ],
+    cameraVinculada: 'CAM-SUB-06',
+    status: 'PROTEGIDO'
+  },
+  {
+    id: 'zona-02',
+    codigo: 'ZONA-CANTEIRO-SAFRA',
+    nome: 'Canteiro de Montagens Pesadas & Tablado',
+    nivelRisco: 'ALTO_OBRA',
+    cor: '#f59e0b',
+    limitePessoas: 20,
+    ocupacaoAtual: 6,
+    regras: ['NR-18 e NR-35 Obrigatórios', 'Capacete e Bota com Biqueira', 'Trava-quedas para H > 2m'],
+    coordenadasPoligono: [
+      { x: 48.0, y: 55.0 },
+      { x: 62.0, y: 55.0 },
+      { x: 62.0, y: 72.0 },
+      { x: 48.0, y: 72.0 }
+    ],
+    cameraVinculada: 'CAM-CAN-03',
+    status: 'ALERTA_EPI'
+  },
+  {
+    id: 'zona-03',
+    codigo: 'ZONA-PAV-CENTRAL',
+    nome: 'Pavilhão Central Nobre · Estandes UISA & LX BR',
+    nivelRisco: 'BAIXO_COMERCIAL',
+    cor: '#0ea5e9',
+    limitePessoas: 150,
+    ocupacaoAtual: 56,
+    regras: ['Credenciamento RFID/Facial', 'Controle de Lotação NBR 9050'],
+    coordenadasPoligono: [
+      { x: 32.0, y: 30.0 },
+      { x: 52.0, y: 30.0 },
+      { x: 52.0, y: 48.0 },
+      { x: 32.0, y: 48.0 }
+    ],
+    cameraVinculada: 'CAM-ILHA-02',
+    status: 'NORMAL'
+  },
+  {
+    id: 'zona-04',
+    codigo: 'ZONA-PORTARIA-STAFF',
+    nome: 'Catracas Staff · Portaria 671 MTE (Nossa Gente)',
+    nivelRisco: 'BIOMETRICO',
+    cor: '#10b981',
+    limitePessoas: 30,
+    ocupacaoAtual: 8,
+    regras: ['FaceMatch REP-P Automático', 'Sync Instantâneo Nossa Gente', 'Despacho WhatsApp'],
+    coordenadasPoligono: [
+      { x: 12.0, y: 52.0 },
+      { x: 24.0, y: 52.0 },
+      { x: 24.0, y: 66.0 },
+      { x: 12.0, y: 66.0 }
+    ],
+    cameraVinculada: 'CAM-STAFF-07',
+    status: 'SINCRONIZADO'
+  }
+];
+
+// =========================================================================
+// 10. REPOSITÓRIO SEGURO DE EVIDÊNCIAS & DADOS DE COLETA (EVIDENCE STORE)
+// =========================================================================
+let evidenciasBanco = [
+  {
+    id: 'evid-01',
+    tipo: 'PONTO_BIOMETRICO_REP_P',
+    colaborador: 'Rodrigo Ribeiro Gonçalves',
+    matricula: 'UISA-0892106',
+    nsr: 'NSR-892106-MT',
+    camera: 'CAM-STAFF-07',
+    arquivoUrl: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg',
+    hashSha256: 'b45c2f89100234a98127391bde4918239012a9c8f7162489e1b23948c0912f91',
+    tamanhoBytes: 42180,
+    timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
+    seguroArmazenado: true
+  },
+  {
+    id: 'evid-02',
+    tipo: 'INFRACAO_EPI_NR18',
+    colaborador: 'Montador Tablado',
+    matricula: 'MONTAGEM-4412',
+    camera: 'CAM-CAN-03',
+    arquivoUrl: '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+    hashSha256: 'fa318029148c0128371948bdf12903481239012f81923048912c01923480129a',
+    tamanhoBytes: 45390,
+    timestamp: new Date(Date.now() - 50 * 60 * 1000).toISOString(),
+    seguroArmazenado: true
+  }
+];
+
+// 1. ENDPOINTS DE EVENTOS INTERNOS (ULTRA ⟷ NOSSA GENTE)
+app.get('/api/eventos-internos', (req, res) => {
+  res.status(200).json({
+    success: true,
+    total: historicoEventosInternos.length,
+    eventos: historicoEventosInternos
+  });
+});
+
+app.post('/api/eventos-internos/emitir', (req, res) => {
+  const { canal, payload } = req.body || {};
+  if (!canal) {
+    return res.status(400).json({ success: false, error: 'Canal de evento obrigatório' });
+  }
+
+  eventBus.emit(canal, payload || {});
+  res.status(200).json({
+    success: true,
+    message: `Evento interno ${canal} emitido com sucesso`,
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.post('/api/eventos-internos/simular-reconhecimento', (req, res) => {
+  const { camera, colaborador, matricula, whatsappDestino } = req.body || {};
+  const payload = {
+    camera: camera || 'CAM-STAFF-07 (Catracas Staff & Ponto)',
+    colaborador: colaborador || 'Rodrigo Ribeiro Gonçalves',
+    matricula: matricula || 'UISA-0892106',
+    cargo: 'Diretor de Operações',
+    confianca: 0.998,
+    whatsappDestino: whatsappDestino || '+5565999881122',
+    evidenciaUrl: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg'
+  };
+
+  eventBus.emit('internal:face_recognized', payload);
+  const eventoGerado = historicoEventosInternos[0];
+
+  res.status(200).json({
+    success: true,
+    message: 'Detecção facial realizada com sincronização por evento interno com o Nossa Gente e Ultra WhatsApp',
+    evento: eventoGerado
+  });
+});
+
+// 2. ENDPOINTS DE ZONAS DE RISCO & GEOFENCING
+app.get('/api/zonas-risco', (req, res) => {
+  res.status(200).json({
+    success: true,
+    total: zonasRiscoBanco.length,
+    zonas: zonasRiscoBanco
+  });
+});
+
+app.post('/api/zonas-risco', (req, res) => {
+  const dados = req.body || {};
+  const novaZona = {
+    id: 'zona-' + Date.now(),
+    codigo: dados.codigo || ('ZONA-' + Math.floor(10 + Math.random() * 90)),
+    nome: dados.nome || 'Nova Zona de Geofencing',
+    nivelRisco: dados.nivelRisco || 'ALTO',
+    cor: dados.cor || '#f59e0b',
+    limitePessoas: parseInt(dados.limitePessoas) || 10,
+    ocupacaoAtual: 0,
+    regras: dados.regras || ['EPI Obrigatório'],
+    coordenadasPoligono: dados.coordenadasPoligono || [],
+    cameraVinculada: dados.cameraVinculada || 'CAM-PAV-01',
+    status: 'ATIVO'
+  };
+  zonasRiscoBanco.push(novaZona);
+  res.status(201).json({ success: true, zona: novaZona });
+});
+
+// 3. ENDPOINTS DE EVIDÊNCIAS & ARMAZENAMENTO SEGURO
+app.get('/api/evidencias', (req, res) => {
+  res.status(200).json({
+    success: true,
+    total: evidenciasBanco.length,
+    evidencias: evidenciasBanco
+  });
+});
+
+app.post('/api/evidencias/armazenar-seguro', (req, res) => {
+  const { tipo, colaborador, matricula, camera, snapshotBase64 } = req.body || {};
+  const crypto = require('crypto');
+  const hash = crypto.createHash('sha256').update(snapshotBase64 || String(Date.now())).digest('hex');
+
+  const novaEvidencia = {
+    id: 'evid-' + Date.now(),
+    tipo: tipo || 'CAPTURA_MANUAL_AUDITORIA',
+    colaborador: colaborador || 'Rodrigo Ribeiro Gonçalves',
+    matricula: matricula || 'UISA-0892106',
+    nsr: 'NSR-' + Math.floor(100000 + Math.random() * 900000) + '-MT',
+    camera: camera || 'CAM-STAFF-07',
+    arquivoUrl: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg',
+    hashSha256: hash,
+    tamanhoBytes: 42180,
+    timestamp: new Date().toISOString(),
+    seguroArmazenado: true
+  };
+
+  evidenciasBanco.unshift(novaEvidencia);
+  res.status(201).json({
+    success: true,
+    message: 'Cópia segura de evidência e metadados armazenados com sucesso',
+    evidencia: novaEvidencia
+  });
+});
+
+
 app.get('/api/vision/detections', (req, res) => {
   res.status(200).json({
     success: true,
