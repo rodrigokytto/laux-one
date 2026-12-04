@@ -1,5 +1,9 @@
 const { gerarLaudoPericialPDF } = require('./laudo_pdf_service');
+const { gerarRelatorioExecutivoPDF } = require('./relatorio_executivo_pdf_service');
 const plantaRelatorioService = require('./planta_relatorio_service');
+
+const crypto = require('crypto');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -1833,89 +1837,6 @@ app.get('/api/plantas/lotes/:id/dossie-venda-pdf', (req, res) => {
   plantaRelatorioService.gerarDossieVendaLotePDF(lote, res);
 });
 
-// API de Busca Global Rápida (Ctrl+K)
-app.get('/api/busca-global', (req, res) => {
-  const q = (req.query.q || '').trim().toLowerCase();
-  if (!q) {
-    return res.status(200).json({ totalResultados: 0, lotes: [], os: [], contratos: [], cameras: [] });
-  }
-
-  const lotes = LOTES_PLANTA_STORE.filter(l => 
-    l.numero.toLowerCase().includes(q) ||
-    l.setor.toLowerCase().includes(q) ||
-    (l.comprador && l.comprador.razaoSocial.toLowerCase().includes(q)) ||
-    (l.observacoes && l.observacoes.toLowerCase().includes(q)) ||
-    (l.artCrea && l.artCrea.toLowerCase().includes(q))
-  ).map(l => ({
-    id: l.id,
-    titulo: `Lote ${l.numero} (${l.metragem} m²)`,
-    subtitulo: `${l.setor} · R$ ${(l.valorFinal || l.valorBase).toLocaleString('pt-BR')} · ${l.status}`,
-    tipo: 'lote',
-    icone: 'fa-vector-square',
-    status: l.status
-  }));
-
-  const os = ORDENS_SERVICO.filter(o => 
-    o.id.toString().includes(q) ||
-    o.tipo.toLowerCase().includes(q) ||
-    o.lote.toLowerCase().includes(q) ||
-    o.descricao.toLowerCase().includes(q) ||
-    o.tecnico.toLowerCase().includes(q)
-  ).map(o => ({
-    id: o.id,
-    titulo: `OS #${o.id} · ${o.tipo}`,
-    subtitulo: `Lote ${o.lote} · ${o.status} · Técnico: ${o.tecnico}`,
-    tipo: 'os',
-    icone: 'fa-bolt',
-    status: o.status
-  }));
-
-  const contratos = LOTES_PLANTA_STORE
-    .filter(l => l.venda && (
-      l.venda.contratoNumero.toLowerCase().includes(q) ||
-      l.venda.faturaNumero.toLowerCase().includes(q) ||
-      (l.comprador && l.comprador.razaoSocial.toLowerCase().includes(q))
-    ))
-    .map(l => ({
-      id: l.venda.contratoNumero,
-      titulo: `Contrato ${l.venda.contratoNumero}`,
-      subtitulo: `${l.comprador.razaoSocial} · Lote ${l.numero} · R$ ${l.venda.valorVenda.toLocaleString('pt-BR')}`,
-      tipo: 'contrato',
-      icone: 'fa-file-signature',
-      status: 'ASSINADO'
-    }));
-
-  const cameras = [
-    { id: 'CAM-01', nome: 'Portaria Principal & Catracas A/B', setor: 'Catracas VIP' },
-    { id: 'CAM-02', nome: 'Pavilhão Central & Ilha ILHA-01 UISA', setor: 'Pavilhão Central' },
-    { id: 'CAM-03', nome: 'Estande Especial LX BR & Lounge VIP', setor: 'Lounge Executivo' },
-    { id: 'CAM-04', nome: 'Canteiro Montagem & Estruturas (SST)', setor: 'Canteiro Show Safra' },
-    { id: 'CAM-05', nome: 'Catracas Staff & Ponto Nossa Gente', setor: 'Portaria Staff' },
-    { id: 'CAM-06', nome: 'Praça Central & Hub Tecnológico EV', setor: 'Praça Central' },
-    { id: 'CAM-07', nome: 'Subestação Elétrica 300 kVA (NR-10)', setor: 'Infraestrutura Técnica' },
-    { id: 'CAM-08', nome: 'Portaria Logística & Docas (LPR Placas)', setor: 'Docas de Carga' }
-  ].filter(c => 
-    c.id.toLowerCase().includes(q) ||
-    c.nome.toLowerCase().includes(q) ||
-    c.setor.toLowerCase().includes(q)
-  ).map(c => ({
-    id: c.id,
-    titulo: `${c.id} · ${c.nome}`,
-    subtitulo: `${c.setor} · Stream 4K RTSP Ativo`,
-    tipo: 'camera',
-    icone: 'fa-video',
-    status: 'ONLINE'
-  }));
-
-  res.status(200).json({
-    totalResultados: lotes.length + os.length + contratos.length + cameras.length,
-    lotes,
-    os,
-    contratos,
-    cameras
-  });
-});
-
 // 2. BUSCAR UM LOTE POR ID OU NÚMERO
 app.get('/api/plantas/lotes/:id', (req, res) => {
   const { id } = req.params;
@@ -3631,6 +3552,192 @@ app.get('/api/jornada-faces/matriz-fluxo', (req, res) => {
       tempoTotalAtencaoHoras: '4.724 horas de permanência acumulada'
     }
   });
+});
+
+
+
+// ==============================================================================
+// BANCO DE VEÍCULOS LPR / ANPR & BALANÇA RODOVIÁRIA (DOCAS & PORTARIAS)
+// ==============================================================================
+let veiculosLPRBanco = [
+  {
+    placa: 'BRA-2E19',
+    padraoPlaca: 'MERCOSUL_BRASIL',
+    tipo: 'CAMINHAO_PESADO',
+    modelo: 'Scania R450 6x2 (Carreta Graneleira)',
+    empresa: 'Transportadora TransAgro & UISA Logística',
+    motoristaNome: 'Carlos Eduardo Santos',
+    motoristaMatricula: 'TERC-ELETRO-402',
+    motoristaMatchFacial: 0.996,
+    cameraLPR: 'CAM-DOC-05',
+    cameraNome: 'Portaria Docas Sul & Balança Rodoviária',
+    horarioLeitura: '24/03/2027 às 10:14:02 BRT',
+    pesoTaraKg: 14200,
+    pesoBrutoKg: 38450,
+    pesoLiquidoKg: 24250,
+    statusConformidade: 'APROVADO',
+    statusAcesso: 'ACESSO_AUTORIZADO',
+    observacao: 'Carga de perfis estruturais de alumínio para o Estande UISA (ILHA-01). Pesagem homologada pelo Inmetro.',
+    snapshotUrl: '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg',
+    hashSha256: '8a9f4c3b2e1d0f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a'
+  },
+  {
+    placa: 'UISA-2027',
+    padraoPlaca: 'ESPECIAL_DIRETORIA',
+    tipo: 'UTILITARIO_VIP',
+    modelo: 'Toyota Hilux GR-Sport 4x4 (Oficial)',
+    empresa: 'UISA Bioenergia S/A · Diretoria Executiva',
+    motoristaNome: 'Rodrigo Ribeiro Gonçalves',
+    motoristaMatricula: 'UISA-0892106',
+    motoristaMatchFacial: 0.999,
+    cameraLPR: 'CAM-PAV-01',
+    cameraNome: 'Portaria Principal & Acesso Executivo',
+    horarioLeitura: '24/03/2027 às 08:12:15 BRT',
+    pesoTaraKg: 2150,
+    pesoBrutoKg: 2480,
+    pesoLiquidoKg: 330,
+    statusConformidade: 'APROVADO_VIP',
+    statusAcesso: 'LIVRE_ACESSO_TOTAL',
+    observacao: 'Viatura oficial da comitiva da Diretoria de Operações. Acesso direto ao Lounge Corporativo.',
+    snapshotUrl: '/assets/evidence_store/jornada_rodrigo_01_catraca.jpg',
+    hashSha256: '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b'
+  },
+  {
+    placa: 'KTT-0912',
+    padraoPlaca: 'PADRAO_ANTIGO',
+    tipo: 'UTILITARIO_MONTAGEM',
+    modelo: 'Mercedes-Benz Sprinter 415 CDI',
+    empresa: 'Estande Fácil Cenografia e Estruturas',
+    motoristaNome: 'Lucas Fagundes',
+    motoristaMatricula: 'EF-MONT-088',
+    motoristaMatchFacial: 0.994,
+    cameraLPR: 'CAM-DOC-05',
+    cameraNome: 'Portaria Docas Sul & Balança Rodoviária',
+    horarioLeitura: '24/03/2027 às 09:30:44 BRT',
+    pesoTaraKg: 2800,
+    pesoBrutoKg: 4200,
+    pesoLiquidoKg: 1400,
+    statusConformidade: 'APROVADO',
+    statusAcesso: 'ACESSO_AUTORIZADO',
+    observacao: 'Painéis modulares de LED e testeiras cenográficas sustentáveis.',
+    snapshotUrl: '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg',
+    hashSha256: 'f1e2d3c4b5a60918273645e5d4c3b2a10f9e8d7c6b5a40392817263544332211'
+  }
+];
+
+// DADOS METEOROLÓGICOS E PROTOCOLO SST DE SEGURANÇA
+let climaSegurancaBanco = {
+  estacao: 'Estação Meteorológica Show Safra MT · Torre Norte',
+  temperatura: 31.4, // °C
+  sensacaoTermica: 35.8, // °C
+  umidade: 58, // %
+  velocidadeVentoKmH: 22.4, // km/h
+  rajadaMaximaKmH: 48.0, // km/h (Alerta NR-35)
+  indiceUV: 9.2, // Extremo
+  pressaoAtmHPa: 1012.4,
+  condicaoGeral: 'SOL_COM_NUVENS_E_VENTO',
+  protocoloSST: {
+    trabalhoAlturaNR35: 'PREVENTIVO_ATENCAO', // LIBERADO, PREVENTIVO_ATENCAO, SUSPENSO
+    limiteVentoTrabalhoAlturaKmH: 45.0,
+    alertaAtivo: true,
+    mensagemAlerta: 'Rajada de vento de 48.0 km/h registrada às 11:20 BRT. Equipes de montagem do Canteiro Show Safra orientadas a suspender içamento de treliças metálicas em altura superior a 4 metros.'
+  }
+};
+
+// ROTAS LPR & CONTROLE VEICULAR
+app.get('/api/lpr/veiculos', (req, res) => {
+  res.status(200).json({
+    success: true,
+    totalVeiculosHoje: veiculosLPRBanco.length,
+    balancaOperacional: true,
+    veiculos: veiculosLPRBanco
+  });
+});
+
+app.post('/api/lpr/autorizar-entrada/:placa', (req, res) => {
+  const v = veiculosLPRBanco.find(item => item.placa.toUpperCase() === req.params.placa.toUpperCase());
+  if (!v) return res.status(404).json({ success: false, error: 'Veículo não localizado no sistema LPR' });
+
+  v.statusAcesso = 'ACESSO_LIBERADO_CANCELA_ABERTA';
+  v.autorizadoEm = new Date().toISOString();
+  v.autorizadoPor = 'Central Laux One (Guarita Docas Sul)';
+
+  res.status(200).json({
+    success: true,
+    message: `Cancela automática liberada para a placa ${v.placa} (${v.modelo}) com pesagem registrada.`,
+    veiculo: v
+  });
+});
+
+app.post('/api/lpr/simular-leitura', (req, res) => {
+  const { placa, modelo, motoristaNome, pesoBrutoKg } = req.body || {};
+  const placaFinal = placa || `BRA-${Math.floor(1 + Math.random()*9)}X${Math.floor(10 + Math.random()*89)}`;
+
+  const novoVeiculo = {
+    placa: placaFinal,
+    padraoPlaca: 'MERCOSUL_BRASIL',
+    tipo: 'CAMINHAO_MEDIO',
+    modelo: modelo || 'Volvo FH 540 (Carreta Bi-Trem)',
+    empresa: 'LogAgro Express Lucas do Rio Verde',
+    motoristaNome: motoristaNome || 'Marcos Vinicius Rezende',
+    motoristaMatricula: `TERC-LOG-${Math.floor(100 + Math.random()*899)}`,
+    motoristaMatchFacial: 0.998,
+    cameraLPR: 'CAM-DOC-05',
+    cameraNome: 'Portaria Docas Sul & Balança Rodoviária',
+    horarioLeitura: new Date().toLocaleTimeString('pt-BR') + ' BRT',
+    pesoTaraKg: 15100,
+    pesoBrutoKg: pesoBrutoKg || 42300,
+    pesoLiquidoKg: (pesoBrutoKg || 42300) - 15100,
+    statusConformidade: 'APROVADO',
+    statusAcesso: 'ACESSO_AUTORIZADO',
+    observacao: 'Entrada registrada via leitura de alta velocidade com leitura OCR de caracteres e face do condutor cruzada com base.',
+    snapshotUrl: '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg',
+    hashSha256: crypto.createHash('sha256').update(placaFinal + Date.now()).digest('hex')
+  };
+
+  veiculosLPRBanco.unshift(novoVeiculo);
+  res.status(201).json({ success: true, message: `Placa ${placaFinal} reconhecida com sucesso!`, veiculo: novoVeiculo });
+});
+
+// ROTAS METEOROLOGIA & SEGURANÇA DO TRABALHO (SST)
+app.get('/api/clima-seguranca', (req, res) => {
+  res.status(200).json({ success: true, clima: climaSegurancaBanco });
+});
+
+app.post('/api/clima-seguranca/simular-rajada-vento', (req, res) => {
+  climaSegurancaBanco.velocidadeVentoKmH = 34.2;
+  climaSegurancaBanco.rajadaMaximaKmH = 52.6;
+  climaSegurancaBanco.protocoloSST.trabalhoAlturaNR35 = 'SUSPENSO';
+  climaSegurancaBanco.protocoloSST.alertaAtivo = true;
+  climaSegurancaBanco.protocoloSST.mensagemAlerta = '🚨 ALERTA CRÍTICO DE RAJADA DE VENTO (52.6 km/h): Trabalho em altura (NR-35) no Canteiro Show Safra e nos estandes suspenso imediatamente!';
+
+  res.status(200).json({ success: true, clima: climaSegurancaBanco });
+});
+
+// RELATÓRIO EXECUTIVO OFICIAL EM PDF (CONSOLIDADO DIÁRIO PARA A DIRETORIA)
+app.get('/api/relatorio-executivo/diario-pdf', (req, res) => {
+  try {
+    const dadosRelatorio = {
+      evento: 'Show Safra MT 2027',
+      destinatario: 'Rodrigo Ribeiro Gonçalves',
+      totalFaces: 14820,
+      totalVeiculos: veiculosLPRBanco.length,
+      clima: climaSegurancaBanco,
+      veiculos: veiculosLPRBanco
+    };
+
+    gerarRelatorioExecutivoPDF(dadosRelatorio, (err, pdfBuffer) => {
+      if (err) {
+        return res.status(500).json({ success: false, error: 'Erro ao gerar relatório executivo em PDF' });
+      }
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="Relatorio_Executivo_Oficial_LauxOne_ShowSafra2027.pdf"');
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.send(pdfBuffer);
+    });
+  } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
 });
 
 
