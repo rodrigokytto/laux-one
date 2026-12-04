@@ -1,0 +1,14 @@
+{
+  "name": "@laux-one/plataforma",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal Corporativo Laux One - Cloud Run",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}
