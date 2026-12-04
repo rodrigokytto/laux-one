@@ -304,7 +304,406 @@ app.post('/api/vistorias', (req, res) => {
 // 4. ONDA 4: HUB EV, CATRACAS, ORDENS DE SERVIÇO & AGÊNCIA LAUX IA
 // ==============================================================================
 
-// Controle de Acesso e Catracas Hub EV
+// ==============================================================================
+// 4. ONDA 4: HUB EV, CONTROLE DE ACESSO AVANÇADO & CRACHÁS PERSONALIZADOS POR EVENTO
+// ==============================================================================
+
+const EVENTOS_CRACHA_CONFIG = {
+  'show-safra-2027': {
+    slug: 'show-safra-2027',
+    nome: 'Show Safra MT 2027',
+    edicao: 'Edição Especial 15 Anos · Soja & Tecnologia',
+    local: 'Fundação Rio Verde',
+    cidadeUf: 'Lucas do Rio Verde - MT',
+    datas: '23 a 26 de Março de 2027',
+    horarioFuncionamento: '08:00 às 19:00',
+    corPrimaria: '#15803d', // Verde Agro
+    corSecundaria: '#eab308', // Dourado Grão
+    corGradiente: 'from-emerald-700 via-emerald-800 to-green-950',
+    logoSvgText: 'SHOW SAFRA MT 2027',
+    regrasSeguranca: 'Uso obrigatório de crachá visível no peito em todo o complexo. No canteiro de obras é obrigatório calçado fechado com biqueira de aço e capacete jugular (NR-18). Proibido transferir esta credencial a terceiros sob pena de recolhimento imediato e bloqueio definitivo.',
+    telefonesEmergencia: 'Ambulatório Central: (65) 99821-4001 | Segurança & Bombeiros: (65) 99821-4002 | Hub EV Suporte: (65) 3549-8000'
+  },
+  'agrishow-2027': {
+    slug: 'agrishow-2027',
+    nome: 'Agrishow 2027',
+    edicao: '32ª Feira Internacional de Tecnologia Agrícola em Ação',
+    local: 'Polo Regional de Desenvolvimento Tecnológico dos Agronegócios',
+    cidadeUf: 'Ribeirão Preto - SP',
+    datas: '26 a 30 de Abril de 2027',
+    horarioFuncionamento: '08:00 às 18:00',
+    corPrimaria: '#1d4ed8', // Azul Forte
+    corSecundaria: '#ea580c', // Laranja Trator
+    corGradiente: 'from-blue-700 via-blue-800 to-indigo-950',
+    logoSvgText: 'AGRISHOW 2027',
+    regrasSeguranca: 'Credencial estritamente pessoal e intransferível monitorada por reconhecimento facial Ultra Vision. Acesso às vias internas de máquinas restrito aos operadores certificados. Respeite as faixas de pedestres do parque.',
+    telefonesEmergencia: 'Posto Médico Avançado: (16) 3991-8810 | Central de Segurança: (16) 3991-8820 | Hub EV Desk: (16) 3991-8800'
+  },
+  'parecis-superagro-2027': {
+    slug: 'parecis-superagro-2027',
+    nome: 'Parecis SuperAgro 2027',
+    edicao: '16ª Edição Tecnológica & Negócios Sustentáveis',
+    local: 'Parque de Exposições Odenir Ortolan',
+    cidadeUf: 'Campo Novo do Parecis - MT',
+    datas: '06 a 09 de Abril de 2027',
+    horarioFuncionamento: '07:30 às 18:30',
+    corPrimaria: '#059669', // Verde Esmeralda
+    corSecundaria: '#475569', // Grafite
+    corGradiente: 'from-emerald-800 via-teal-900 to-slate-950',
+    logoSvgText: 'PARECIS SUPERAGRO 2027',
+    regrasSeguranca: 'Acesso liberado mediante validação ótica ou QR Code dinâmico nas catracas eletrônicas. Trânsito de carretas na doca permitido apenas até as 07h e após as 19h durante os dias da feira.',
+    telefonesEmergencia: 'Ambulatório Campo Novo: (65) 3382-1212 | Brigada de Incêndio: (65) 3382-1930'
+  },
+  'exposul-2027': {
+    slug: 'exposul-2027',
+    nome: 'Exposul 2027',
+    edicao: '51ª Exposição Agropecuária, Comercial e Industrial',
+    local: 'Parque de Exposições Wilmar Peres de Farias',
+    cidadeUf: 'Rondonópolis - MT',
+    datas: '05 a 12 de Junho de 2027',
+    horarioFuncionamento: '08:00 às 23:00',
+    corPrimaria: '#b91c1c', // Vermelho Terra
+    corSecundaria: '#d97706', // Ouro Velho
+    corGradiente: 'from-red-800 via-red-900 to-stone-950',
+    logoSvgText: 'EXPOSUL RONDONÓPOLIS 2027',
+    regrasSeguranca: 'Permitida a permanência nos pavilhões comerciais até o fechamento dos portões. Acesso aos camarotes e leilões exige credencial com tarja dourada VIP ou identificação de criador credenciado.',
+    telefonesEmergencia: 'Segurança Parque: (66) 3411-5500 | Samu Rondonópolis: 192'
+  }
+};
+
+let PESSOAS_CREDENCIADAS = [
+  {
+    id: 'cred-001',
+    nome: 'Rodrigo Ribeiro Gonçalves',
+    nomeCracha: 'RODRIGO GONÇALVES',
+    cargo: 'Diretor Geral de Engenharia & Inovação',
+    empresa: 'UISA / Grupo Laux Brasil Master',
+    documento: '048.912.831-00',
+    email: 'rodrigo.goncalves@uisa.com.br',
+    telefone: '(65) 99821-4001',
+    fotoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'RG',
+    tipoAcesso: 'SUPER_ADMIN_VIP',
+    categoria: 'VIP',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Lote ILHA-01 (150 m²)',
+    zonasAutorizadas: ['PAVILHAO', 'CANTEIRO', 'VIP', 'DOCA', 'IMPRENSA', 'CAMARIM'],
+    horarioPermitido: 'INTEGRAL_24H',
+    tokenQr: 'SAFRA27-RG-MASTER-8841-A90F',
+    codigoBarras: '748202611409001',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '04/12/2026 12:45',
+    ultimaPortaria: 'Portaria Central 01',
+    checkinEm: '04/12/2026 08:12',
+    criadoEm: '01/12/2026 09:00'
+  },
+  {
+    id: 'cred-002',
+    nome: 'Carlos Eduardo Silva',
+    nomeCracha: 'ENG. CARLOS SILVA',
+    cargo: 'Engenheiro Chefe de Canteiro & Obras',
+    empresa: 'LX BR Construtora de Estandes',
+    documento: '219.845.101-33',
+    email: 'carlos.silva@lauxbrasil.com.br',
+    telefone: '(65) 99654-2200',
+    fotoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'CS',
+    tipoAcesso: 'ENGENHARIA_OBRAS',
+    categoria: 'MONTAGEM',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Lote A-12 / ILHA-01',
+    zonasAutorizadas: ['PAVILHAO', 'CANTEIRO', 'DOCA'],
+    horarioPermitido: 'MONTAGEM_06_22H',
+    tokenQr: 'SAFRA27-CS-OBRAS-9102-K38D',
+    codigoBarras: '748202611409002',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'DENTRO',
+    ultimoAcessoEm: '04/12/2026 13:10',
+    ultimaPortaria: 'Portão Doca 04 (Canteiro)',
+    checkinEm: '04/12/2026 06:45',
+    criadoEm: '01/12/2026 09:15'
+  },
+  {
+    id: 'cred-003',
+    nome: 'Mariana Costa Santos',
+    nomeCracha: 'MARIANA COSTA',
+    cargo: 'Gerente Comercial & Relacionamento Agro',
+    empresa: 'Estande Fácil Soluções Modulares',
+    documento: '381.722.908-11',
+    email: 'mariana.costa@estandefacil.com.br',
+    telefone: '(65) 99233-1199',
+    fotoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'MC',
+    tipoAcesso: 'EXPOSITOR_OFICIAL',
+    categoria: 'EXPOSITOR',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Estande Modular B-04',
+    zonasAutorizadas: ['PAVILHAO', 'VIP', 'RECEPCAO'],
+    horarioPermitido: 'COMERCIAL_08_19H',
+    tokenQr: 'SAFRA27-MC-COM-5521-X91L',
+    codigoBarras: '748202611409003',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '04/12/2026 11:50',
+    ultimaPortaria: 'Portaria Principal 01',
+    checkinEm: '04/12/2026 08:30',
+    criadoEm: '01/12/2026 09:30'
+  },
+  {
+    id: 'cred-004',
+    nome: 'Juliana Mendes Toledo',
+    nomeCracha: 'JULIANA TOLEDO',
+    cargo: 'Repórter Especial & Apresentadora',
+    empresa: 'Canal Rural MT / AgroNews',
+    documento: '409.118.472-88',
+    email: 'juliana.toledo@canalrural.com.br',
+    telefone: '(65) 99881-7766',
+    fotoUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'JT',
+    tipoAcesso: 'IMPRENSA_CREDENCIADA',
+    categoria: 'IMPRENSA',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Sala de Imprensa & Estúdio',
+    zonasAutorizadas: ['PAVILHAO', 'IMPRENSA', 'VIP', 'CANTEIRO'],
+    horarioPermitido: 'INTEGRAL_24H',
+    tokenQr: 'SAFRA27-JT-IMP-7714-Q80M',
+    codigoBarras: '748202611409004',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'DENTRO',
+    ultimoAcessoEm: '04/12/2026 12:20',
+    ultimaPortaria: 'Portaria VIP 02',
+    checkinEm: '04/12/2026 09:00',
+    criadoEm: '02/12/2026 10:00'
+  },
+  {
+    id: 'cred-005',
+    nome: 'Tenente Coronel Marcelo Castro',
+    nomeCracha: 'TC MARCELO CASTRO',
+    cargo: 'Comandante de Policiamento & Segurança',
+    empresa: 'Polícia Militar MT / Secretaria Segurança',
+    documento: '109.872.451-99',
+    email: 'marcelo.castro@pm.mt.gov.br',
+    telefone: '(65) 99911-0190',
+    fotoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'MC',
+    tipoAcesso: 'AUTORIDADE_OFICIAL',
+    categoria: 'AUTORIDADE',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Posto Integrado de Comando',
+    zonasAutorizadas: ['PAVILHAO', 'CANTEIRO', 'VIP', 'DOCA', 'IMPRENSA', 'CAMARIM'],
+    horarioPermitido: 'INTEGRAL_24H',
+    tokenQr: 'SAFRA27-MC-AUT-0019-Z22P',
+    codigoBarras: '748202611409005',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '04/12/2026 10:15',
+    ultimaPortaria: 'Portão Oficial 05',
+    checkinEm: '04/12/2026 08:00',
+    criadoEm: '02/12/2026 11:30'
+  },
+  {
+    id: 'cred-006',
+    nome: 'Marcos Oliveira Lima',
+    nomeCracha: 'MARCOS OLIVEIRA',
+    cargo: 'Supervisor Elétrico & Automação de Canteiro',
+    empresa: 'Hub EV Engenharia de Feiras',
+    documento: '554.810.291-77',
+    email: 'marcos.oliveira@hubev.com.br',
+    telefone: '(65) 99611-3344',
+    fotoUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'MO',
+    tipoAcesso: 'STAFF_TECNICO',
+    categoria: 'STAFF',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Subestação Central & Doca 04',
+    zonasAutorizadas: ['PAVILHAO', 'CANTEIRO', 'DOCA'],
+    horarioPermitido: 'INTEGRAL_24H',
+    tokenQr: 'SAFRA27-MO-STAFF-6632-B11R',
+    codigoBarras: '748202611409006',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'DENTRO',
+    ultimoAcessoEm: '04/12/2026 13:25',
+    ultimaPortaria: 'Portão Doca 04 (Canteiro)',
+    checkinEm: '04/12/2026 07:15',
+    criadoEm: '02/12/2026 14:00'
+  },
+  {
+    id: 'cred-007',
+    nome: 'Roberto Albuquerque',
+    nomeCracha: 'ROBERTO ALBUQUERQUE',
+    cargo: 'Superintendente Regional de Crédito Rural',
+    empresa: 'Sicredi Centro Norte RS/MT',
+    documento: '188.742.339-55',
+    email: 'roberto_albuquerque@sicredi.com.br',
+    telefone: '(65) 99988-1234',
+    fotoUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'RA',
+    tipoAcesso: 'EXPOSITOR_VIP',
+    categoria: 'EXPOSITOR',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Lote ILHA-01 (150 m²)',
+    zonasAutorizadas: ['PAVILHAO', 'VIP'],
+    horarioPermitido: 'COMERCIAL_08_19H',
+    tokenQr: 'SAFRA27-RA-SICREDI-7481-W05K',
+    codigoBarras: '748202611409007',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '04/12/2026 11:30',
+    ultimaPortaria: 'Portaria VIP 02',
+    checkinEm: '04/12/2026 09:15',
+    criadoEm: '03/12/2026 10:20'
+  },
+  {
+    id: 'cred-008',
+    nome: 'Fernando Dias Pimentel',
+    nomeCracha: 'FERNANDO DIAS',
+    cargo: 'Mestre Montador Estrutural',
+    empresa: 'Estruturas Metálicas Parecis',
+    documento: '710.293.441-22',
+    email: 'fernando.dias@montagens.com.br',
+    telefone: '(65) 99122-8877',
+    fotoUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'FD',
+    tipoAcesso: 'PRESTADOR_SERVICO',
+    categoria: 'MONTAGEM',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Canteiro Geral',
+    zonasAutorizadas: ['CANTEIRO', 'DOCA'],
+    horarioPermitido: 'MONTAGEM_06_22H',
+    tokenQr: 'SAFRA27-FD-MONT-3390-P44T',
+    codigoBarras: '748202611409008',
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'DENTRO',
+    ultimoAcessoEm: '04/12/2026 07:05',
+    ultimaPortaria: 'Portão Doca 04 (Canteiro)',
+    checkinEm: '04/12/2026 07:05',
+    criadoEm: '03/12/2026 14:10'
+  },
+  {
+    id: 'cred-009',
+    nome: 'Lucas Antunes de Morais',
+    nomeCracha: 'LUCAS MORAIS',
+    cargo: 'Motorista Logística Pesada',
+    empresa: 'Transportes Rodoviários MT',
+    documento: '662.190.581-44',
+    email: 'lucas.morais@transporte.com.br',
+    telefone: '(65) 99344-9900',
+    fotoUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: 'LM',
+    tipoAcesso: 'LOGISTICA_DOCA',
+    categoria: 'MONTAGEM',
+    eventoSlug: 'show-safra-2027',
+    loteEstande: 'Doca 04',
+    zonasAutorizadas: ['DOCA'],
+    horarioPermitido: 'MONTAGEM_06_22H',
+    tokenQr: 'SAFRA27-LM-DOCA-8821-L19Q',
+    codigoBarras: '748202611409009',
+    ativo: false,
+    bloqueado: true,
+    motivoBloqueio: 'Janela de descarregamento na Doca 04 encerrada. Reagendado para 05/12 06:00.',
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '03/12/2026 18:40',
+    ultimaPortaria: 'Portão Doca 04 (Canteiro)',
+    checkinEm: null,
+    criadoEm: '03/12/2026 16:30'
+  }
+];
+
+let ACESSO_PASSAGEM_LOGS = [
+  {
+    id: 'log-1099',
+    credencialId: 'cred-006',
+    nome: 'Marcos Oliveira Lima',
+    empresa: 'Hub EV Engenharia',
+    categoria: 'STAFF',
+    portaria: 'Portão Doca 04 (Canteiro)',
+    direcao: 'ENTRADA',
+    resultado: 'LIBERADO',
+    motivo: 'Acesso Técnico Autorizado',
+    horario: '13:25:12',
+    data: '04/12/2026',
+    fotoUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
+    catracaId: 'CAT-04'
+  },
+  {
+    id: 'log-1098',
+    credencialId: 'cred-002',
+    nome: 'Carlos Eduardo Silva',
+    empresa: 'LX BR Construtora',
+    categoria: 'MONTAGEM',
+    portaria: 'Portão Doca 04 (Canteiro)',
+    direcao: 'ENTRADA',
+    resultado: 'LIBERADO',
+    motivo: 'Engenheiro Chefe de Canteiro',
+    horario: '13:10:45',
+    data: '04/12/2026',
+    fotoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+    catracaId: 'CAT-04'
+  },
+  {
+    id: 'log-1097',
+    credencialId: 'cred-001',
+    nome: 'Rodrigo Ribeiro Gonçalves',
+    empresa: 'UISA / Grupo Laux',
+    categoria: 'VIP',
+    portaria: 'Portaria Central 01',
+    direcao: 'SAIDA',
+    resultado: 'LIBERADO',
+    motivo: 'Saída Registrada Normal',
+    horario: '12:45:02',
+    data: '04/12/2026',
+    fotoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+    catracaId: 'CAT-01'
+  },
+  {
+    id: 'log-1096',
+    credencialId: 'cred-009',
+    nome: 'Lucas Antunes de Morais',
+    empresa: 'Transportes Rodoviários MT',
+    categoria: 'MONTAGEM',
+    portaria: 'Portão Doca 04 (Canteiro)',
+    direcao: 'ENTRADA',
+    resultado: 'NEGADO_BLOQUEADO',
+    motivo: 'Credencial suspensa: Janela de carga encerrada.',
+    horario: '12:35:19',
+    data: '04/12/2026',
+    fotoUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80',
+    catracaId: 'CAT-04'
+  },
+  {
+    id: 'log-1095',
+    credencialId: 'cred-004',
+    nome: 'Juliana Mendes Toledo',
+    empresa: 'Canal Rural MT',
+    categoria: 'IMPRENSA',
+    portaria: 'Portaria VIP 02',
+    direcao: 'ENTRADA',
+    resultado: 'LIBERADO',
+    motivo: 'Imprensa Credenciada',
+    horario: '12:20:30',
+    data: '04/12/2026',
+    fotoUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
+    catracaId: 'CAT-02'
+  }
+];
+
 let CATRACA_STATS = {
   presentes_no_pavilhao: 487,
   capacidade_maxima: 3500,
@@ -319,30 +718,322 @@ let CATRACA_STATS = {
   }
 };
 
+// --- ENDPOINTS OFICIAIS DO MÓDULO DE ACESSO ---
+
+// 1. Configurações de Crachás e Identidade dos Eventos
+app.get('/api/acesso/eventos-config', (req, res) => {
+  res.status(200).json({
+    sucesso: true,
+    total: Object.keys(EVENTOS_CRACHA_CONFIG).length,
+    eventos: EVENTOS_CRACHA_CONFIG
+  });
+});
+
+// 2. Listagem de Pessoas Credenciadas com Filtros
+app.get('/api/acesso/pessoas', (req, res) => {
+  const { evento, categoria, busca, status } = req.query;
+  let filtrados = [...PESSOAS_CREDENCIADAS];
+
+  if (evento && evento !== 'todos') {
+    filtrados = filtrados.filter(p => p.eventoSlug === evento);
+  }
+  if (categoria && categoria !== 'todas') {
+    filtrados = filtrados.filter(p => p.categoria.toUpperCase() === categoria.toUpperCase());
+  }
+  if (status && status !== 'todos') {
+    if (status === 'ativo') filtrados = filtrados.filter(p => p.ativo && !p.bloqueado);
+    if (status === 'bloqueado') filtrados = filtrados.filter(p => p.bloqueado);
+    if (status === 'dentro') filtrados = filtrados.filter(p => p.antiPassbackEstado === 'DENTRO');
+    if (status === 'fora') filtrados = filtrados.filter(p => p.antiPassbackEstado === 'FORA');
+  }
+  if (busca) {
+    const b = busca.toLowerCase();
+    filtrados = filtrados.filter(p =>
+      p.nome.toLowerCase().includes(b) ||
+      (p.nomeCracha && p.nomeCracha.toLowerCase().includes(b)) ||
+      p.empresa.toLowerCase().includes(b) ||
+      p.cargo.toLowerCase().includes(b) ||
+      (p.documento && p.documento.includes(b)) ||
+      p.tokenQr.toLowerCase().includes(b)
+    );
+  }
+
+  res.status(200).json({
+    sucesso: true,
+    total: filtrados.length,
+    totalGeral: PESSOAS_CREDENCIADAS.length,
+    pessoas: filtrados
+  });
+});
+
+// 3. Obter Detalhes de uma Credencial
+app.get('/api/acesso/pessoas/:id', (req, res) => {
+  const p = PESSOAS_CREDENCIADAS.find(item => item.id === req.params.id);
+  if (!p) return res.status(404).json({ sucesso: false, erro: 'Credencial não encontrada' });
+  const configEvento = EVENTOS_CRACHA_CONFIG[p.eventoSlug] || EVENTOS_CRACHA_CONFIG['show-safra-2027'];
+  res.status(200).json({ sucesso: true, pessoa: p, configEvento });
+});
+
+// 4. Cadastrar Nova Pessoa / Credencial
+app.post('/api/acesso/pessoas', (req, res) => {
+  const dados = req.body;
+  if (!dados.nome || !dados.empresa) {
+    return res.status(400).json({ sucesso: false, erro: 'Nome e Empresa são campos obrigatórios' });
+  }
+
+  const novoId = 'cred-' + String(Date.now()).slice(-6);
+  const tokenAleatorio = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const evento = dados.eventoSlug || 'show-safra-2027';
+  const prefixoEvento = evento.includes('safra') ? 'SAFRA27' : (evento.includes('agri') ? 'AGRI27' : 'LAUX27');
+  const tokenQr = `${prefixoEvento}-${(dados.nomeCracha || dados.nome).substring(0, 3).toUpperCase()}-${dados.categoria || 'EXP'}-${Math.floor(1000 + Math.random() * 9000)}-${tokenAleatorio}`;
+  const codigoBarras = '748202611' + String(Math.floor(100000 + Math.random() * 900000));
+
+  const novaPessoa = {
+    id: novoId,
+    nome: dados.nome,
+    nomeCracha: (dados.nomeCracha || dados.nome).toUpperCase(),
+    cargo: dados.cargo || 'Participante',
+    empresa: dados.empresa,
+    documento: dados.documento || '000.000.000-00',
+    email: dados.email || '',
+    telefone: dados.telefone || '(65) 99000-0000',
+    fotoUrl: dados.fotoUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80',
+    fotoIniciais: dados.nome.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase(),
+    tipoAcesso: dados.tipoAcesso || dados.categoria || 'EXPOSITOR',
+    categoria: dados.categoria || 'EXPOSITOR',
+    eventoSlug: evento,
+    loteEstande: dados.loteEstande || 'Pavilhão Central',
+    zonasAutorizadas: dados.zonasAutorizadas || ['PAVILHAO'],
+    horarioPermitido: dados.horarioPermitido || 'COMERCIAL_08_19H',
+    tokenQr: tokenQr,
+    codigoBarras: codigoBarras,
+    ativo: true,
+    bloqueado: false,
+    motivoBloqueio: null,
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: null,
+    ultimaPortaria: null,
+    checkinEm: null,
+    criadoEm: new Date().toLocaleString('pt-BR')
+  };
+
+  PESSOAS_CREDENCIADAS.unshift(novaPessoa);
+  res.status(201).json({ sucesso: true, mensagem: 'Credencial cadastrada com sucesso', pessoa: novaPessoa });
+});
+
+// 5. Atualizar Pessoa
+app.put('/api/acesso/pessoas/:id', (req, res) => {
+  const index = PESSOAS_CREDENCIADAS.findIndex(p => p.id === req.params.id);
+  if (index === -1) return res.status(404).json({ sucesso: false, erro: 'Credencial não encontrada' });
+  PESSOAS_CREDENCIADAS[index] = { ...PESSOAS_CREDENCIADAS[index], ...req.body };
+  res.status(200).json({ sucesso: true, mensagem: 'Credencial atualizada com sucesso', pessoa: PESSOAS_CREDENCIADAS[index] });
+});
+
+// 6. Bloquear ou Desbloquear Credencial
+app.patch('/api/acesso/pessoas/:id/bloqueio', (req, res) => {
+  const p = PESSOAS_CREDENCIADAS.find(item => item.id === req.params.id);
+  if (!p) return res.status(404).json({ sucesso: false, erro: 'Credencial não encontrada' });
+  p.bloqueado = req.body.bloqueado !== undefined ? req.body.bloqueado : !p.bloqueado;
+  p.ativo = !p.bloqueado;
+  p.motivoBloqueio = p.bloqueado ? (req.body.motivo || 'Suspensão manual pelo administrador de acesso.') : null;
+  res.status(200).json({ sucesso: true, mensagem: p.bloqueado ? 'Credencial BLOQUEADA' : 'Credencial DESBLOQUEADA', pessoa: p });
+});
+
+// 7. Validação de Catraca / Portaria com ANTI-PASSBACK e Auditoria
+app.post('/api/acesso/catracas/validar', (req, res) => {
+  const { token, documento, catracaId, portaria, direcao, permitirDuplaPassagem } = req.body;
+  const dir = direcao || 'ENTRADA';
+  const port = portaria || 'Portaria Central 01';
+  const cat = catracaId || 'CAT-01';
+
+  let pessoa = null;
+  if (token) {
+    pessoa = PESSOAS_CREDENCIADAS.find(p => p.tokenQr === token || p.id === token || p.codigoBarras === token);
+  } else if (documento) {
+    const docLimpo = documento.replace(/[^0-9]/g, '');
+    pessoa = PESSOAS_CREDENCIADAS.find(p => p.documento && p.documento.replace(/[^0-9]/g, '') === docLimpo);
+  }
+
+  if (!pessoa) {
+    return res.status(404).json({
+      autorizado: false,
+      resultado: 'NEGADO_NAO_ENCONTRADO',
+      motivo: 'Credencial não localizada no sistema. Dirija-se ao Balcão de Credenciamento.',
+      horario: new Date().toLocaleTimeString('pt-BR')
+    });
+  }
+
+  // Verificar se credencial está bloqueada
+  if (pessoa.bloqueado) {
+    const logNegado = {
+      id: 'log-' + String(Date.now()).slice(-6),
+      credencialId: pessoa.id,
+      nome: pessoa.nome,
+      empresa: pessoa.empresa,
+      categoria: pessoa.categoria,
+      portaria: port,
+      direcao: dir,
+      resultado: 'NEGADO_BLOQUEADO',
+      motivo: pessoa.motivoBloqueio || 'Credencial Bloqueada pela Segurança',
+      horario: new Date().toLocaleTimeString('pt-BR'),
+      data: new Date().toLocaleDateString('pt-BR'),
+      fotoUrl: pessoa.fotoUrl,
+      catracaId: cat
+    };
+    ACESSO_PASSAGEM_LOGS.unshift(logNegado);
+    return res.status(403).json({
+      autorizado: false,
+      resultado: 'NEGADO_BLOQUEADO',
+      motivo: logNegado.motivo,
+      pessoa: { nome: pessoa.nome, empresa: pessoa.empresa, categoria: pessoa.categoria, fotoUrl: pessoa.fotoUrl },
+      horario: logNegado.horario
+    });
+  }
+
+  // Regra de ANTI-PASSBACK
+  if (dir === 'ENTRADA' && pessoa.antiPassbackEstado === 'DENTRO' && !permitirDuplaPassagem) {
+    const logAntiPassback = {
+      id: 'log-' + String(Date.now()).slice(-6),
+      credencialId: pessoa.id,
+      nome: pessoa.nome,
+      empresa: pessoa.empresa,
+      categoria: pessoa.categoria,
+      portaria: port,
+      direcao: dir,
+      resultado: 'ANTI_PASSBACK',
+      motivo: 'DUPLA ENTRADA DETECTADA: O crachá já possui registro de entrada sem saída prévia. Suspeita de repasse de credencial!',
+      horario: new Date().toLocaleTimeString('pt-BR'),
+      data: new Date().toLocaleDateString('pt-BR'),
+      fotoUrl: pessoa.fotoUrl,
+      catracaId: cat
+    };
+    ACESSO_PASSAGEM_LOGS.unshift(logAntiPassback);
+    return res.status(409).json({
+      autorizado: false,
+      resultado: 'ANTI_PASSBACK',
+      motivo: logAntiPassback.motivo,
+      pessoa: { nome: pessoa.nome, empresa: pessoa.empresa, categoria: pessoa.categoria, fotoUrl: pessoa.fotoUrl, ultimoAcessoEm: pessoa.ultimoAcessoEm },
+      horario: logAntiPassback.horario
+    });
+  }
+
+  // Passagem Autorizada! Atualizar estados
+  pessoa.antiPassbackEstado = dir === 'ENTRADA' ? 'DENTRO' : 'FORA';
+  pessoa.ultimoAcessoEm = new Date().toLocaleString('pt-BR');
+  pessoa.ultimaPortaria = port;
+  if (!pessoa.checkinEm && dir === 'ENTRADA') {
+    pessoa.checkinEm = pessoa.ultimoAcessoEm;
+  }
+
+  // Atualizar métricas do pavilhão
+  if (dir === 'ENTRADA') {
+    CATRACA_STATS.presentes_no_pavilhao += 1;
+    CATRACA_STATS.entradas_hoje += 1;
+  } else {
+    CATRACA_STATS.presentes_no_pavilhao = Math.max(0, CATRACA_STATS.presentes_no_pavilhao - 1);
+    CATRACA_STATS.saidas_hoje += 1;
+  }
+
+  const logSucesso = {
+    id: 'log-' + String(Date.now()).slice(-6),
+    credencialId: pessoa.id,
+    nome: pessoa.nome,
+    empresa: pessoa.empresa,
+    categoria: pessoa.categoria,
+    portaria: port,
+    direcao: dir,
+    resultado: 'LIBERADO',
+    motivo: dir === 'ENTRADA' ? 'Entrada Autorizada na Catraca' : 'Saída Registrada com Sucesso',
+    horario: new Date().toLocaleTimeString('pt-BR'),
+    data: new Date().toLocaleDateString('pt-BR'),
+    fotoUrl: pessoa.fotoUrl,
+    catracaId: cat
+  };
+  ACESSO_PASSAGEM_LOGS.unshift(logSucesso);
+  if (ACESSO_PASSAGEM_LOGS.length > 100) ACESSO_PASSAGEM_LOGS.pop();
+
+  res.status(200).json({
+    autorizado: true,
+    resultado: 'LIBERADO',
+    mensagem: 'ACESSO LIBERADO',
+    pessoa: {
+      id: pessoa.id,
+      nome: pessoa.nome,
+      nomeCracha: pessoa.nomeCracha,
+      cargo: pessoa.cargo,
+      empresa: pessoa.empresa,
+      categoria: pessoa.categoria,
+      zonasAutorizadas: pessoa.zonasAutorizadas,
+      fotoUrl: pessoa.fotoUrl,
+      antiPassbackEstado: pessoa.antiPassbackEstado
+    },
+    direcao: dir,
+    portaria: port,
+    catracaId: cat,
+    horario: logSucesso.horario,
+    lotacaoAtual: CATRACA_STATS.presentes_no_pavilhao
+  });
+});
+
+// 8. Feed em Tempo Real dos Logs de Catracas
+app.get('/api/acesso/logs', (req, res) => {
+  res.status(200).json({
+    sucesso: true,
+    total: ACESSO_PASSAGEM_LOGS.length,
+    logs: ACESSO_PASSAGEM_LOGS.slice(0, 30)
+  });
+});
+
+// 9. Despacho de Credencial Digital via WhatsApp Cloud API
+app.post('/api/acesso/enviar-whatsapp', (req, res) => {
+  const { pessoaId, telefone } = req.body;
+  const p = PESSOAS_CREDENCIADAS.find(item => item.id === pessoaId);
+  if (!p) return res.status(404).json({ sucesso: false, erro: 'Pessoa não encontrada' });
+  const telDestino = telefone || p.telefone;
+  const config = EVENTOS_CRACHA_CONFIG[p.eventoSlug] || EVENTOS_CRACHA_CONFIG['show-safra-2027'];
+
+  res.status(200).json({
+    sucesso: true,
+    mensagem: `Credencial digital com QR Code despachada com sucesso via WhatsApp para ${telDestino}!`,
+    detalhes: {
+      destinatario: p.nome,
+      telefone: telDestino,
+      evento: config.nome,
+      linkQrCode: `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(p.tokenQr)}`,
+      protocoloEnvio: 'WA-MSG-' + Date.now()
+    }
+  });
+});
+
+// 10. Lote de Impressão (Spooler para A4 ou Impressora PVC)
+app.get('/api/acesso/lote-impressao', (req, res) => {
+  const { ids, evento } = req.query;
+  let selecionados = [...PESSOAS_CREDENCIADAS];
+  if (ids) {
+    const listaIds = ids.split(',');
+    selecionados = selecionados.filter(p => listaIds.includes(p.id));
+  } else if (evento) {
+    selecionados = selecionados.filter(p => p.eventoSlug === evento);
+  }
+
+  res.status(200).json({
+    sucesso: true,
+    totalLote: selecionados.length,
+    folhasA4Necessarias: Math.ceil(selecionados.length / 4),
+    pessoas: selecionados
+  });
+});
+
+// Retrocompatibilidade Catracas
 app.get('/api/catracas/stats', (req, res) => {
   res.status(200).json(CATRACA_STATS);
 });
 
 app.post('/api/catracas/checkin', (req, res) => {
-  const { token, portaria, direcao } = req.body;
-  CATRACA_STATS.presentes_no_pavilhao += direcao === 'SAIDA' ? -1 : 1;
-  if (direcao === 'SAIDA') {
-    CATRACA_STATS.saidas_hoje += 1;
-  } else {
-    CATRACA_STATS.entradas_hoje += 1;
-  }
-
-  res.status(200).json({
-    autorizado: true,
-    nome: 'Rodrigo Gonçalves (UISA)',
-    empresa: 'UISA / Laux Brasil Master',
-    acesso: 'VIP TOTAL (Pavilhão, Canteiro & Área Técnica)',
-    direcao: direcao || 'ENTRADA',
-    portaria: portaria || 'Portaria Central 01',
-    horario: new Date().toLocaleTimeString('pt-BR'),
-    lotacaoAtual: CATRACA_STATS.presentes_no_pavilhao
-  });
+  req.url = '/api/acesso/catracas/validar';
+  return app._router.handle(req, res, () => {});
 });
+
 
 // Ordens de Serviço (O.S.)
 let ORDENS_SERVICO = [

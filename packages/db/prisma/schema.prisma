@@ -131,15 +131,34 @@ model Fatura {
 }
 
 model Credencial {
-  id          String              @id @default(cuid())
-  nome        String
-  cargo       String
-  tipoAcesso  String
-  tokenQr     String              @unique
-  userId      String
-  user        User                @relation(fields: [userId], references: [id])
-  checkinEm   DateTime?
-  logsAcesso  ControleAcessoLog[]
+  id                 String              @id @default(cuid())
+  nome               String
+  nomeCracha         String?
+  cargo              String
+  empresa            String              @default("Grupo Laux Brasil")
+  documento          String?             // CPF ou Passaporte
+  email              String?
+  telefone           String?
+  fotoUrl            String?
+  tipoAcesso         String              @default("EXPOSITOR") // EXPOSITOR, VIP, MONTAGEM, IMPRENSA, STAFF, AUTORIDADE
+  categoria          String              @default("EXPOSITOR")
+  eventoSlug         String              @default("show-safra-2027")
+  loteEstande        String?             @default("Lote A-12")
+  zonasAutorizadas   String              @default("PAVILHAO,CANTEIRO,VIP")
+  horarioPermitido   String              @default("INTEGRAL") // INTEGRAL, COMERCIAL, MONTAGEM
+  tokenQr            String              @unique
+  codigoBarras       String?
+  ativo              Boolean             @default(true)
+  bloqueado          Boolean             @default(false)
+  motivoBloqueio     String?
+  antiPassbackEstado String              @default("FORA") // DENTRO, FORA
+  userId             String?
+  user               User?               @relation(fields: [userId], references: [id])
+  checkinEm          DateTime?
+  ultimoAcessoEm     DateTime?
+  ultimaPortaria     String?
+  criadoEm           DateTime            @default(now())
+  logsAcesso         ControleAcessoLog[]
 }
 
 model OrdemServico {
@@ -179,10 +198,32 @@ model ControleAcessoLog {
   credencialId   String
   credencial     Credencial @relation(fields: [credencialId], references: [id])
   portaria       String     @default("Portaria Principal 01")
-  direcao        String     @default("ENTRADA")
-  horario        DateTime   @default(now())
+  direcao        String     @default("ENTRADA") // ENTRADA, SAIDA
+  resultado      String     @default("LIBERADO") // LIBERADO, NEGADO_BLOQUEADO, ANTI_PASSBACK, FORA_HORARIO
+  motivo         String?
+  fotoSnapshot   String?
+  catracaId      String?
   modoOffline    Boolean    @default(false)
+  horario        DateTime   @default(now())
   sincronizadoEm DateTime   @default(now())
+}
+
+model EventoCrachaConfig {
+  id                  String   @id @default(cuid())
+  eventoSlug          String   @unique
+  nomeEvento          String
+  edicao              String
+  local               String
+  cidadeUf            String
+  dataInicio          DateTime
+  dataFim             DateTime
+  corPrimaria         String   @default("#15803d")
+  corSecundaria       String   @default("#eab308")
+  logoUrl             String?
+  formatoPadrao       String   @default("A6_CORDAO") // A6_CORDAO, PVC_CR80, A4_FOLHA
+  regrasSeguranca     String?  @db.Text
+  telefonesEmergencia String?
+  criadoEm            DateTime @default(now())
 }
 
 model AgenciaIABriefing {
