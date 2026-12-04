@@ -130,6 +130,66 @@ export const CATEGORIAS_MENU_V3: CategoriaMenu[] = [
     ],
   },
   {
+    id: "ultra_ia_cameras",
+    titulo: "Ultra IA & Câmeras RTSP",
+    itens: [
+      {
+        id: "multi_camera",
+        label: "Multi-Camera Live View",
+        href: "/ultra/cameras",
+        icone: "camera",
+        badge: { texto: "16 Canais", tipo: "sucesso" },
+        perfisPermitidos: ["organizador", "admin", "fornecedor"],
+      },
+      {
+        id: "deteccao_ia",
+        label: "Detecção IA & EPIs (NR-12)",
+        href: "/ultra/vision-ai",
+        icone: "cerebro",
+        badge: { texto: "YOLOv8", tipo: "alerta" },
+        perfisPermitidos: ["organizador", "admin", "fornecedor"],
+      },
+      {
+        id: "mapa_cameras",
+        label: "Mapa de Câmeras (F.O.V.)",
+        href: "/ultra/camera-map",
+        icone: "planta",
+        badge: { texto: "Planta", tipo: "neutro" },
+        perfisPermitidos: ["organizador", "admin", "fornecedor"],
+      },
+    ],
+  },
+  {
+    id: "analiticas_seguranca",
+    titulo: "Analíticas & Segurança",
+    itens: [
+      {
+        id: "analiticas_dashboard",
+        label: "Painel de Analíticas IA",
+        href: "/analiticas/dashboard",
+        icone: "extrato",
+        badge: { texto: "Real-time", tipo: "info" },
+        perfisPermitidos: ["organizador", "admin"],
+      },
+      {
+        id: "heatmap_circulacao",
+        label: "Heatmap de Circulação",
+        href: "/analiticas/heatmap",
+        icone: "projeto3d",
+        badge: { texto: "7 Dias", tipo: "alerta" },
+        perfisPermitidos: ["organizador", "admin"],
+      },
+      {
+        id: "ponto_biometrico",
+        label: "PontoClick Ultra REP-P",
+        href: "/ponto/biometria",
+        icone: "qrcode",
+        badge: { texto: "Portaria 671", tipo: "sucesso" },
+        perfisPermitidos: ["expositor", "organizador", "fornecedor", "admin"],
+      },
+    ],
+  },
+  {
     id: "atendimento_conta",
     titulo: "Atendimento & Conta",
     itens: [
@@ -154,6 +214,12 @@ export const CATEGORIAS_MENU_V3: CategoriaMenu[] = [
 
 function IconeRender({ tipo, className = "w-4 h-4" }: { tipo: string; className?: string }) {
   switch (tipo) {
+    case "camera":
+      return (
+        <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      );
     case "fatura":
       return (
         <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>

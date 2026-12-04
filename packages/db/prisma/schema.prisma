@@ -142,3 +142,172 @@ model OrdemServico {
   prioridade  String     @default("MEDIA")
   criadoEm    DateTime   @default(now())
 }
+
+// =========================================================================
+// MÓDULOS DE IA, CÂMERAS RTSP, ANALÍTICAS E PONTO BIOMÉTRICO (ULTRA)
+// =========================================================================
+
+enum StatusCamera {
+  ONLINE
+  OFFLINE
+  ANALISANDO
+  ERRO
+}
+
+enum TipoOcorrencia {
+  PESSOA_DETECTADA
+  VIOLACAO_EPI
+  INCLUSAO_SUSPEITA
+  PLACA_VEICULAR
+  OBSTRUCAO_OPERACIONAL
+  FOGO_FUMACA
+}
+
+enum SeveridadeOcorrencia {
+  INFO
+  ALERTA
+  CRITICA
+}
+
+enum StatusOcorrencia {
+  NOVO
+  EM_ANALISE
+  RESOLVIDO
+  FALSO_POSITIVO
+}
+
+enum TipoBatidaPonto {
+  ENTRADA
+  SAIDA_ALMOCO
+  RETORNO_ALMOCO
+  SAIDA
+}
+
+model Camera {
+  id                String          @id @default(cuid())
+  codigo            String          @unique
+  nome              String
+  localizacao       String
+  setor             String
+  rtspUrl           String
+  ip                String?
+  porta             Int             @default(554)
+  status            StatusCamera    @default(ONLINE)
+  resolucao         String          @default("1080p FHD")
+  fps               Int             @default(30)
+  latenciaMs        Int             @default(18)
+  hasPreview        Boolean         @default(true)
+  previewUrl        String?
+  coordenadaX       Float?
+  coordenadaY       Float?
+  anguloVisao       Int             @default(90)
+  deteccaoFacial    Boolean         @default(true)
+  deteccaoEpi       Boolean         @default(true)
+  deteccaoPlacas    Boolean         @default(true)
+  deteccaoAnomalia  Boolean         @default(true)
+  ultimoFrameEm     DateTime?
+  ocorrencias       OcorrenciaIA[]
+  auditoriasEpi     AuditoriaEPI[]
+  registrosPlacas   RegistroPlaca[]
+  criadoEm          DateTime        @default(now())
+  atualizadoEm      DateTime        @updatedAt
+}
+
+model OcorrenciaIA {
+  id               String               @id @default(cuid())
+  cameraId         String
+  camera           Camera               @relation(fields: [cameraId], references: [id])
+  tipo             TipoOcorrencia
+  severidade       SeveridadeOcorrencia @default(INFO)
+  status           StatusOcorrencia     @default(NOVO)
+  descricao        String
+  confianca        Float                @default(0.95)
+  boundingBox      Json?
+  fotoEvidenciaUrl String?
+  fotoAnotadaUrl   String?
+  pessoaNome       String?
+  pessoaMatricula  String?
+  notificadoWhats  Boolean              @default(false)
+  despachadoPara   String?
+  laudoPericialUrl String?
+  criadoEm         DateTime             @default(now())
+  resolvidoEm      DateTime?
+}
+
+model AuditoriaEPI {
+  id               String       @id @default(cuid())
+  cameraId         String
+  camera           Camera       @relation(fields: [cameraId], references: [id])
+  colaboradorNome  String
+  colaboradorChapa String?
+  setor            String
+  capacete         Boolean      @default(true)
+  colete           Boolean      @default(true)
+  oculos           Boolean      @default(true)
+  botina           Boolean      @default(true)
+  protetorAuricular Boolean     @default(true)
+  conformidade     Float        @default(100.0)
+  conforme         Boolean      @default(true)
+  fotoUrl          String?
+  criadoEm         DateTime     @default(now())
+}
+
+model RegistroPlaca {
+  id               String       @id @default(cuid())
+  cameraId         String
+  camera           Camera       @relation(fields: [cameraId], references: [id])
+  placa            String
+  tipoVeiculo      String       @default("Caminhão Montagem")
+  empresa          String?
+  autorizado       Boolean      @default(true)
+  manifestoCarga   String?
+  docaDestino      String?
+  fotoUrl          String?
+  criadoEm         DateTime     @default(now())
+}
+
+model CercaVirtual {
+  id               String       @id @default(cuid())
+  nome             String
+  setor            String
+  latitude         Float
+  longitude        Float
+  raioMetros       Float        @default(150.0)
+  ativo            Boolean      @default(true)
+  pontosRegistrados RegistroPontoBiometrico[]
+}
+
+model RegistroPontoBiometrico {
+  id               String          @id @default(cuid())
+  nome             String
+  cpf              String
+  matricula        String
+  tipo             TipoBatidaPonto @default(ENTRADA)
+  fotoBiometriaUrl String?
+  scoreFacial      Float           @default(0.98)
+  livenessOk       Boolean         @default(true)
+  latitude         Float
+  longitude        Float
+  cercaVirtualId   String?
+  cercaVirtual     CercaVirtual?   @relation(fields: [cercaVirtualId], references: [id])
+  dentroCerca      Boolean         @default(true)
+  nsrNumero        Int             @default(autoincrement())
+  hashSha256       String
+  assinaturaGov    String?
+  sincronizado     Boolean         @default(true)
+  criadoEm         DateTime        @default(now())
+}
+
+model TelemetriaWorker {
+  id               String       @id @default(cuid())
+  workerNome       String       @default("rtsp-worker-uisa-01")
+  status           String       @default("RUNNING")
+  fpsProcessado    Float        @default(120.0)
+  latenciaMediaMs  Int          @default(22)
+  gpuUso           Float        @default(41.5)
+  cpuUso           Float        @default(28.0)
+  memoriaUso       Float        @default(38.2)
+  camerasAtivas    Int          @default(16)
+  eventosUltimaHora Int         @default(340)
+  criadoEm         DateTime     @default(now())
+}

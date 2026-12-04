@@ -145,6 +145,128 @@ app.get('/api/dashboard/kpis', (req, res) => {
   });
 });
 
+// =========================================================================
+// ENDPOINTS ULTRA IA, CÂMERAS RTSP, ANALÍTICAS & PONTOCLICK
+// =========================================================================
+app.get('/api/cameras', (req, res) => {
+  res.status(200).json({
+    success: true,
+    totalCameras: 4,
+    camerasAtivas: 4,
+    fpsGlobal: 240.0,
+    cameras: [
+      {
+        id: 'cam-01',
+        codigo: 'CAM-PAV-01',
+        nome: 'Pavilhão Central · Lote ILHA-01 (150 m²)',
+        setor: 'Pavilhão Comercial',
+        rtspUrl: 'rtsp://stream.lauxone.com/live/pav-01',
+        status: 'ANALISANDO',
+        fps: 30,
+        latenciaMs: 16,
+        resolucao: '1080p FHD',
+        previewUrl: '/assets/ultra/plant/planta_uisa_tech.webp',
+        alerta: '6 montadores identificados · EPIs 100% OK',
+        pessoasDetectadas: 6
+      },
+      {
+        id: 'cam-02',
+        codigo: 'CAM-CAN-02',
+        nome: 'Canteiro de Montagem Estrutural & Tablado',
+        setor: 'Canteiro Show Safra',
+        rtspUrl: 'rtsp://stream.lauxone.com/live/can-02',
+        status: 'ALERTA',
+        fps: 30,
+        latenciaMs: 19,
+        resolucao: '1080p FHD',
+        previewUrl: '/assets/ultra/bucha/bucha-annotated.jpg',
+        alerta: 'Operador sem óculos de proteção (NR-12)',
+        pessoasDetectadas: 4
+      },
+      {
+        id: 'cam-03',
+        codigo: 'CAM-DOC-03',
+        nome: 'Portaria Principal & Doca Logística Sul',
+        setor: 'Portaria & Docas',
+        rtspUrl: 'rtsp://stream.lauxone.com/live/doc-03',
+        status: 'ANALISANDO',
+        fps: 30,
+        latenciaMs: 22,
+        resolucao: '4K UHD',
+        previewUrl: '/assets/ultra/plant/planta_uisa_satelite.webp',
+        alerta: 'Placa LPR: Scania RZA-4D92 liberada',
+        pessoasDetectadas: 2
+      },
+      {
+        id: 'cam-04',
+        codigo: 'CAM-SUB-04',
+        nome: 'Subestação Elétrica 30 kVA (Lote ILHA-01)',
+        setor: 'Infraestrutura Técnica',
+        rtspUrl: 'rtsp://stream.lauxone.com/live/sub-04',
+        status: 'ANALISANDO',
+        fps: 30,
+        latenciaMs: 14,
+        resolucao: '1080p FHD',
+        previewUrl: '/assets/ultra/plant/planta_uisa_cad_clean.webp',
+        alerta: 'Carlos Eduardo (Eletricista) · NR-10 OK',
+        pessoasDetectadas: 1
+      }
+    ]
+  });
+});
+
+app.get('/api/vision/detections', (req, res) => {
+  res.status(200).json({
+    success: true,
+    totalOcorrencias: 34,
+    violacoesEpi: 5,
+    reconhecimentosFaciais: 22,
+    placasAuditadas: 6,
+    taxaConformidadeGeral: 98.6
+  });
+});
+
+app.get('/api/vision/analytics', (req, res) => {
+  res.status(200).json({
+    success: true,
+    pessoasHoje: 1420,
+    veiculosAuditados: 342,
+    latenciaInferênciaMs: 17.8,
+    previsaoRisco7Dias: [
+      { data: '05/Dez', previstas: 4, observadas: 3, fluxoPrevisto: 1450 },
+      { data: '06/Dez', previstas: 5, observadas: 4, fluxoPrevisto: 1680 },
+      { data: '07/Dez', previstas: 6, observadas: 5, fluxoPrevisto: 1920 },
+      { data: '08/Dez', previstas: 3, observadas: 2, fluxoPrevisto: 1350 },
+      { data: '09/Dez', previstas: 7, observadas: null, fluxoPrevisto: 2200 },
+      { data: '10/Dez', previstas: 8, observadas: null, fluxoPrevisto: 2500 }
+    ]
+  });
+});
+
+app.post('/api/ponto', (req, res) => {
+  const nsr = Math.floor(100000 + Math.random() * 900000);
+  const agora = new Date().toISOString();
+  res.status(200).json({
+    success: true,
+    nsr,
+    portaria671Homologada: true,
+    colaborador: 'Rodrigo Ribeiro Gonçalves',
+    matricula: 'UISA-0892106',
+    timestamp: agora,
+    cercaGPS: {
+      status: 'DENTRO_DO_RAIO',
+      local: 'Pavilhão Show Safra MT',
+      distanciaMetros: 2.4
+    },
+    liveness: {
+      aprovado: true,
+      matchEmbedding: 0.998,
+      score3D: 0.994
+    },
+    hashComprovanteSha256: `sha256_${Date.now()}_rep_p_laux_ultra`
+  });
+});
+
 // Rotas homologadas do Portal Laux One
 const routes = [
   '/',
@@ -153,10 +275,17 @@ const routes = [
   '/comercial',
   '/estandefacil',
   '/ultra',
+  '/ultra/cameras',
+  '/ultra/vision-ai',
+  '/ultra/camera-map',
+  '/analiticas',
+  '/analiticas/dashboard',
+  '/analiticas/heatmap',
   '/contratos',
   '/academia',
   '/agencia-ia',
   '/ponto',
+  '/ponto/biometria',
   '/erp',
   '/hubev'
 ];

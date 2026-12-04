@@ -6,6 +6,192 @@
   <title>Laux One · Portal Corporativo (Design System Pure Light & Air)</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // =========================================================================
+    // FUNÇÕES INTERATIVAS ULTRA IA, CÂMERAS & PONTOCLICK
+    // =========================================================================
+    let overlayBoxesAtivo = true;
+
+    function alternarOverlayBoxes() {
+      overlayBoxesAtivo = !overlayBoxesAtivo;
+      document.querySelectorAll('.overlay-ia-box').forEach(el => {
+        el.style.display = overlayBoxesAtivo ? 'block' : 'none';
+      });
+      const lbl = document.getElementById('lbl-boxes');
+      const btn = document.getElementById('btn-toggle-boxes');
+      if (lbl) lbl.innerText = overlayBoxesAtivo ? 'Overlay IA: Ativo' : 'Overlay IA: Oculto';
+      if (btn) {
+        if (overlayBoxesAtivo) {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-2";
+        } else {
+          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition flex items-center gap-2";
+        }
+      }
+    }
+
+    function mudarLayoutCameras(grid) {
+      const container = document.getElementById('grid-cameras-container');
+      const btn1 = document.getElementById('btn-grid-1');
+      const btn4 = document.getElementById('btn-grid-4');
+      const btn9 = document.getElementById('btn-grid-9');
+      const btn16 = document.getElementById('btn-grid-16');
+
+      [btn1, btn4, btn9, btn16].forEach(b => {
+        if (b) b.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+      });
+
+      if (grid === 1) {
+        container.className = "grid grid-cols-1 gap-4";
+        if (btn1) btn1.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
+      } else if (grid === 4) {
+        container.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+        if (btn4) btn4.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
+      } else if (grid === 9) {
+        container.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
+        if (btn9) btn9.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
+      } else if (grid === 16) {
+        container.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4";
+        if (btn16) btn16.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition";
+      }
+    }
+
+    function filtrarPresetCameras(preset) {
+      const cards = document.querySelectorAll('.cam-card');
+      cards.forEach(card => {
+        if (preset === 'todos' || card.getAttribute('data-setor') === preset) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    function capturarSnapshotCamera(nomeCam) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs';
+      toast.innerHTML = '<i class="fa-solid fa-camera text-emerald-400 text-base"></i><div><p class="font-bold">Snapshot Capturado com Sucesso!</p><p class="text-slate-300">Câmera [' + nomeCam + '] arquivada com Hash SHA-256 no GCP Storage.</p></div>';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function dispararAnaliseIA(codigoCam) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-5 right-5 z-50 bg-emerald-950 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-500 flex items-center gap-3 text-xs';
+      toast.innerHTML = '<i class="fa-solid fa-brain text-emerald-400 text-base animate-pulse"></i><div><p class="font-bold">Inferência de IA Executada!</p><p class="text-emerald-200">Câmera [' + codigoCam + ']: Modelos YOLOv8 + InsightFace processados em 16.4ms.</p></div>';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
+
+    function filtrarCardsIA(tipo) {
+      const cards = document.querySelectorAll('.card-evento-ia');
+      cards.forEach(card => {
+        if (tipo === 'todos' || card.getAttribute('data-tipo') === tipo) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      ['todos', 'epi', 'facial', 'placa', 'anomalia'].forEach(t => {
+        const btn = document.getElementById('btn-ia-' + t);
+        if (btn) btn.className = "px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition";
+      });
+      const activeBtn = document.getElementById(tipo === 'todos' ? 'btn-ia-todos' : tipo === 'VIOLACAO_EPI' ? 'btn-ia-epi' : tipo === 'PESSOA_DETECTADA' ? 'btn-ia-facial' : tipo === 'PLACA_VEICULAR' ? 'btn-ia-placa' : 'btn-ia-anomalia');
+      if (activeBtn) activeBtn.className = "px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-xs transition";
+    }
+
+    function abrirLaudoPericial(codigo) {
+      const modal = document.createElement('div');
+      modal.id = 'modal-laudo-ia';
+      modal.className = 'fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+              <h3 class="text-base font-bold text-slate-900">Laudo Pericial de Segurança por IA · ` + codigo + `</h3>
+            </div>
+            <button onclick="document.getElementById('modal-laudo-ia').remove()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+          </div>
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-black">
+            <img src="/assets/ultra/bucha/bucha-annotated.jpg" alt="Evidência" class="w-full h-full object-cover">
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div><strong>Câmera:</strong> CAM-CAN-02 · Canteiro Montagem</div>
+            <div><strong>Setor:</strong> Pavilhão Show Safra MT</div>
+            <div><strong>Colaborador:</strong> Marcos Vinicius de Souza (LXBR-8491)</div>
+            <div><strong>Infração:</strong> NR-12 (Ausência de Óculos de Proteção)</div>
+            <div><strong>Confiança IA:</strong> 98.4% (YOLOv8 Edge)</div>
+            <div><strong>Notificação WhatsApp:</strong> Enviada com Sucesso</div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button onclick="alert('Laudo pericial exportado em PDF com certificado ICP-Brasil!'); document.getElementById('modal-laudo-ia').remove();" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">Baixar Laudo PDF</button>
+            <button onclick="alert('Alerta e evidência fotográfica despachados via WhatsApp para o Encarregado de Segurança!'); document.getElementById('modal-laudo-ia').remove();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Despachar WhatsApp</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function destacarCameraMapa(camCodigo, titulo, sub, status) {
+      const card = document.getElementById('card-detalhes-camera-mapa');
+      const t = document.getElementById('mapa-cam-titulo');
+      const s = document.getElementById('mapa-cam-sub');
+      if (t) t.innerText = camCodigo + ' · ' + titulo;
+      if (s) s.innerText = sub + ' · Status: ' + status;
+      if (card) {
+        card.classList.add('ring-2', 'ring-emerald-500/40');
+        setTimeout(() => card.classList.remove('ring-2', 'ring-emerald-500/40'), 2000);
+      }
+    }
+
+    function iniciarPontoBiometricoUltra() {
+      const btn = document.getElementById('btn-bater-ponto-ultra');
+      const oval = document.getElementById('oval-facial-ponto');
+      const icone = document.getElementById('icone-face-ponto');
+      const txt = document.getElementById('txt-face-ponto');
+      const sub = document.getElementById('sub-face-ponto');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Analisando Face & Liveness...';
+      oval.className = "relative z-10 w-36 h-44 rounded-[50%] border-2 border-emerald-400 bg-emerald-500/20 flex flex-col items-center justify-center p-2 text-center text-white animate-pulse shadow-[0_0_20px_rgba(16,185,129,0.5)]";
+      icone.className = "fa-solid fa-spinner fa-spin text-2xl text-emerald-300 mb-1";
+      txt.innerText = "Liveness 3D OK";
+      sub.innerText = "Calculando embeddings...";
+
+      setTimeout(() => {
+        oval.className = "relative z-10 w-36 h-44 rounded-[50%] border-2 border-emerald-500 bg-emerald-500/30 flex flex-col items-center justify-center p-2 text-center text-white";
+        icone.className = "fa-solid fa-circle-check text-3xl text-emerald-400 mb-1";
+        txt.innerText = "Rodrigo Gonçalves";
+        sub.innerText = "Match 99.8% · Aprovado";
+
+        const nsr = Math.floor(100000 + Math.random() * 900000);
+        const agora = new Date().toLocaleTimeString('pt-BR');
+
+        // Cria o comprovante visual
+        const box = document.getElementById('box-quiosque-ponto');
+        const comprovanteDiv = document.createElement('div');
+        comprovanteDiv.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1.5 mt-3 animate-fade-in';
+        comprovanteDiv.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-emerald-800">
+            <span><i class="fa-solid fa-receipt mr-1"></i> REP-P Portaria 671 MTE</span>
+            <span class="font-mono text-[10px]">NSR #` + nsr + `</span>
+          </div>
+          <div class="text-[11px] text-emerald-900">
+            <strong>Colaborador:</strong> Rodrigo Ribeiro Gonçalves (UISA-0892106)<br>
+            <strong>Horário:</strong> ` + agora + ` · Cerca GPS: Show Safra MT (Dentro do Raio 2.4m)<br>
+            <span class="font-mono text-[9px] text-emerald-700 block truncate mt-1">Hash SHA-256: 8a7f9b2c3d4e5f60123456789abcdef...</span>
+          </div>
+        `;
+        box.appendChild(comprovanteDiv);
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Ponto Registrado com Sucesso!';
+        btn.className = "w-full py-2.5 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2";
+      }, 1800);
+    }
+
+  </script>
   <!-- Font Awesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
@@ -210,113 +396,219 @@
       <!-- Navegação em 4 Macro-Categorias -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scroll text-xs" aria-label="Menu Lateral">
         
-        <!-- MACRO-CATEGORIA 1: FINANCEIRO & CONTRATOS -->
-        <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-fin')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-wallet mr-1.5 text-slate-400"></i> Financeiro & Contratos</span>
-            <i id="seta-sec-fin" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
-          </button>
-          <div id="sec-fin" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('faturas')" id="link-faturas" class="menu-item-active flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-emerald-600"></i> Faturas & Boletos
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-100 text-amber-800">1 pendente</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('extrato')" id="link-extrato" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i> Extrato & Recibos
-              </span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('contratos')" id="link-contratos" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-file-signature w-4 text-center text-slate-400"></i> Contratos de Estande
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Digital</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('fiscal')" id="link-fiscal" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i> Quitação & NFS-e
-              </span>
-            </a>
-          </div>
-        </div>
+                <!-- ============================================================== -->
+        <!-- OITO MÓDULOS INTEGRADOS DO ECOSSISTEMA LAUX ONE                -->
+        <!-- ============================================================== -->
 
-        <!-- MACRO-CATEGORIA 2: ESTANDES & MONTAGEM -->
+        <!-- 1. COMERCIAL & PAVILHÃO -->
         <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-est')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-cubes mr-1.5 text-slate-400"></i> Estandes & Montagem</span>
-            <i id="seta-sec-est" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          <button onclick="alternarSecao('sec-comercial')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-map-location-dot mr-1.5 text-emerald-600"></i> 1. Comercial & Pavilhão</span>
+            <i id="seta-sec-comercial" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
-          <div id="sec-est" class="space-y-0.5 pt-0.5">
+          <div id="sec-comercial" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('planta')" id="link-planta" class="menu-item-active flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-vector-square w-4 text-center text-emerald-600"></i> Planta Lotes Show Safra
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-100 text-emerald-800">Lote ILHA-01</span>
+            </a>
             <a href="javascript:void(0)" onclick="navegar('lxbr_estande')" id="link-lxbr_estande" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-cube w-4 text-center text-slate-400"></i> Estande Especial LX BR
+                <i class="fa-solid fa-cubes w-4 text-center text-slate-400"></i> Estande LX BR (72 m²)
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-sky-50 text-sky-700">72m²</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('vistorias')" id="link-vistorias" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-clipboard-check w-4 text-center text-slate-400"></i> Vistorias de Pavilhão
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Checklist</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('estandefacil')" id="link-estandefacil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i> Reserva Estande Fácil
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-700">Modular</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">5 Fases</span>
             </a>
           </div>
         </div>
 
-        <!-- MACRO-CATEGORIA 3: HUB EV & GESTÃO -->
+        <!-- 2. ESTANDE FÁCIL -->
         <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-hub')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-map-location-dot mr-1.5 text-slate-400"></i> Hub EV & Gestão</span>
-            <i id="seta-sec-hub" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          <button onclick="alternarSecao('sec-estandefacil')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-store mr-1.5 text-amber-500"></i> 2. Estande Fácil</span>
+            <i id="seta-sec-estandefacil" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
-          <div id="sec-hub" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('planta')" id="link-planta" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+          <div id="sec-estandefacil" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('estandefacil')" id="link-estandefacil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-vector-square w-4 text-center text-slate-400"></i> Planta Comercial Lotes
+                <i class="fa-solid fa-sliders w-4 text-center text-amber-500"></i> Simulador Modular Online
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">Interativa</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-700">ESG</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 3. ULTRA IA, CÂMERAS & WHATSAPP (MIGRADO ULTRA) -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-ultra')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-video mr-1.5 text-emerald-600"></i> 3. Ultra IA & Câmeras RTSP</span>
+            <i id="seta-sec-ultra" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-ultra" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('cameras')" id="link-cameras" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-video w-4 text-center text-emerald-600"></i> Multi-Camera Live View
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">16 Canais</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('vision_ai')" id="link-vision_ai" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-brain w-4 text-center text-emerald-600"></i> Detecção IA & EPIs
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-800">NR-10/12/35</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('camera_map')" id="link-camera_map" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-map-location-dot w-4 text-center text-slate-400"></i> Mapa de Câmeras (F.O.V.)
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">Planta</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('os')" id="link-os" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-500"></i> O.S. & Alertas WhatsApp
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">Cloud API</span>
             </a>
             <a href="javascript:void(0)" onclick="navegar('credenciamento')" id="link-credenciamento" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
                 <i class="fa-solid fa-qrcode w-4 text-center text-slate-400"></i> Credenciamento QR
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">4 Staff</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('os')" id="link-os" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-bolt w-4 text-center text-slate-400"></i> Ordens de Serviço (O.S.)
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">2 Abertas</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">4 Staff</span>
             </a>
           </div>
         </div>
 
-        <!-- MACRO-CATEGORIA 4: ATENDIMENTO & CONTA -->
+        <!-- 4. CONTRATOS & ENGENHARIA -->
         <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-atend')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-gear mr-1.5 text-slate-400"></i> Atendimento & Conta</span>
-            <i id="seta-sec-atend" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          <button onclick="alternarSecao('sec-contratos')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-file-signature mr-1.5 text-sky-500"></i> 4. Contratos & ART</span>
+            <i id="seta-sec-contratos" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
-          <div id="sec-atend" class="space-y-0.5 pt-0.5">
+          <div id="sec-contratos" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('contratos')" id="link-contratos" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-signature w-4 text-center text-sky-500"></i> Contratos Digitais
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-sky-50 text-sky-700">ART CREA</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 5. ACADEMIA DO EXPOSITOR -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-academia')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-graduation-cap mr-1.5 text-indigo-500"></i> 5. Academia</span>
+            <i id="seta-sec-academia" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-academia" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('academia')" id="link-academia" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-book-open w-4 text-center text-indigo-500"></i> Manuais & Treinamento
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-indigo-50 text-indigo-700">4 Módulos</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 6. AGÊNCIA COM IA -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-agencia')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-brain mr-1.5 text-purple-600"></i> 6. Agência Laux IA</span>
+            <i id="seta-sec-agencia" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-agencia" class="space-y-0.5 pt-0.5">
             <a href="javascript:void(0)" onclick="navegar('agencia_ia')" id="link-agencia_ia" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-brain w-4 text-center text-purple-600"></i> Agência Laux IA
+                <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-purple-600"></i> Claude Opus 5.5
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-purple-50 text-purple-700">Claude 5.5</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-purple-50 text-purple-700">IA Ativa</span>
             </a>
-            <a href="javascript:void(0)" onclick="abrirModalLogin()" id="link-perfil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+          </div>
+        </div>
+
+                <!-- ANALÍTICAS & SEGURANÇA OPERACIONAL (MIGRADO ULTRA) -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-analiticas')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-chart-line mr-1.5 text-sky-600"></i> Analíticas & Segurança</span>
+            <i id="seta-sec-analiticas" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-analiticas" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('analiticas')" id="link-analiticas" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i> Meu Acesso · Laux ID
+                <i class="fa-solid fa-chart-line w-4 text-center text-sky-600"></i> Painel Analítico & IA
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-sky-50 text-sky-700">Real-time</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('heatmap')" id="link-heatmap" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-fire w-4 text-center text-amber-500"></i> Heatmap de Circulação
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-amber-50 text-amber-700">7 Dias</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 7. PONTO & VISTORIAS -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-ponto')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-fingerprint mr-1.5 text-teal-600"></i> 7. PontoClick Ultra REP-P</span>
+            <i id="seta-sec-ponto" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-ponto" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('ponto')" id="link-ponto" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-fingerprint w-4 text-center text-teal-600"></i> Ponto Biométrico & Face
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-teal-50 text-teal-700">Portaria 671</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('vistorias')" id="link-vistorias" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-clipboard-check w-4 text-center text-slate-400"></i> Vistorias Touch
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">Checklist</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- 8. ERP & FINANCEIRO MASTER -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-erp')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-chart-pie mr-1.5 text-rose-500"></i> 8. ERP Completo</span>
+            <i id="seta-sec-erp" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-erp" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('erp')" id="link-erp" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-briefcase w-4 text-center text-rose-500"></i> Painel ERP & Finanças
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-rose-50 text-rose-700">R$ 4.9M</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('planta')" id="link-faturas" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-slate-400"></i> Faturas & Pix Sicredi
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Baixa 3s</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('fiscal')" id="link-fiscal" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i> NFS-e & Quitação Fiscal
+              </span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('extrato')" id="link-extrato" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-coins w-4 text-center text-slate-400"></i> Extrato & Recibos
               </span>
             </a>
           </div>
+        </div>
+
+        <div class="pt-2">
+          <a href="javascript:void(0)" onclick="abrirModalLogin()" id="link-perfil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+            <span class="flex items-center gap-2.5">
+              <i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i> Trocar Perfil / Laux ID
+            </span>
+            <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-slate-100 text-slate-700">Admin</span>
+          </a>
         </div>
 
       </nav>
@@ -397,7 +689,7 @@
         <!-- =================================================================== -->
         <!-- ABA 1: FATURAS & BOLETOS (DETALHE FINANCEIRO COMPLETO)              -->
         <!-- =================================================================== -->
-        <section id="aba-faturas" class="space-y-6">
+        <section id="aba-faturas" class="hidden space-y-6">
           
           <!-- 4 Métricas Financeiras Limpas -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -842,7 +1134,7 @@
         <!-- =================================================================== -->
         <!-- ABA 5: HUB EV - PLANTA COMERCIAL INTERATIVA DE LOTES               -->
         <!-- =================================================================== -->
-        <section id="aba-planta" class="hidden space-y-6">
+        <section id="aba-planta" class="space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
               <div>
@@ -1352,6 +1644,26 @@
         <!-- ABA: ORDENS DE SERVIÇO (HUB EV OPERACIONAL DE PAVILHÃO)             -->
         <!-- =================================================================== -->
         <section id="aba-os" class="hidden space-y-6">
+          <!-- Card Destaque Ultra WhatsApp -->
+          <div class="rounded-2xl border border-emerald-200 bg-linear-to-r from-emerald-50/80 via-white to-emerald-50/30 p-5 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+                  <i class="fa-brands fa-whatsapp text-emerald-600 text-xs"></i> Ultra com WhatsApp · Cloud API
+                </div>
+                <h2 class="text-base font-bold text-slate-900">Central de Chamados Técnicos & Alertas WhatsApp</h2>
+                <p class="text-xs text-slate-600 mt-0.5 max-w-xl">
+                  Notificações operacionais instantâneas enviadas aos técnicos de elétrica, montagem e expositores via WhatsApp Oficial com confirmação de leitura em tempo real.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="alert('Disparo de teste WhatsApp: &quot;Olá Marcos, nova O.S. de Elétrica Trifásica 30kVA aberta no Lote ILHA-01. Prioridade Máxima.&quot; enviado com sucesso via WhatsApp Cloud API!');" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
+                  <i class="fa-brands fa-whatsapp text-sm"></i> Simular Alerta WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
               <div>
@@ -1546,14 +1858,1554 @@
 
       </div>
 
+    
+      
+      <!-- ======================================================================= -->
+      <!-- ABA: MULTI-CAMERA LIVE VIEW (ULTRA RTSP STREAMING)                     -->
+      <!-- ======================================================================= -->
+      <section id="aba-cameras" class="hidden space-y-6">
+        <!-- Topo com Status do Worker e Controles de Grid -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Worker RTSP Ativo · Pipeline de Vídeo GCP (240 FPS)
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Multi-Camera Live View · Pavilhão & Canteiro Show Safra</h2>
+              <p class="text-xs text-slate-500 mt-0.5 max-w-2xl leading-relaxed">
+                Monitoramento contínuo em tempo real com streams RTSP de baixa latência (&lt; 20ms) e detecção de pessoas, EPIs e veículos diretamente na borda.
+              </p>
+            </div>
+
+            <!-- Controles Interativos de Layout e Visualização -->
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="alternarOverlayBoxes()" id="btn-toggle-boxes" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-2">
+                <i class="fa-solid fa-draw-polygon text-emerald-600"></i>
+                <span id="lbl-boxes">Overlay IA: Ativo</span>
+              </button>
+
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button onclick="mudarLayoutCameras(1)" id="btn-grid-1" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">1x1 Foco</button>
+                <button onclick="mudarLayoutCameras(4)" id="btn-grid-4" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-emerald-800 shadow-2xs transition">2x2 Quad</button>
+                <button onclick="mudarLayoutCameras(9)" id="btn-grid-9" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">3x3 Grid</button>
+                <button onclick="mudarLayoutCameras(16)" id="btn-grid-16" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">4x4 Wall</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtros de Preset de Setores -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 overflow-x-auto text-xs pb-1">
+            <span class="text-slate-400 font-bold uppercase text-[10px] mr-1">Presets:</span>
+            <button onclick="filtrarPresetCameras('todos')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold transition">Todas as Câmeras (8)</button>
+            <button onclick="filtrarPresetCameras('pavilhao')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">Pavilhão & Ilha-01</button>
+            <button onclick="filtrarPresetCameras('canteiro')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">Canteiro de Obras</button>
+            <button onclick="filtrarPresetCameras('docas')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">Portaria & Docas LPR</button>
+            <button onclick="filtrarPresetCameras('eletrica')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">Subestação 30 kVA</button>
+          </div>
+        </div>
+
+        <!-- Grade de Vídeos Multi-Camera -->
+        <div id="grid-cameras-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- CÂMERA 1: Pavilhão Central ILHA-01 -->
+          <div class="cam-card group bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md flex flex-col justify-between" data-setor="pavilhao">
+            <div class="relative aspect-video w-full bg-slate-900 overflow-hidden">
+              <img src="/assets/ultra/plant/planta_uisa_tech.webp" alt="Pavilhão Central" class="w-full h-full object-cover opacity-90 group-hover:scale-102 transition duration-500">
+              
+              <!-- Bounding Box Overlay IA -->
+              <div class="overlay-ia-box absolute top-[22%] left-[28%] w-[26%] h-[56%] border-2 border-emerald-400 bg-emerald-500/10 rounded-sm pointer-events-none">
+                <span class="absolute -top-5 left-0 px-1 py-0.2 bg-emerald-600 text-white font-mono text-[9px] rounded font-bold">
+                  Rodrigo Gonçalves · 99.8% · EPI OK
+                </span>
+              </div>
+              <div class="overlay-ia-box absolute top-[28%] right-[25%] w-[22%] h-[50%] border-2 border-emerald-400 bg-emerald-500/10 rounded-sm pointer-events-none">
+                <span class="absolute -top-5 left-0 px-1 py-0.2 bg-emerald-600 text-white font-mono text-[9px] rounded font-bold">
+                  Staff LX BR · 98.9% · EPI OK
+                </span>
+              </div>
+
+              <!-- Badges de Status -->
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white flex items-center gap-1 shadow-xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> EM ANÁLISE (30 FPS)
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-black/70 text-slate-300 font-mono text-[10px] backdrop-blur-xs">1080p FHD · 16ms</span>
+              </div>
+
+              <!-- Ações Rápidas Flutuantes -->
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button onclick="capturarSnapshotCamera('CAM-PAV-01 · Lote ILHA-01')" title="Capturar Foto com Hash" class="w-8 h-8 rounded-lg bg-black/70 hover:bg-emerald-600 text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                </button>
+                <button onclick="dispararAnaliseIA('CAM-PAV-01')" title="Inferência Manual YOLOv8" class="w-8 h-8 rounded-lg bg-black/70 hover:bg-emerald-600 text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-brain text-xs"></i>
+                </button>
+              </div>
+
+              <!-- Rodapé da Câmera -->
+              <div class="absolute bottom-0 inset-x-0 px-3 py-1 bg-emerald-950/80 text-emerald-200 text-[11px] font-medium backdrop-blur-xs flex items-center justify-between border-t border-emerald-800">
+                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-circle-check text-emerald-400"></i> Lote ILHA-01 (150 m²) · Carga 30 kVA ART Homologada</span>
+                <span class="font-mono text-[10px] shrink-0">6 pessoas</span>
+              </div>
+            </div>
+            <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <h4 class="font-bold text-white truncate text-xs">Pavilhão Central · Lote ILHA-01</h4>
+                <p class="text-[10px] text-slate-400">Setor Corporativo Norte · rtsp://stream.lauxone.com/pav-01</p>
+              </div>
+              <span class="text-[10px] font-mono text-slate-500 font-bold shrink-0">CAM-01</span>
+            </div>
+          </div>
+
+          <!-- CÂMERA 2: Canteiro de Montagem Estrutural (ALERTA EPI) -->
+          <div class="cam-card group bg-slate-950 rounded-2xl overflow-hidden border border-rose-900/60 shadow-md flex flex-col justify-between" data-setor="canteiro">
+            <div class="relative aspect-video w-full bg-slate-900 overflow-hidden">
+              <img src="/assets/ultra/bucha/bucha-annotated.jpg" alt="Canteiro de Montagem" class="w-full h-full object-cover opacity-90 group-hover:scale-102 transition duration-500">
+              
+              <!-- Bounding Box Alerta EPI -->
+              <div class="overlay-ia-box absolute top-[20%] left-[32%] w-[32%] h-[60%] border-2 border-rose-500 bg-rose-500/15 rounded-sm pointer-events-none animate-pulse">
+                <span class="absolute -top-5 left-0 px-1 py-0.2 bg-rose-600 text-white font-mono text-[9px] rounded font-bold">
+                  ALERTA: Óculos Ausente (NR-12)
+                </span>
+              </div>
+
+              <!-- Badges de Status -->
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-600 text-white flex items-center gap-1 shadow-xs">
+                  <i class="fa-solid fa-triangle-exclamation"></i> ALERTA EPI (30 FPS)
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-black/70 text-slate-300 font-mono text-[10px] backdrop-blur-xs">1080p FHD · 19ms</span>
+              </div>
+
+              <!-- Ações Rápidas Flutuantes -->
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button onclick="capturarSnapshotCamera('CAM-CAN-02 · Canteiro Montagem')" title="Capturar Foto com Hash" class="w-8 h-8 rounded-lg bg-black/70 hover:bg-emerald-600 text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                </button>
+                <button onclick="abrirLaudoPericial('OC-2027-0841')" title="Ver Laudo de Infração" class="w-8 h-8 rounded-lg bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-file-shield text-xs"></i>
+                </button>
+              </div>
+
+              <!-- Rodapé da Câmera -->
+              <div class="absolute bottom-0 inset-x-0 px-3 py-1 bg-rose-950/90 text-rose-200 text-[11px] font-medium backdrop-blur-xs flex items-center justify-between border-t border-rose-800">
+                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-bell text-rose-400"></i> Marcos Silva sem óculos no corte de perfis · Notificado WhatsApp</span>
+                <span class="font-mono text-[10px] shrink-0">4 operadores</span>
+              </div>
+            </div>
+            <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <h4 class="font-bold text-white truncate text-xs">Canteiro de Montagem & Tablado</h4>
+                <p class="text-[10px] text-slate-400">Área Técnica · rtsp://stream.lauxone.com/can-02</p>
+              </div>
+              <span class="text-[10px] font-mono text-rose-400 font-bold shrink-0">CAM-02</span>
+            </div>
+          </div>
+
+          <!-- CÂMERA 3: Portaria & Docas LPR -->
+          <div class="cam-card group bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md flex flex-col justify-between" data-setor="docas">
+            <div class="relative aspect-video w-full bg-slate-900 overflow-hidden">
+              <img src="/assets/ultra/plant/planta_uisa_satelite.webp" alt="Portaria & Docas" class="w-full h-full object-cover opacity-90 group-hover:scale-102 transition duration-500">
+              
+              <!-- Bounding Box Placa LPR -->
+              <div class="overlay-ia-box absolute bottom-[25%] left-[24%] w-[48%] h-[32%] border-2 border-sky-400 bg-sky-500/10 rounded-sm pointer-events-none">
+                <span class="absolute -top-5 left-0 px-1 py-0.2 bg-sky-600 text-white font-mono text-[9px] rounded font-bold">
+                  LPR: RZA-4D92 · AUTORIZADO (99.5%)
+                </span>
+              </div>
+
+              <!-- Badges de Status -->
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-sky-600 text-white flex items-center gap-1 shadow-xs">
+                  <i class="fa-solid fa-truck"></i> LPR VEICULAR (30 FPS)
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-black/70 text-slate-300 font-mono text-[10px] backdrop-blur-xs">4K UHD · 22ms</span>
+              </div>
+
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button onclick="capturarSnapshotCamera('CAM-DOC-03 · Portaria Docas')" title="Capturar Foto com Hash" class="w-8 h-8 rounded-lg bg-black/70 hover:bg-emerald-600 text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                </button>
+              </div>
+
+              <div class="absolute bottom-0 inset-x-0 px-3 py-1 bg-sky-950/80 text-sky-200 text-[11px] font-medium backdrop-blur-xs flex items-center justify-between border-t border-sky-800">
+                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-check text-sky-400"></i> Carreta Scania RZA-4D92 com 150m² de tablados liberada</span>
+                <span class="font-mono text-[10px] shrink-0">Manifesto OK</span>
+              </div>
+            </div>
+            <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <h4 class="font-bold text-white truncate text-xs">Portaria Principal & Docas Logísticas</h4>
+                <p class="text-[10px] text-slate-400">Controle Acesso · rtsp://stream.lauxone.com/doc-03</p>
+              </div>
+              <span class="text-[10px] font-mono text-slate-500 font-bold shrink-0">CAM-03</span>
+            </div>
+          </div>
+
+          <!-- CÂMERA 4: Subestação Elétrica 30 kVA -->
+          <div class="cam-card group bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md flex flex-col justify-between" data-setor="eletrica">
+            <div class="relative aspect-video w-full bg-slate-900 overflow-hidden">
+              <img src="/assets/ultra/plant/planta_uisa_hybrid.webp" alt="Subestação Elétrica" class="w-full h-full object-cover opacity-90 group-hover:scale-102 transition duration-500">
+              
+              <div class="overlay-ia-box absolute top-[25%] left-[38%] w-[25%] h-[55%] border-2 border-emerald-400 bg-emerald-500/10 rounded-sm pointer-events-none">
+                <span class="absolute -top-5 left-0 px-1 py-0.2 bg-emerald-600 text-white font-mono text-[9px] rounded font-bold">
+                  Carlos Eduardo (Eletricista) · NR-10 OK
+                </span>
+              </div>
+
+              <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white flex items-center gap-1 shadow-xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> EM ANÁLISE (30 FPS)
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-black/70 text-slate-300 font-mono text-[10px] backdrop-blur-xs">1080p FHD · 14ms</span>
+              </div>
+
+              <div class="absolute top-2.5 right-2.5 flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition">
+                <button onclick="capturarSnapshotCamera('CAM-SUB-04 · Subestação')" title="Capturar Foto com Hash" class="w-8 h-8 rounded-lg bg-black/70 hover:bg-emerald-600 text-white flex items-center justify-center transition">
+                  <i class="fa-solid fa-camera text-xs"></i>
+                </button>
+              </div>
+
+              <div class="absolute bottom-0 inset-x-0 px-3 py-1 bg-emerald-950/80 text-emerald-200 text-[11px] font-medium backdrop-blur-xs flex items-center justify-between border-t border-emerald-800">
+                <span class="flex items-center gap-1.5 truncate"><i class="fa-solid fa-bolt text-emerald-400"></i> Carga Atual: 21 kVA trifásico · Barramentos em 34°C (Normal)</span>
+                <span class="font-mono text-[10px] shrink-0">ART CREA OK</span>
+              </div>
+            </div>
+            <div class="p-3 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs">
+              <div class="min-w-0">
+                <h4 class="font-bold text-white truncate text-xs">Subestação Elétrica 30 kVA & Gerador</h4>
+                <p class="text-[10px] text-slate-400">Infraestrutura · rtsp://stream.lauxone.com/sub-04</p>
+              </div>
+              <span class="text-[10px] font-mono text-slate-500 font-bold shrink-0">CAM-04</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela do Inventário Completo de Câmeras RTSP -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Inventário de Câmeras RTSP Conectadas</h3>
+              <p class="text-xs text-slate-500">Credenciais criptografadas via Secret Resolver no Google Cloud Secret Manager</p>
+            </div>
+            <button onclick="alert('Teste de Handshake RTSP executado em todas as 8 câmeras. Latência média: 17.8ms. Nenhuma perda de pacotes.');" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate text-emerald-600"></i> Testar Conectividade Geral
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-100 text-[10px] uppercase font-bold text-slate-400">
+                  <th class="py-2.5">Código</th>
+                  <th class="py-2.5">Nome / Setor</th>
+                  <th class="py-2.5">URL RTSP Mascarada</th>
+                  <th class="py-2.5 text-center">Resolução / FPS</th>
+                  <th class="py-2.5 text-center">Latência</th>
+                  <th class="py-2.5 text-center">Detecções IA</th>
+                  <th class="py-2.5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 font-mono font-bold text-slate-900">CAM-PAV-01</td>
+                  <td class="py-3">
+                    <strong class="text-slate-800 block">Pavilhão Central · Lote ILHA-01</strong>
+                    <span class="text-[10px] text-slate-400">Setor Corporativo Norte</span>
+                  </td>
+                  <td class="py-3 font-mono text-[11px] text-slate-500">rtsp://admin:****@10.0.1.11:554/live</td>
+                  <td class="py-3 text-center font-mono">1080p @ 30 FPS</td>
+                  <td class="py-3 text-center font-mono text-emerald-700 font-bold">16 ms</td>
+                  <td class="py-3 text-center">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px] mr-1">Facial</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px]">EPI</span>
+                  </td>
+                  <td class="py-3 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">ONLINE</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 font-mono font-bold text-slate-900">CAM-CAN-02</td>
+                  <td class="py-3">
+                    <strong class="text-slate-800 block">Canteiro de Montagem Estrutural</strong>
+                    <span class="text-[10px] text-slate-400">Área Técnica Show Safra</span>
+                  </td>
+                  <td class="py-3 font-mono text-[11px] text-slate-500">rtsp://admin:****@10.0.1.12:554/live</td>
+                  <td class="py-3 text-center font-mono">1080p @ 30 FPS</td>
+                  <td class="py-3 text-center font-mono text-emerald-700 font-bold">19 ms</td>
+                  <td class="py-3 text-center">
+                    <span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 font-semibold text-[10px] mr-1">EPI NR-12</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px]">Facial</span>
+                  </td>
+                  <td class="py-3 text-right"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">ALERTA EPI</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 font-mono font-bold text-slate-900">CAM-DOC-03</td>
+                  <td class="py-3">
+                    <strong class="text-slate-800 block">Portaria Principal & Doca Sul</strong>
+                    <span class="text-[10px] text-slate-400">Controle Acesso Pesados</span>
+                  </td>
+                  <td class="py-3 font-mono text-[11px] text-slate-500">rtsp://admin:****@10.0.1.13:554/live</td>
+                  <td class="py-3 text-center font-mono">4K UHD @ 30 FPS</td>
+                  <td class="py-3 text-center font-mono text-emerald-700 font-bold">22 ms</td>
+                  <td class="py-3 text-center">
+                    <span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-800 font-semibold text-[10px] mr-1">LPR Placas</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px]">EPI</span>
+                  </td>
+                  <td class="py-3 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">ONLINE</span></td>
+                </tr>
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 font-mono font-bold text-slate-900">CAM-SUB-04</td>
+                  <td class="py-3">
+                    <strong class="text-slate-800 block">Subestação Elétrica 30 kVA</strong>
+                    <span class="text-[10px] text-slate-400">Infraestrutura Técnica</span>
+                  </td>
+                  <td class="py-3 font-mono text-[11px] text-slate-500">rtsp://admin:****@10.0.1.14:554/live</td>
+                  <td class="py-3 text-center font-mono">1080p @ 30 FPS</td>
+                  <td class="py-3 text-center font-mono text-emerald-700 font-bold">14 ms</td>
+                  <td class="py-3 text-center">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px] mr-1">NR-10</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 font-semibold text-[10px]">Térmico</span>
+                  </td>
+                  <td class="py-3 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">ONLINE</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================= -->
+      <!-- ABA: DETECÇÃO AVANÇADA POR IA & AUDITORIA DE EPIS                      -->
+      <!-- ======================================================================= -->
+      <section id="aba-vision_ai" class="hidden space-y-6">
+        <!-- Banner Superior -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <i class="fa-solid fa-brain text-emerald-600"></i>
+                Motor YOLOv8 + InsightFace + CompreFace Edge
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Detecção Avançada de IA & Auditoria de EPIs (NR-10/12/35)</h2>
+              <p class="text-xs text-slate-500 mt-0.5 max-w-2xl leading-relaxed">
+                Auditoria automatizada de segurança do trabalho com reconhecimento de pessoas, aferição contínua de capacetes, coletes, óculos e botinas, leitura LPR e alertas WhatsApp.
+              </p>
+            </div>
+
+            <!-- Filtros de Tipo de Ocorrência -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="filtrarCardsIA('todos')" id="btn-ia-todos" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-xs transition">Todos (34)</button>
+              <button onclick="filtrarCardsIA('VIOLACAO_EPI')" id="btn-ia-epi" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Violações EPI (5)</button>
+              <button onclick="filtrarCardsIA('PESSOA_DETECTADA')" id="btn-ia-facial" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Reconhecimento Facial (22)</button>
+              <button onclick="filtrarCardsIA('PLACA_VEICULAR')" id="btn-ia-placa" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Placas LPR (6)</button>
+              <button onclick="filtrarCardsIA('OBSTRUCAO_OPERACIONAL')" id="btn-ia-anomalia" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Obstrução / Bucha (1)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid de Ocorrências e Scanner Anatômico de EPIs -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Ocorrências em Tempo Real (2 Colunas) -->
+          <div class="lg:col-span-2 space-y-4">
+            <!-- Evento 1: Violação de EPI -->
+            <div class="card-evento-ia bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-slate-300 transition" data-tipo="VIOLACAO_EPI">
+              <div class="flex flex-col sm:flex-row gap-4">
+                <div class="sm:w-48 shrink-0 aspect-4/3 rounded-xl overflow-hidden bg-slate-950 relative border border-slate-200">
+                  <img src="/assets/ultra/bucha/bucha-annotated.jpg" alt="Violação de EPI" class="w-full h-full object-cover">
+                  <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-white font-mono text-[9px] font-bold">Confiança: 98.4%</span>
+                </div>
+                <div class="flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 flex items-center gap-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i> ALERTA · VIOLAÇÃO DE EPI
+                      </span>
+                      <span class="text-[11px] text-slate-400 font-mono">Há 4 min</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 mt-2">Operador sem óculos de proteção durante corte de perfis de alumínio (NR-12)</h3>
+                    <div class="mt-2 text-xs text-slate-600 space-y-1">
+                      <div><strong class="text-slate-800">Câmera:</strong> CAM-CAN-02 · Canteiro de Montagem Estrutural</div>
+                      <div><strong class="text-slate-800">Operador:</strong> Marcos Vinicius de Souza (Matrícula: LXBR-8491)</div>
+                      <div class="flex items-center gap-2 pt-1">
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">Capacete OK</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">Colete OK</span>
+                        <span class="text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200">ÓCULOS AUSENTE</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">Botina OK</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] font-mono text-slate-400">OC-2027-0841 · Hash: 9f8e...3210</span>
+                    <button onclick="abrirLaudoPericial('OC-2027-0841')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition flex items-center gap-1.5">
+                      <i class="fa-solid fa-file-shield text-xs"></i> Ver Laudo Pericial Completo
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Evento 2: Reconhecimento Facial Homologado -->
+            <div class="card-evento-ia bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-slate-300 transition" data-tipo="PESSOA_DETECTADA">
+              <div class="flex flex-col sm:flex-row gap-4">
+                <div class="sm:w-48 shrink-0 aspect-4/3 rounded-xl overflow-hidden bg-slate-950 relative border border-slate-200">
+                  <img src="/assets/ultra/bucha/step1-normal.jpg" alt="Reconhecimento Facial" class="w-full h-full object-cover">
+                  <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-emerald-300 font-mono text-[9px] font-bold">Match: 99.8%</span>
+                </div>
+                <div class="flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check"></i> IDENTIFICAÇÃO HOMOLOGADA
+                      </span>
+                      <span class="text-[11px] text-slate-400 font-mono">Há 15 min</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 mt-2">Engenheiro Coordenador UISA / LX BR identificado no Lote ILHA-01 (150 m²)</h3>
+                    <div class="mt-2 text-xs text-slate-600 space-y-1">
+                      <div><strong class="text-slate-800">Câmera:</strong> CAM-PAV-01 · Pavilhão Central Norte</div>
+                      <div><strong class="text-slate-800">Colaborador:</strong> Rodrigo Ribeiro Gonçalves (Matrícula: UISA-0892106)</div>
+                      <div><strong class="text-slate-800">Liveness Test:</strong> Prova de vida anti-spoofing aprovada em 3D</div>
+                    </div>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] font-mono text-slate-400">OC-2027-0840</span>
+                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Acesso Liberado Total</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Evento 3: Placa Veicular LPR -->
+            <div class="card-evento-ia bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-slate-300 transition" data-tipo="PLACA_VEICULAR">
+              <div class="flex flex-col sm:flex-row gap-4">
+                <div class="sm:w-48 shrink-0 aspect-4/3 rounded-xl overflow-hidden bg-slate-950 relative border border-slate-200">
+                  <img src="/assets/ultra/plant/planta_uisa_tech.webp" alt="LPR Placa" class="w-full h-full object-cover">
+                  <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/75 text-sky-300 font-mono text-[9px] font-bold">LPR: 99.5%</span>
+                </div>
+                <div class="flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-100 text-sky-800 flex items-center gap-1">
+                        <i class="fa-solid fa-truck"></i> RECONHECIMENTO LPR AUTORIZADO
+                      </span>
+                      <span class="text-[11px] text-slate-400 font-mono">Há 32 min</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-900 mt-2">Carreta Scania placa RZA-4D92 liberada com carga de tablados homologada</h3>
+                    <div class="mt-2 text-xs text-slate-600 space-y-1">
+                      <div><strong class="text-slate-800">Câmera:</strong> CAM-DOC-03 · Portaria Principal & Docas Sul</div>
+                      <div><strong class="text-slate-800">Transportadora:</strong> TransLaux Logística MT (Manifesto: SAFRA-091)</div>
+                      <div><strong class="text-slate-800">Doca Destino:</strong> Doca 02 - Descarga Ilha Corporativa</div>
+                    </div>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] font-mono text-slate-400">OC-2027-0839</span>
+                    <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">Entrada Registrada</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna 3: Scanner de EPIs ao Vivo & Integração WhatsApp -->
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Conformidade EPI por Setor</span>
+                <span class="text-xs font-bold text-emerald-700 font-mono bg-emerald-50 px-2 py-0.5 rounded">Média: 98.4%</span>
+              </div>
+
+              <div class="mt-4 space-y-3.5 text-xs">
+                <div>
+                  <div class="flex justify-between font-medium">
+                    <span class="text-slate-700">Capacete com Jugular (NR-35)</span>
+                    <strong class="text-emerald-700 font-mono">99.2%</strong>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full" style="width: 99.2%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-medium">
+                    <span class="text-slate-700">Colete Refletivo Classe 2</span>
+                    <strong class="text-emerald-700 font-mono">98.7%</strong>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full" style="width: 98.7%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-medium">
+                    <span class="text-slate-700">Botinas com Bico de Aço</span>
+                    <strong class="text-emerald-700 font-mono">99.5%</strong>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full" style="width: 99.5%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-medium">
+                    <span class="text-slate-700">Óculos de Proteção Contra Impacto</span>
+                    <strong class="text-amber-700 font-mono">96.1%</strong>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-amber-500 h-full rounded-full" style="width: 96.1%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between font-medium">
+                    <span class="text-slate-700">Protetor Auricular de Inserção</span>
+                    <strong class="text-emerald-700 font-mono">98.9%</strong>
+                  </div>
+                  <div class="w-full bg-slate-100 h-2 rounded-full mt-1 overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full" style="width: 98.9%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Alerta de Automação WhatsApp -->
+              <div class="mt-5 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 space-y-2">
+                <div class="flex items-center gap-2 font-bold text-emerald-800">
+                  <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i> Notificações WhatsApp WAHA
+                </div>
+                <p class="text-[11px] text-emerald-900 leading-relaxed">
+                  As ocorrências com severidade <strong>ALERTA</strong> ou <strong>CRÍTICA</strong> disparam despachos automáticos para o grupo do WhatsApp da Segurança do Trabalho com a foto anotada em anexo.
+                </p>
+                <button onclick="alert('Teste de despacho disparado: Foto de infração enviada ao grupo [Segurança Canteiro Show Safra] via WhatsApp Cloud API.');" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">
+                  Testar Despacho WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================= -->
+      <!-- ABA: MAPA INTERATIVO DE CÂMERAS & CONES DE VISÃO (CAMERA MAP V58)      -->
+      <!-- ======================================================================= -->
+      <section id="aba-camera_map" class="hidden space-y-6">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <i class="fa-solid fa-map-location-dot text-emerald-600"></i>
+                Camera Map V58 · Cobertura Espacial em Planta Baixa
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Mapa de Câmeras & Cones de Visão (F.O.V.)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Posicionamento geográfico das câmeras RTSP sobre a planta técnica do Pavilhão Show Safra MT.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs border border-emerald-200 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> 8 Câmeras com Cobertura 100%
+              </span>
+            </div>
+          </div>
+
+          <!-- Mapa Visual Interativo -->
+          <div class="mt-6 relative w-full aspect-16/9 max-h-[540px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
+            <img src="/assets/ultra/plant/planta_uisa_tech.webp" alt="Planta Baixa com Câmeras" class="w-full h-full object-contain opacity-80">
+
+            <!-- PIN CÂMERA 1: Pavilhão Central ILHA-01 -->
+            <button onclick="destacarCameraMapa('CAM-01', 'Pavilhão Central · Lote ILHA-01', '1080p · 16ms · 6 pessoas', 'EPIs 100% OK')" class="absolute top-[42%] left-[38.5%] -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-10">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg border-2 border-white group-hover:scale-125 transition">
+                <i class="fa-solid fa-video text-xs"></i>
+              </div>
+              <!-- Cone de Visão Simulado -->
+              <div class="absolute -top-12 -left-8 w-24 h-24 bg-emerald-500/20 clip-cone pointer-events-none rounded-full"></div>
+              <span class="absolute top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono whitespace-nowrap shadow font-bold">
+                CAM-01 · Ilha-01
+              </span>
+            </button>
+
+            <!-- PIN CÂMERA 2: Canteiro de Montagem -->
+            <button onclick="destacarCameraMapa('CAM-02', 'Canteiro de Montagem Estrutural', '1080p · 19ms · 4 operadores', 'ALERTA: Óculos ausente')" class="absolute top-[61.5%] left-[52%] -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-10">
+              <div class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg border-2 border-white group-hover:scale-125 transition animate-pulse">
+                <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+              </div>
+              <span class="absolute top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-rose-950 text-rose-200 text-[10px] font-mono whitespace-nowrap shadow font-bold border border-rose-800">
+                CAM-02 · Alerta EPI
+              </span>
+            </button>
+
+            <!-- PIN CÂMERA 3: Portaria & Docas LPR -->
+            <button onclick="destacarCameraMapa('CAM-03', 'Portaria Principal & Docas Sul', '4K UHD · 22ms · LPR Ativo', 'Carreta RZA-4D92 Liberada')" class="absolute top-[82%] left-[18%] -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-10">
+              <div class="w-8 h-8 rounded-full bg-sky-600 text-white flex items-center justify-center shadow-lg border-2 border-white group-hover:scale-125 transition">
+                <i class="fa-solid fa-truck text-xs"></i>
+              </div>
+              <span class="absolute top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono whitespace-nowrap shadow font-bold">
+                CAM-03 · Doca LPR
+              </span>
+            </button>
+
+            <!-- PIN CÂMERA 4: Subestação Elétrica -->
+            <button onclick="destacarCameraMapa('CAM-04', 'Subestação Elétrica 30 kVA', '1080p · 14ms · 21 kVA carga', 'Temperatura 34°C OK')" class="absolute top-[28%] left-[74%] -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-10">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-lg border-2 border-white group-hover:scale-125 transition">
+                <i class="fa-solid fa-bolt text-xs"></i>
+              </div>
+              <span class="absolute top-9 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-black/80 text-white text-[10px] font-mono whitespace-nowrap shadow font-bold">
+                CAM-04 · 30 kVA
+              </span>
+            </button>
+          </div>
+
+          <!-- Card de Detalhes da Câmera Selecionada no Mapa -->
+          <div id="card-detalhes-camera-mapa" class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm shrink-0">
+                <i class="fa-solid fa-video"></i>
+              </div>
+              <div>
+                <h4 id="mapa-cam-titulo" class="font-bold text-slate-900 text-sm">CAM-PAV-01 · Pavilhão Central (Lote ILHA-01)</h4>
+                <p id="mapa-cam-sub" class="text-slate-500 text-[11px]">Resolução: 1080p FHD · Latência: 16ms · 6 pessoas identificadas</p>
+              </div>
+            </div>
+            <button onclick="navegar('cameras')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 self-start sm:self-auto">
+              <i class="fa-solid fa-expand"></i> Abrir no Multi-Camera Live
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================= -->
+      <!-- ABA: ANALÍTICAS DE SEGURANÇA & INTELIGÊNCIA OPERACIONAL                -->
+      <!-- ======================================================================= -->
+      <section id="aba-analiticas" class="hidden space-y-6">
+        <!-- Topo com KPIs Consolidados -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <i class="fa-solid fa-chart-line text-sky-600"></i>
+                Inteligência Analítica & Previsão de Risco Ultra
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Painel Executivo de Analíticas & Segurança</h2>
+              <p class="text-xs text-slate-500 mt-0.5 max-w-2xl leading-relaxed">
+                Consolidação de fluxo de pessoas, fiscalização veicular, conformidade de segurança do trabalho e telemetria de processamento de IA.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-700 font-mono text-xs font-bold border border-slate-200">
+                Pipeline GCP: <strong class="text-emerald-700 font-bold">100% ONLINE</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cards de Métricas Principais -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Pessoas Identificadas Hoje</span>
+            <div class="text-2xl font-black font-mono text-slate-900 mt-1">1.420</div>
+            <span class="text-[11px] text-emerald-700 font-semibold mt-1 block">+18% vs ontem (Show Safra)</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Conformidade Geral de EPIs</span>
+            <div class="text-2xl font-black font-mono text-emerald-700 mt-1">98.6%</div>
+            <span class="text-[11px] text-emerald-700 font-semibold mt-1 block">Meta &gt; 95% superada</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Veículos Auditados (LPR)</span>
+            <div class="text-2xl font-black font-mono text-sky-700 mt-1">342</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">100% manifestos validados</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Latência de Inferência IA</span>
+            <div class="text-2xl font-black font-mono text-emerald-700 mt-1">17.8 ms</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">NVIDIA L4 Cloud Run</span>
+          </div>
+        </div>
+
+        <!-- Heatmap Horário e Previsão 7 Dias -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Heatmap de Circulação -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">Densidade de Circulação por Setor</h3>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Hoje · Show Safra MT</span>
+            </div>
+
+            <div class="space-y-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                <div>
+                  <h4 class="font-bold text-slate-800">Pavilhão Comercial Central</h4>
+                  <span class="text-[11px] text-slate-500">Pico: 14h às 16h (Montagem Lotes)</span>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono font-bold text-slate-900">680 acessos</div>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Fluxo Normal</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                <div>
+                  <h4 class="font-bold text-slate-800">Lote Corporativo ILHA-01 (150 m²)</h4>
+                  <span class="text-[11px] text-slate-500">Pico: 10h às 12h (Engenharia & ART)</span>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono font-bold text-slate-900">145 acessos</div>
+                  <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Montagem Ativa</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                <div>
+                  <h4 class="font-bold text-slate-800">Portaria Principal & Docas Logísticas Sul</h4>
+                  <span class="text-[11px] text-slate-500">Pico: 07h às 09h (Descarga de Carretas)</span>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono font-bold text-slate-900">290 veículos</div>
+                  <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">Descarga Contínua</span>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                <div>
+                  <h4 class="font-bold text-slate-800">Subestação Elétrica 30 kVA</h4>
+                  <span class="text-[11px] text-slate-500">Pico: 08h às 09h (Inspeção Técnica)</span>
+                </div>
+                <div class="text-right">
+                  <div class="font-mono font-bold text-slate-900">18 acessos</div>
+                  <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">Acesso Restrito</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Projeção Preditiva 7 Dias -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">Projeção Preditiva de Violações & Fluxo (7 Dias)</h3>
+              <span class="text-xs font-mono font-bold text-slate-500">ARIMA + LSTM</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[10px] uppercase font-bold text-slate-400">
+                    <th class="py-2">Data</th>
+                    <th class="py-2 text-center">Previstas</th>
+                    <th class="py-2 text-center">Observadas</th>
+                    <th class="py-2 text-right">Fluxo Previsto</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-800">05/Dez</td>
+                    <td class="py-2.5 text-center font-mono text-amber-700 font-bold">4</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-700">3</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700">1.450 pessoas</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-800">06/Dez</td>
+                    <td class="py-2.5 text-center font-mono text-amber-700 font-bold">5</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-700">4</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700">1.680 pessoas</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-800">07/Dez</td>
+                    <td class="py-2.5 text-center font-mono text-amber-700 font-bold">6</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-700">5</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700">1.920 pessoas</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-800">08/Dez</td>
+                    <td class="py-2.5 text-center font-mono text-amber-700 font-bold">3</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-700">2</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700">1.350 pessoas</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-800">09/Dez</td>
+                    <td class="py-2.5 text-center font-mono text-amber-700 font-bold">7</td>
+                    <td class="py-2.5 text-center font-mono text-slate-400">—</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700 font-bold">2.200 (Prev)</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-800">10/Dez</td>
+                    <td class="py-2.5 text-center font-mono text-amber-700 font-bold">8</td>
+                    <td class="py-2.5 text-center font-mono text-slate-400">—</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700 font-bold">2.500 (Pico)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              <strong>Recomendação Preditiva da IA:</strong> Reforçar equipe de fiscalização de EPIs no dia <strong>10/Dez</strong>, pico estimado de montagem de estandes especiais LX BR e Estande Fácil no Pavilhão Show Safra MT.
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetria do Worker RTSP no GCP Cloud Run -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <h3 class="text-sm font-bold text-slate-900 pb-3 border-b border-slate-100 mb-4">
+            Telemetria do Worker RTSP no Google Cloud Platform (`laux-one-prod`)
+          </h3>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">Worker RTSP</span>
+              <strong class="text-emerald-700 font-mono text-sm">ONLINE (Uptime 18d)</strong>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">Processamento Agregado</span>
+              <strong class="text-slate-900 font-mono text-sm">240.0 FPS</strong>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">GPU Tensor Core</span>
+              <strong class="text-slate-900 font-mono text-sm">39.4% (NVIDIA L4)</strong>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <span class="text-slate-400 block text-[10px] uppercase font-bold">WhatsApp Cloud API</span>
+              <strong class="text-emerald-700 font-mono text-sm">CONECTADO (WAHA)</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ======================================================================= -->
+      
+      <!-- ======================================================================= -->
+      <!-- ABA: HEATMAP DE CIRCULAÇÃO & DENSIDADE DE PAVILHÃO                     -->
+      <!-- ======================================================================= -->
+      <section id="aba-heatmap" class="hidden space-y-6">
+        <!-- Topo com KPIs de Fluxo e Calor -->
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <i class="fa-solid fa-fire text-amber-500"></i>
+                Ultra Vision AI · Mapa Térmico de Fluxo & Dwell Time
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Heatmap de Circulação & Densidade do Pavilhão</h2>
+              <p class="text-xs text-slate-500 mt-0.5 max-w-2xl leading-relaxed">
+                Rastreamento óptico não-invasivo de fluxo de público, densidade de pedestres e tempo de permanência nos estandes do Show Safra MT.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 font-bold text-xs border border-amber-200 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Análise Térmica em Tempo Real
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cards de Métricas de Circulação -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Total Rastreado na Semana</span>
+            <div class="text-2xl font-black font-mono text-slate-900 mt-1">18.420</div>
+            <span class="text-[11px] text-emerald-700 font-semibold mt-1 block">+22% vs meta projetada</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Ponto de Calor Máximo</span>
+            <div class="text-2xl font-black font-mono text-amber-700 mt-1">480 pess/h</div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Lote ILHA-01 & Pavilhão Central</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Tempo Médio de Permanência</span>
+            <div class="text-2xl font-black font-mono text-emerald-700 mt-1">38.4 min</div>
+            <span class="text-[11px] text-emerald-700 font-semibold mt-1 block">Alta retenção comercial</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <span class="text-xs font-medium text-slate-500 block">Índice de Fluidez nos Corredores</span>
+            <div class="text-2xl font-black font-mono text-sky-700 mt-1">94.8%</div>
+            <span class="text-[11px] text-slate-400 mt-1 block">Sem gargalos críticos</span>
+          </div>
+        </div>
+
+        <!-- Mapa Térmico Visual Sobre Planta Baixa -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Mapa Térmico Espacial (Heatmap Overlay 2D)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Distribuição de calor gerada por visão computacional sobre a planta baixa de engenharia.</p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Baixo Fluxo</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Médio</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500"></span> Alto</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 animate-pulse"></span> Pico Crítico</span>
+            </div>
+          </div>
+
+          <!-- Viewport da Planta com Zonas de Calor Dinâmicas -->
+          <div class="relative w-full aspect-16/9 max-h-[520px] rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner">
+            <img src="/assets/ultra/plant/planta_uisa_tech.webp" alt="Planta com Heatmap" class="w-full h-full object-contain opacity-75">
+
+            <!-- Mancha Térmica 1: Lote ILHA-01 (150 m²) - Calor Extremo -->
+            <div class="absolute top-[42%] left-[40%] -translate-x-1/2 -translate-y-1/2 w-44 h-44 rounded-full bg-[radial-gradient(circle,rgba(244,63,94,0.65)_0%,rgba(245,158,11,0.45)_40%,rgba(16,185,129,0.15)_70%,transparent_100%)] pointer-events-none filter blur-md animate-pulse"></div>
+            <div class="absolute top-[42%] left-[40%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none text-center">
+              <span class="px-2 py-0.5 rounded-full bg-rose-950/90 text-rose-200 border border-rose-500/50 text-[10px] font-mono font-bold shadow">
+                PICO: 480 pess/h · Ilha-01
+              </span>
+            </div>
+
+            <!-- Mancha Térmica 2: Estande Especial LX BR (72 m²) -->
+            <div class="absolute top-[58%] left-[53%] -translate-x-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.6)_0%,rgba(16,185,129,0.35)_50%,transparent_100%)] pointer-events-none filter blur-md"></div>
+            <div class="absolute top-[58%] left-[53%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none text-center">
+              <span class="px-2 py-0.5 rounded-full bg-amber-950/90 text-amber-200 border border-amber-500/50 text-[10px] font-mono font-bold shadow">
+                LX BR: 310 pess/h
+              </span>
+            </div>
+
+            <!-- Mancha Térmica 3: Portaria & Credenciamento Sul -->
+            <div class="absolute top-[82%] left-[20%] -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.5)_0%,rgba(16,185,129,0.25)_60%,transparent_100%)] pointer-events-none filter blur-md"></div>
+            <div class="absolute top-[82%] left-[20%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none text-center">
+              <span class="px-2 py-0.5 rounded-full bg-sky-950/90 text-sky-200 border border-sky-500/50 text-[10px] font-mono font-bold shadow">
+                Portaria: 290 pess/h
+              </span>
+            </div>
+
+            <!-- Mancha Térmica 4: Hub EV & Alimentação -->
+            <div class="absolute top-[32%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-28 h-28 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.5)_0%,rgba(56,189,248,0.2)_60%,transparent_100%)] pointer-events-none filter blur-md"></div>
+            <div class="absolute top-[32%] left-[72%] -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none text-center">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-200 border border-emerald-500/50 text-[10px] font-mono font-bold shadow">
+                Hub EV: 140 pess/h
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade de Dwell Time e Horários de Pico -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Tabela de Retenção por Estande/Lote -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">Ranking de Visitação & Dwell Time Médio</h3>
+              <span class="text-xs font-mono font-bold text-slate-500">Show Safra MT</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[10px] uppercase font-bold text-slate-400">
+                    <th class="py-2">Estande / Espaço</th>
+                    <th class="py-2 text-center">Visitantes</th>
+                    <th class="py-2 text-center">Tempo Médio</th>
+                    <th class="py-2 text-right">Afinidade</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-900">
+                      Lote Corporativo ILHA-01 (150 m²)
+                      <span class="block text-[10px] text-slate-400 font-normal">Showroom Principal</span>
+                    </td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-800">4.180</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-emerald-700">44 min</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700 font-bold">96%</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-900">
+                      Estande Especial LX BR (72 m²)
+                      <span class="block text-[10px] text-slate-400 font-normal">Engenharia Estrutural</span>
+                    </td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-800">2.840</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-emerald-700">38 min</td>
+                    <td class="py-2.5 text-right font-mono text-emerald-700 font-bold">91%</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-900">
+                      Estande Fácil Modular 18 m²
+                      <span class="block text-[10px] text-slate-400 font-normal">Corredor B · Vendas</span>
+                    </td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-800">1.490</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-700">22 min</td>
+                    <td class="py-2.5 text-right font-mono text-slate-700 font-bold">78%</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="py-2.5 font-bold text-slate-900">
+                      Eletroposto Hub EV (Recarga Rápida)
+                      <span class="block text-[10px] text-slate-400 font-normal">Estacionamento Sul</span>
+                    </td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-800">920</td>
+                    <td class="py-2.5 text-center font-mono font-bold text-slate-700">35 min</td>
+                    <td class="py-2.5 text-right font-mono text-slate-700 font-bold">84%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Matriz de Densidade por Faixa Horária -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">Curva de Afluência por Faixa Horária</h3>
+              <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Pico: 14h às 16h</span>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between text-slate-600 mb-1">
+                  <span>08:00 - 10:00 · Abertura dos Portões & Credenciamento</span>
+                  <span class="font-mono font-bold text-slate-800">180 pess/h</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                  <div class="bg-sky-500 h-2 rounded-full" style="width: 37.5%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-600 mb-1">
+                  <span>10:00 - 12:00 · Visitação Técnica & Rodadas de Negócios</span>
+                  <span class="font-mono font-bold text-slate-800">320 pess/h</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                  <div class="bg-emerald-500 h-2 rounded-full" style="width: 66.6%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-600 mb-1">
+                  <span class="font-bold text-slate-900">14:00 - 16:00 · Horário de Pico Pavilhão Central</span>
+                  <span class="font-mono font-bold text-rose-600">480 pess/h</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                  <div class="bg-rose-500 h-2 rounded-full animate-pulse" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-slate-600 mb-1">
+                  <span>16:00 - 18:00 · Encerramento & Happy Hour Estande ILHA-01</span>
+                  <span class="font-mono font-bold text-slate-800">390 pess/h</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                  <div class="bg-amber-500 h-2 rounded-full" style="width: 81.2%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 flex items-start gap-2.5">
+              <i class="fa-solid fa-circle-info text-emerald-600 mt-0.5"></i>
+              <div>
+                <strong>Recomendação de Dimensionamento:</strong> O dimensionamento das saídas de emergência e corredores de 3,5m do Pavilhão Central atende com 140% de folga a norma do Corpo de Bombeiros Militar (CBMMT).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ABA 5: ACADEMIA DO EXPOSITOR (MANUAIS & TREINAMENTO)                   -->
+      <!-- ======================================================================= -->
+      <div id="aba-academia" class="space-y-6 hidden">
+        <!-- Banner de Boas-vindas -->
+        <div class="rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-50/70 via-white to-indigo-50/30 p-6 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-100/70 text-indigo-800 text-[11px] font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-graduation-cap"></i> Universidade Corporativa Laux
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Academia do Expositor · Show Safra MT 2027</h2>
+              <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                Capacitação técnica completa para expositores, montadores e fornecedores. Conheça as diretrizes de canteiro, prazos de montagem, regras de segurança NR-10/NR-35 e o checklist para homologação do estande.
+              </p>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-2xs text-center shrink-0 min-w-44">
+              <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Progresso da Trilha</div>
+              <div class="text-2xl font-black text-indigo-600 mt-0.5">80%</div>
+              <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
+                <div class="bg-indigo-600 h-2 rounded-full" style="width: 80%"></div>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-1.5 font-medium">4 de 5 Módulos Homologados</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulos de Treinamento em Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Módulo 1 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                  <i class="fa-solid fa-check"></i> Concluído
+                </span>
+                <span class="text-[11px] text-slate-400 font-mono">Módulo 01</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Manual Oficial do Expositor 2027</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Horários de montagem, portões de carga e descarga de carretas, seguro obrigatório de obra, circulação de empilhadeiras e credenciais de montador.
+              </p>
+              <div class="mt-4 flex items-center gap-3 text-[11px] text-slate-500">
+                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> 25 min</span>
+                <span><i class="fa-solid fa-file-pdf mr-1 text-rose-500"></i> PDF 48 págs</span>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="alert('Abrindo Manual do Expositor 2027 (PDF homologado Show Safra MT)...')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i> Baixar Manual PDF
+              </button>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Nota 10/10</span>
+            </div>
+          </div>
+
+          <!-- Módulo 2 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                  <i class="fa-solid fa-check"></i> Concluído
+                </span>
+                <span class="text-[11px] text-slate-400 font-mono">Módulo 02</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Segurança do Trabalho: NR-10 & NR-35</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Aterramento elétrico temporário, uso de disjuntores diferenciais residuais (DR), linha de vida e cinto tipo paraquedista para montagem de mezaninos acima de 2 metros.
+              </p>
+              <div class="mt-4 flex items-center gap-3 text-[11px] text-slate-500">
+                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> 40 min</span>
+                <span><i class="fa-solid fa-video mr-1 text-indigo-500"></i> Vídeo HD</span>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="alert('Iniciando reprodução do treinamento NR-10 e NR-35 em Pavilhões...')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-play"></i> Assistir Aula
+              </button>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Aprovado</span>
+            </div>
+          </div>
+
+          <!-- Módulo 3 -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                  <i class="fa-solid fa-check"></i> Concluído
+                </span>
+                <span class="text-[11px] text-slate-400 font-mono">Módulo 03</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Arquitetura Promocional & Visual ESG</h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                Boas práticas de iluminação LED fria e quente, posicionamento de totens, decibéis permitidos para ativações sonoras e reutilização estrutural modular (Estande Fácil).
+              </p>
+              <div class="mt-4 flex items-center gap-3 text-[11px] text-slate-500">
+                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> 30 min</span>
+                <span><i class="fa-solid fa-leaf mr-1 text-emerald-500"></i> Guia ESG</span>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <button onclick="alert('Abrindo Caderno de Diretrizes Visuais ESG...')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-lines"></i> Ver Diretrizes
+              </button>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Nota 10/10</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Módulo 4 & Certificado -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
+                <i class="fa-solid fa-spinner fa-spin"></i> Em Andamento
+              </span>
+              <span class="text-[11px] text-slate-400 font-mono">Módulo 04</span>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">Vistoria Final & Termo de Aceite do Estande</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              Etapas do checklist presencial: checagem de pé-direito, teste de carga do quadro de disjuntores, conferência da ART CREA-MT nº 2026-11409-MT e assinatura digital com engenheiro responsável.
+            </p>
+            <div class="mt-5 flex items-center gap-3">
+              <button onclick="alert('Iniciando avaliação do Módulo 04: Vistoria Final...');" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square"></i> Realizar Avaliação Final
+              </button>
+              <button onclick="navegar('vistorias')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+                Abrir Checklist Touch
+              </button>
+            </div>
+          </div>
+
+          <!-- Card do Certificado -->
+          <div class="bg-linear-to-br from-slate-900 to-indigo-950 rounded-2xl p-6 text-white shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
+                  Certificado Homologado
+                </span>
+                <i class="fa-solid fa-award text-amber-400 text-xl"></i>
+              </div>
+              <h3 class="text-base font-bold mt-2">Certificado de Capacitação Técnica 2027</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Emitido para: <strong>Engº Rodrigo Ribeiro Gonçalves</strong> (UISA / Grupo Laux Brasil)<br>
+                Credencial Pavilhão: <strong>EXP-2027-MT-001</strong> · Registro CREA-MT Homologado
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-white/10 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400 font-mono">Autenticação: LAUX-ACAD-2027-994A</span>
+              <button onclick="alert('Certificado oficial pronto para download em PDF de alta resolução com carimbo digital ICP-Brasil!')" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-lg transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-down"></i> Baixar Certificado
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- ABA 7: CONTROLE DE PONTO & GESTÃO DE EQUIPE NO PAVILHÃO                -->
+      <!-- ======================================================================= -->
+      <div id="aba-ponto" class="space-y-6 hidden">
+        <!-- Cabeçalho Informativo -->
+        <div class="rounded-2xl border border-teal-100 bg-linear-to-r from-teal-50/70 via-white to-teal-50/30 p-6 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-fingerprint"></i> Sistema REP-P Homologado · Portaria 671 MTE
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Ponto Eletrônico & Gestão de Equipe no Pavilhão</h2>
+              <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                Registro de ponto por biometria facial e geolocalização com cerca eletrônica ativa no Parque Show Safra MT (Lucas do Rio Verde - MT). Apuração de horas extras de montagem noturna e banco de horas em tempo real.
+              </p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs text-center min-w-32">
+                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Cerca GPS</div>
+                <div class="text-xs font-bold text-emerald-600 mt-0.5 flex items-center justify-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Ativa (3m)
+                </div>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs text-center min-w-32">
+                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Presentes Hoje</div>
+                <div class="text-lg font-black text-slate-900 mt-0.5">28 Staff</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Painel Central de Batida de Ponto & Resumo do Colaborador -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Widget de Bater Ponto -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <span class="text-xs font-bold text-slate-700">Seu Registro de Ponto</span>
+                <span id="relogio-ponto" class="text-xs font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">12:45:00</span>
+              </div>
+              <div class="mt-4 text-center">
+                <div class="w-16 h-16 rounded-full bg-teal-50 border-2 border-teal-500/30 flex items-center justify-center mx-auto text-teal-600 text-2xl mb-2 shadow-2xs">
+                  <i class="fa-solid fa-fingerprint"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900">Rodrigo Ribeiro Gonçalves</h3>
+                <p class="text-xs text-slate-500">Engenheiro Responsável · UISA / LX BR</p>
+                <div class="mt-2 text-[11px] text-emerald-700 bg-emerald-50 py-1 px-2 rounded-lg font-medium inline-block">
+                  <i class="fa-solid fa-location-dot mr-1"></i> Pavilhão Central Show Safra MT
+                </div>
+              </div>
+
+              <!-- Batidas de Hoje -->
+              <div class="mt-5 space-y-2 text-xs">
+                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 font-mono">
+                  <span class="text-slate-500"><i class="fa-solid fa-arrow-right-to-bracket text-emerald-600 mr-1.5"></i> Entrada:</span>
+                  <span class="font-bold text-slate-800">07:45</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 font-mono">
+                  <span class="text-slate-500"><i class="fa-solid fa-utensils text-amber-500 mr-1.5"></i> Saída Almoço:</span>
+                  <span class="font-bold text-slate-800">12:02</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 font-mono">
+                  <span class="text-slate-500"><i class="fa-solid fa-rotate-left text-sky-500 mr-1.5"></i> Retorno Almoço:</span>
+                  <span class="font-bold text-slate-800">13:05</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-lg bg-teal-50/60 border border-teal-200 font-mono">
+                  <span class="text-teal-700 font-bold"><i class="fa-solid fa-arrow-right-from-bracket text-teal-600 mr-1.5"></i> Saída Prevista:</span>
+                  <span class="font-bold text-teal-800">17:48 (8h48 trab)</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="box-quiosque-ponto" class="space-y-3 mt-5">
+              <div class="relative aspect-square w-full max-w-[200px] mx-auto rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center border-2 border-slate-800 shadow-inner">
+                <video id="video-stream-ponto" class="absolute inset-0 w-full h-full object-cover opacity-70 hidden" autoplay playsinline muted></video>
+                <!-- Retículo do Rosto com Scanner de Liveness -->
+                <div id="oval-facial-ponto" class="relative z-10 w-36 h-44 rounded-[50%] border-2 border-teal-500/60 bg-teal-500/10 flex flex-col items-center justify-center p-2 text-center text-white transition-all">
+                  <i id="icone-face-ponto" class="fa-solid fa-user-check text-2xl text-teal-400 mb-1"></i>
+                  <span id="txt-face-ponto" class="text-[11px] font-bold">Posicione o Rosto</span>
+                  <span id="sub-face-ponto" class="text-[9px] text-teal-300">Liveness Biométrico</span>
+                </div>
+              </div>
+              <button onclick="iniciarPontoBiometricoUltra()" id="btn-bater-ponto-ultra" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-camera"></i> Bater Ponto Facial (PontoClick Ultra)
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabela de Apuração da Equipe no Pavilhão -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Espelho de Ponto · Equipe de Montagem & Pavilhão</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Apuração diária dos 28 colaboradores no canteiro Show Safra 2027</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="alert('Exportando espelho AFD em formato TXT e CSV conforme Portaria 671 MTE...');" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv text-emerald-600"></i> Exportar CSV Folha
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tabela -->
+              <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead>
+                    <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                      <th class="pb-2">Colaborador</th>
+                      <th class="pb-2">Função / Equipe</th>
+                      <th class="pb-2 text-center">Entrada</th>
+                      <th class="pb-2 text-center">Almoço</th>
+                      <th class="pb-2 text-center">Retorno</th>
+                      <th class="pb-2 text-right">Horas Extras</th>
+                      <th class="pb-2 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-[11px]">
+                    <tr>
+                      <td class="py-2.5 font-bold text-slate-900">Marcos Oliveira Silva</td>
+                      <td class="py-2.5 text-slate-500">Mestre de Obras LX BR</td>
+                      <td class="py-2.5 text-center font-mono font-medium">07:00</td>
+                      <td class="py-2.5 text-center font-mono">12:00</td>
+                      <td class="py-2.5 text-center font-mono">13:00</td>
+                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+1h30 (50%)</td>
+                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 font-bold text-slate-900">Rafael de Souza Santos</td>
+                      <td class="py-2.5 text-slate-500">Eletricista Trifásico Hub EV</td>
+                      <td class="py-2.5 text-center font-mono font-medium">07:15</td>
+                      <td class="py-2.5 text-center font-mono">12:10</td>
+                      <td class="py-2.5 text-center font-mono">13:10</td>
+                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+2h00 (Noturno)</td>
+                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 font-bold text-slate-900">Cleiton Carvalho</td>
+                      <td class="py-2.5 text-slate-500">Montador Estrutural Estande Fácil</td>
+                      <td class="py-2.5 text-center font-mono font-medium">07:30</td>
+                      <td class="py-2.5 text-center font-mono">12:05</td>
+                      <td class="py-2.5 text-center font-mono">13:05</td>
+                      <td class="py-2.5 text-right font-mono text-slate-400">0h00</td>
+                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 font-bold text-slate-900">Anderson Ferreira Lima</td>
+                      <td class="py-2.5 text-slate-500">Pintor & Acabamento LX BR</td>
+                      <td class="py-2.5 text-center font-mono font-medium">07:22</td>
+                      <td class="py-2.5 text-center font-mono">12:15</td>
+                      <td class="py-2.5 text-center font-mono">13:15</td>
+                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+1h00 (50%)</td>
+                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 font-bold text-slate-900">Lucas Mendes Alencar</td>
+                      <td class="py-2.5 text-slate-500">Apoio Logística & Empilhadeira</td>
+                      <td class="py-2.5 text-center font-mono font-medium">06:50</td>
+                      <td class="py-2.5 text-center font-mono">11:50</td>
+                      <td class="py-2.5 text-center font-mono">12:50</td>
+                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+1h45 (50%)</td>
+                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Rodapé de Ações de RH / Ponto -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span class="text-slate-500 font-medium">Carga horária média de hoje: <strong>9.2 horas</strong> · Canteiro 100% regular</span>
+              <button onclick="alert('Homologando espelhos de ponto diários de todos os 28 colaboradores com assinatura digital do supervisor...');" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
+                Aprovar & Fechar Ponto do Dia
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- ABA 8: ERP MASTER COMPLETO (FINANÇAS, FISCAL, SUPRIMENTOS E DRE)        -->
+      <!-- ======================================================================= -->
+      <div id="aba-erp" class="space-y-6 hidden">
+        <!-- Hero ERP Master -->
+        <div class="rounded-2xl border border-rose-100 bg-linear-to-r from-rose-50/70 via-white to-rose-50/30 p-6 shadow-2xs">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-chart-pie"></i> ERP Integrado · Três Empresas
+              </div>
+              <h2 class="text-xl font-bold text-slate-900 tracking-tight">ERP Consolidado · Finanças, Fiscal & Suprimentos</h2>
+              <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                Gestão corporativa unificada para <strong>LX BR</strong>, <strong>Estande Fácil</strong> e <strong>Hub EV</strong>. Controle de fluxo de caixa, estoque de insumos de montagem, faturamento em lote com NFS-e e conciliação bancária Sicredi.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="navegar('planta')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs">
+                Faturas Sicredi Pix
+              </button>
+              <button onclick="navegar('fiscal')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs">
+                Notas Fiscais (NFS-e)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Cards de Métricas do ERP -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Faturamento Consolidado</span>
+            <div class="text-lg md:text-xl font-black text-slate-900 mt-1">R$ 4.910.000,00</div>
+            <span class="text-[10px] text-emerald-600 font-bold flex items-center gap-1 mt-1">
+              <i class="fa-solid fa-arrow-trend-up"></i> +28,4% vs safra anterior
+            </span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Receita Realizada (Sicredi)</span>
+            <div class="text-lg md:text-xl font-black text-emerald-600 mt-1">R$ 3.820.500,00</div>
+            <span class="text-[10px] text-slate-500 font-medium mt-1 block">77,8% liquidado via Pix/Boleto</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Saldo a Receber</span>
+            <div class="text-lg md:text-xl font-black text-amber-600 mt-1">R$ 1.089.500,00</div>
+            <span class="text-[10px] text-amber-600 font-medium mt-1 block">Vencimentos até 15/03/2027</span>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Margem Líquida DRE</span>
+            <div class="text-lg md:text-xl font-black text-slate-900 mt-1">34,2%</div>
+            <span class="text-[10px] text-emerald-600 font-bold mt-1 block">Resultado: R$ 1.679.220,00</span>
+          </div>
+        </div>
+
+        <!-- Módulo de Suprimentos & Almoxarifado -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Almoxarifado & Estoque de Montagem (Show Safra 2027)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Disponibilidade de materiais de infraestrutura física no canteiro</p>
+            </div>
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg">
+              Estoque 100% Abastecido
+            </span>
+          </div>
+
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                  <th class="pb-2">Código Item</th>
+                  <th class="pb-2">Descrição do Material de Montagem</th>
+                  <th class="pb-2">Aplicação</th>
+                  <th class="pb-2 text-center">Disponível</th>
+                  <th class="pb-2 text-center">Alocado em Obras</th>
+                  <th class="pb-2 text-right">Status do Estoque</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-[11px]">
+                <tr>
+                  <td class="py-2.5 font-mono font-bold text-slate-800">ALU-OCT-40</td>
+                  <td class="py-2.5 font-medium text-slate-900">Perfil Octanorm Alumínio Anodizado 40mm (Barras 3,00m)</td>
+                  <td class="py-2.5 text-slate-500">Estande Fácil & Divisórias</td>
+                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">1.450 barras</td>
+                  <td class="py-2.5 text-center font-mono text-emerald-700">920 barras</td>
+                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-mono font-bold text-slate-800">TAB-CMP-15</td>
+                  <td class="py-2.5 font-medium text-slate-900">Tablado Naval Compensado 15mm (Placas 2,20m x 1,10m)</td>
+                  <td class="py-2.5 text-slate-500">Piso Elevação LX BR / Ilha 01</td>
+                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">820 placas</td>
+                  <td class="py-2.5 text-center font-mono text-emerald-700">650 placas</td>
+                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-mono font-bold text-slate-800">CAB-PP-410</td>
+                  <td class="py-2.5 font-medium text-slate-900">Cabo Flexível PP 4x10 mm² 1kV (Alimentação Trifásica 30kVA)</td>
+                  <td class="py-2.5 text-slate-500">Hub EV / Lote ILHA-01</td>
+                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">2.200 metros</td>
+                  <td class="py-2.5 text-center font-mono text-emerald-700">1.800 metros</td>
+                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-mono font-bold text-slate-800">DIS-TRI-63</td>
+                  <td class="py-2.5 font-medium text-slate-900">Disjuntor Termomagnético Tripolar 63A Curva C + DR 30mA</td>
+                  <td class="py-2.5 text-slate-500">Quadro Geral de Pavilhão</td>
+                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">95 unidades</td>
+                  <td class="py-2.5 text-center font-mono text-emerald-700">74 unidades</td>
+                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 font-mono font-bold text-slate-800">ILU-LED-50</td>
+                  <td class="py-2.5 font-medium text-slate-900">Refletor Micro LED 50W Branco Neutro 4000K Alto IRC</td>
+                  <td class="py-2.5 text-slate-500">Iluminação Estandes</td>
+                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">480 peças</td>
+                  <td class="py-2.5 text-center font-mono text-emerald-700">390 peças</td>
+                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DRE Consolidado por Empresa -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <span class="font-bold text-xs text-slate-800">LX BR Montadora</span>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">62% da Receita</span>
+            </div>
+            <div class="mt-3 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-500"><span>Faturamento Bruto:</span><strong class="text-slate-800 font-mono">R$ 3.044.200</strong></div>
+              <div class="flex justify-between text-slate-500"><span>Custos Operacionais:</span><span class="text-rose-600 font-mono">- R$ 1.880.000</span></div>
+              <div class="flex justify-between text-slate-500"><span>Impostos (NFS-e):</span><span class="text-rose-600 font-mono">- R$ 265.000</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-100 font-bold"><span class="text-slate-900">Lucro Líquido:</span><strong class="text-emerald-700 font-mono">R$ 899.200 (29,5%)</strong></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <span class="font-bold text-xs text-slate-800">Estande Fácil Modular</span>
+              <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">23% da Receita</span>
+            </div>
+            <div class="mt-3 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-500"><span>Faturamento Bruto:</span><strong class="text-slate-800 font-mono">R$ 1.129.300</strong></div>
+              <div class="flex justify-between text-slate-500"><span>Custos Operacionais:</span><span class="text-rose-600 font-mono">- R$ 590.000</span></div>
+              <div class="flex justify-between text-slate-500"><span>Impostos (NFS-e):</span><span class="text-rose-600 font-mono">- R$ 98.000</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-100 font-bold"><span class="text-slate-900">Lucro Líquido:</span><strong class="text-emerald-700 font-mono">R$ 441.300 (39,1%)</strong></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <span class="font-bold text-xs text-slate-800">Hub EV Gestão & Pavilhão</span>
+              <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">15% da Receita</span>
+            </div>
+            <div class="mt-3 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-500"><span>Faturamento Bruto:</span><strong class="text-slate-800 font-mono">R$ 736.500</strong></div>
+              <div class="flex justify-between text-slate-500"><span>Custos Operacionais:</span><span class="text-rose-600 font-mono">- R$ 340.000</span></div>
+              <div class="flex justify-between text-slate-500"><span>Impostos (NFS-e):</span><span class="text-rose-600 font-mono">- R$ 57.780</span></div>
+              <div class="flex justify-between pt-2 border-t border-slate-100 font-bold"><span class="text-slate-900">Lucro Líquido:</span><strong class="text-emerald-700 font-mono">R$ 338.720 (46,0%)</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
     </main>
 
   </div>
 
   <!-- SCRIPT DE CONTROLE -->
   <script>
-    let abaAtiva = 'faturas';
-    const todasAbas = ['faturas', 'extrato', 'contratos', 'fiscal', 'lxbr_estande', 'vistorias', 'estandefacil', 'planta', 'credenciamento', 'os', 'agencia_ia', 'perfil'];
+    let abaAtiva = 'planta';
+    const todasAbas = ['faturas', 'extrato', 'contratos', 'fiscal', 'lxbr_estande', 'vistorias', 'estandefacil', 'planta', 'credenciamento', 'os', 'agencia_ia', 'perfil', 'academia', 'ponto', 'erp', 'cameras', 'vision_ai', 'camera_map', 'analiticas', 'heatmap'];
 
     const dadosTitulos = {
       faturas: { sec: "Financeiro & Contratos", tit: "Faturas & Boletos Sicredi / Pix" },
@@ -1567,10 +3419,23 @@
       credenciamento: { sec: "Hub EV & Gestão", tit: "Credenciamento QR Code & Staff" },
       os: { sec: "Hub EV & Gestão", tit: "Ordens de Serviço (O.S.) · Elétrica & Limpeza" },
       agencia_ia: { sec: "Atendimento & Conta", tit: "Agência Laux IA (Claude Opus 5.5)" },
+      cameras: { sec: "Ultra IA & Câmeras RTSP", tit: "Multi-Camera Live View · Pavilhão & Canteiro" },
+      vision_ai: { sec: "Ultra IA & Câmeras RTSP", tit: "Detecção Avançada de IA & Auditoria de EPIs" },
+      camera_map: { sec: "Ultra IA & Câmeras RTSP", tit: "Mapa de Câmeras & Cones de Visão (F.O.V.)" },
+      analiticas: { sec: "Analíticas & Segurança", tit: "Painel Executivo de Analíticas & IA" },
+      heatmap: { sec: "Analíticas & Segurança", tit: "Heatmap de Circulação & Densidade de Pavilhão" },
+      academia: { sec: "Academia do Expositor", tit: "Manuais Técnicos & Normas NR-10/NR-35" },
+      ponto: { sec: "PontoClick Ultra REP-P", tit: "Ponto Eletrônico Biométrico & Cerca GPS" },
+      erp: { sec: "ERP & Financeiro Master", tit: "Painel ERP Integrado · LX BR, Estande Fácil & Hub EV" },
       perfil: { sec: "Atendimento & Conta", tit: "Meu Acesso · Laux ID & Segurança" }
     };
 
     function navegar(idAba) {
+      if (history.replaceState) {
+        history.replaceState(null, null, '#' + idAba);
+      } else {
+        location.hash = '#' + idAba;
+      }
       abaAtiva = idAba;
       const info = dadosTitulos[idAba] || { sec: "Portal Laux One", tit: "Painel" };
       document.getElementById('breadcrumb-secao').innerText = info.sec;
@@ -1598,6 +3463,17 @@
 
       fecharDrawer();
     }
+    window.addEventListener('DOMContentLoaded', () => {
+      const hashAba = window.location.hash ? window.location.hash.substring(1) : 'planta';
+      if (hashAba && todasAbas.includes(hashAba)) {
+        navegar(hashAba);
+      }
+    });
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.substring(1);
+      if (h && todasAbas.includes(h)) navegar(h);
+    });
+
 
     function abrirDrawer() {
       document.getElementById('sidebar-drawer').classList.remove('-translate-x-full');
