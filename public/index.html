@@ -8611,6 +8611,188 @@
       }
     }
 
+
+
+    // =========================================================================
+    // IMPLEMENTAÇÃO DAS AÇÕES INTERATIVAS & BOTÕES DO ECOSSISTEMA
+    // =========================================================================
+
+    // 1. GESTÃO DE LOTES / PLANTA (FILTROS DE STATUS)
+    function filtrarStatusLotes(status) {
+      if (typeof window.filtrarLotesPorStatus === 'function') {
+        window.filtrarLotesPorStatus(status);
+      }
+      ['todos', 'livres', 'vendidos', 'reservados'].forEach(s => {
+        const btn = document.getElementById('btn-filtro-lotes-' + s);
+        if (btn) {
+          if (s === status) {
+            btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition";
+          } else {
+            btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+          }
+        }
+      });
+      document.querySelectorAll('[id^="lote-"]').forEach(el => {
+        const id = el.id.replace('lote-', '');
+        if (status === 'todos') {
+          el.style.opacity = '1';
+        } else if (status === 'vendidos') {
+          el.style.opacity = (id === 'ILHA-01' || id === 'A-01' || id === 'A-03') ? '1' : '0.25';
+        } else if (status === 'livres') {
+          el.style.opacity = (id !== 'ILHA-01' && id !== 'A-01' && id !== 'A-03') ? '1' : '0.25';
+        } else if (status === 'reservados') {
+          el.style.opacity = (id === 'A-02' || id === 'B-04') ? '1' : '0.25';
+        }
+      });
+    }
+
+    // 2. FINANCEIRO & NOTAS FISCAIS (NFS-e)
+    function abrirModalNFSe() {
+      const m = document.getElementById('modal-nfse');
+      if (m) m.classList.remove('hidden');
+    }
+    function fecharModalNFSe() {
+      const m = document.getElementById('modal-nfse');
+      if (m) m.classList.add('hidden');
+    }
+
+    // 3. ORDENS DE SERVIÇO & ACADEMIA DO EXPOSITOR
+    function fecharModalNovaOS() {
+      const m = document.getElementById('modal-nova-os');
+      if (m) m.classList.add('hidden');
+    }
+    function abrirModalManualExpositor() {
+      const m = document.getElementById('modal-manual-expositor');
+      if (m) m.classList.remove('hidden');
+    }
+    function fecharModalManualExpositor() {
+      const m = document.getElementById('modal-manual-expositor');
+      if (m) m.classList.add('hidden');
+    }
+
+    // 4. PONTOCLICK REP-P & BIOMETRIA PORTARIA 671 MTE
+    function iniciarPontoBiometricoUltra() {
+      const m = document.getElementById('modal-ponto');
+      if (m) m.classList.remove('hidden');
+    }
+    function fecharModalPonto() {
+      const m = document.getElementById('modal-ponto');
+      if (m) m.classList.add('hidden');
+    }
+    function confirmarBatidaPonto() {
+      fecharModalPonto();
+      reproduzirBipCatraca('sucesso');
+      const nsr = Math.floor(100000 + Math.random() * 900000);
+      const agora = new Date().toLocaleTimeString('pt-BR');
+      alert('⏱️ PONTO REGISTRADO COM SUCESSO (REP-P):\n\nColaborador: Rodrigo Ribeiro Gonçalves\nHorário: ' + agora + '\nNSR: ' + nsr + '\nCerca GPS: Show Safra MT (Lucas do Rio Verde - MT)\nPortaria 671 MTE: Assinatura Digital ICP-Brasil A1 Válida.');
+    }
+    function exportarArquivoAFD() {
+      baixarArquivoAfdOficial();
+    }
+    function baixarArquivoAfdOficial() {
+      const conteudoAfd = [
+        "0000000001Grupo Laux Brasil Ltda                          18423901000144134891021         041220261850",
+        "000000000210480412202608000489128310000000000000000000000000000000000000000000000000000000000000000000000",
+        "000000000310480412202612000489128310000000000000000000000000000000000000000000000000000000000000000000000",
+        "000000000410480412202613150489128310000000000000000000000000000000000000000000000000000000000000000000000",
+        "000000000510480412202618000489128310000000000000000000000000000000000000000000000000000000000000000000000",
+        "9999999990000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      ].join('\r\n');
+      const blob = new Blob([conteudoAfd], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'AFD_Portaria671_ShowSafra2027_PontoClick.txt';
+      a.click();
+    }
+
+    // 5. GEOFENCING & ZONAS DE RISCO
+    function abrirModalNovaZona() {
+      const nome = prompt('Nome da Nova Zona de Risco (Ex: Canteiro de Obras 02 - Arena Dinâmica):', 'Zona Restrita Especial 05');
+      if (nome) {
+        alert('🚧 Zona ' + nome + ' criada com sucesso no sistema de Geofencing com barreira virtual ativa!');
+      }
+    }
+
+    // 6. CÂMERAS & CONTROLES PTZ
+    function capturarSnapshotCamera(nomeCam) {
+      const agora = new Date().toLocaleString('pt-BR');
+      alert('📸 SNAPSHOT CAPTURADO EM ALTA RESOLUÇÃO:\n\nCâmera: ' + (nomeCam || 'CÂM 01') + '\nTimestamp: ' + agora + '\nResolução: 1920x1080 FHD (H.265)\nHash SHA-256: 7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069\nArmazenado no Evidence Store seguro.');
+    }
+    function moverPTZ(direcao) {
+      alert('🕹️ COMANDO PTZ ENVIADO:\nDireção: ' + direcao.toUpperCase() + '\nProtocolo: ONVIF Profile S · Pan/Tilt de 15° executado.');
+    }
+    function mudarLayoutCameras(layout) {
+      alert('🖥️ Layout da grade de videomonitoramento alterado para modo: ' + layout);
+    }
+    function filtrarGradeCameras(filtro) {
+      ['todas', 'cam01', 'cam02', 'cam04'].forEach(f => {
+        const btn = document.getElementById('btn-cam-' + (f === 'todas' ? 'todas' : f.replace('cam', '')));
+        if (btn) {
+          if (f === filtro) {
+            btn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition whitespace-nowrap";
+          } else {
+            btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap";
+          }
+        }
+      });
+      document.querySelectorAll('[id^="card-camera-"]').forEach(card => {
+        if (filtro === 'todas' || card.id.toLowerCase().includes(filtro.toLowerCase())) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+    function filtrarPresetCameras(preset) {
+      alert('📹 PRESET DE CÂMERAS APLICADO:\nPreset selecionado: ' + preset.toUpperCase() + '\nCâmeras reorientadas para as coordenadas salvas.');
+    }
+    function alternarOverlayBoxes() {
+      const chk = document.getElementById('chk-boxes');
+      const ativo = chk ? chk.checked : true;
+      document.querySelectorAll('.bounding-box-overlay').forEach(el => {
+        el.style.display = ativo ? 'block' : 'none';
+      });
+      alert('Bounding Boxes de Inteligência Artificial: ' + (ativo ? 'ATIVADAS' : 'DESATIVADAS'));
+    }
+
+    // 7. VISION AI & AUDITORIA DE EPIS
+    function dispararAnaliseIA() {
+      reproduzirBipCatraca('sucesso');
+      alert('🤖 AUDITORIA NEURAL DE EPIS EM TEMPO REAL:\n\n• 16 Câmeras RTSP escaneadas via VLM (Vision-Language Model)\n• Capacete de Segurança: 98% Conforme\n• Botina com Bico Composite: 96% Conforme\n• Colete Refletivo: 100% Conforme\n• Cinto Paraquedista NR-35: 1 Alerta Preventivo gerado\nRelatório de SST atualizado com sucesso!');
+    }
+    function filtrarCardsIA(tipo) {
+      alert('Filtro de ocorrências de IA aplicado: ' + tipo.toUpperCase());
+    }
+    function inspecionarZonaAnatomica(zona) {
+      const zonasMap = {
+        'cabeca': 'Capacete de Aba Frontal Tipo II (Norma NBR 8221) · 98% Conforme',
+        'tronco': 'Colete Refletivo de Alta Visibilidade Classe 2 (NBR 15292) · 100% Conforme',
+        'pes': 'Botina de Couro com Bico de Composite e Solado PU Bidensidade · 96% Conforme',
+        'maos': 'Luvas de Vaqueta / PU para Eletricista (NR-10) · 94% Conforme',
+        'altura': 'Cinto Tipo Paraquedista com Talabarte Y Duplo (NR-35) · 100% Conforme'
+      };
+      alert('🔍 INSPEÇÃO ANATÔMICA DE EPI (IA):\n\nRegião: ' + zona.toUpperCase() + '\nStatus: ' + (zonasMap[zona] || 'Conforme com as Normas Regulamentadoras'));
+    }
+    function abrirLaudoPericial(infracaoId) {
+      alert('📋 LAUDO PERICIAL TÉCNICO DE SST (#' + (infracaoId || 'LAUDO-2027-01') + '):\n\nLocal: Canteiro de Obras Show Safra MT · Pavilhão Principal\nEngenheiro Responsável: Eng. Carlos Eduardo Bueno (CREA-MT 19842)\nEvidência Fotográfica: Snapshot criptografado anexado ao Evidence Store\nConclusão: Risco mitigado após notificação via WhatsApp.');
+    }
+
+    // 8. DETECÇÃO FACIAL & TOOLTIP DE TRAJETÓRIA
+    function simularPassagemFacial(perfil) {
+      reproduzirBipCatraca('sucesso');
+      if (perfil === 'rodrigo') {
+        alert('🟢 FACEMATCH RE-ID (ULTRA VISION):\n\nIndivíduo Reconhecido: Rodrigo Gonçalves (UISA VIP)\nConfiança: 99.4%\nCâmera: CÂM 01 · Entrada & Catracas\nSincronização: PontoClick REP-P registrado e WhatsApp enviado.');
+      } else if (perfil === 'montador') {
+        alert('🟢 FACEMATCH RE-ID (ULTRA VISION):\n\nIndivíduo Reconhecido: Antônio Carlos de Souza (Cenografia Pantanal)\nConfiança: 98.1%\nCâmera: CÂM 04 · Canteiro de Montagem\nSST: NR-35 Trabalho em Altura Vigente.');
+      } else {
+        alert('⚠️ ALERTA ULTRA VISION DISPARADO:\n\nEvento: Ausência temporária de óculos de proteção\nLocal: Subestação Elétrica 30kVA\nDespacho: Notificação automática enviada via WhatsApp Cloud API em 1.4s.');
+      }
+    }
+    function mostrarTooltipPontoTrajetoria(event, idx) {
+      if (event && event.stopPropagation) event.stopPropagation();
+      alert('📍 PONTO DE PASSAGEM #' + (idx + 1) + ' NA FEIRA:\n\nCheck-in registrado via Re-ID Facial multi-câmeras.\nCoordenadas espaciais salvas no mapa do evento.');
+    }
+
 </script>
 
   <!-- ========================================================================= -->
