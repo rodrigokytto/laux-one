@@ -1035,6 +1035,13 @@ app.post('/api/catracas/checkin', (req, res) => {
 });
 
 
+// =========================================================================
+// MÓDULO ENTERPRISE: GESTÃO DE TERCEIROS, FORNECEDORES & MULTIPORTARIA
+// Integrado e adaptado de Nossa Gente (nossagente.uisa.com.br / avd-uisa-permanente)
+// =========================================================================
+const { registrarRotasTerceiros } = require('./terceiros_routes');
+registrarRotasTerceiros(app);
+
 // Ordens de Serviço (O.S.)
 let ORDENS_SERVICO = [
   {

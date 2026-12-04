@@ -406,3 +406,264 @@ model TelemetriaWorker {
   eventosUltimaHora Int         @default(340)
   criadoEm         DateTime     @default(now())
 }
+
+
+// =============================================================================
+// MÓDULO ENTERPRISE: GESTÃO DE TERCEIROS, FORNECEDORES & MULTIPORTARIA
+// Adaptado da arquitetura Nossa Gente (nossagente.uisa.com.br / avd-uisa-permanente)
+// =============================================================================
+
+enum StatusHomologacao {
+  HOMOLOGADO
+  EM_ANALISE
+  BLOQUEADO
+  PENDENTE
+}
+
+enum StatusMobilizacao {
+  RASCUNHO
+  EM_VALIDACAO
+  PRONTIDAO_APROVADA
+  ATIVO
+  BLOQUEADO
+  DESMOBILIZADO
+}
+
+enum TipoDocumentoSST {
+  ASO_ADMISSIONAL
+  ASO_PERIODICO
+  NR_01_INTEGRACAO
+  NR_06_FICHA_EPI
+  NR_10_ELETRICA
+  NR_10_SEP
+  NR_18_CONSTRUCAO
+  NR_35_ALTURA
+  CNH_HABILITACAO
+  CND_FEDERAL
+  CND_TRABALHISTA
+  CRF_FGTS
+  PGR_RISCOS
+  PCMSO_SAUDE
+  SEGURO_CIVIL
+}
+
+enum StatusDocumento {
+  APROVADO
+  REPROVADO
+  PENDENTE
+  VENCIDO
+}
+
+enum NivelRiscoZona {
+  BAIXO
+  MEDIO
+  ALTO
+  CRITICO
+}
+
+enum TipoPontoAcesso {
+  CATRACA_PEDESTRE
+  CANCELA_VEICULO
+  TERMINAL_FACIAL
+  TOTEM_EXPRESS
+  PORTAL_CARGA
+}
+
+enum SentidoAcesso {
+  ENTRADA
+  SAIDA
+  BIDIRECIONAL
+}
+
+enum DecisaoAcessoTipo {
+  LIBERADO
+  BLOQUEADO_DOCUMENTO_VENCIDO
+  BLOQUEADO_SEM_TREINAMENTO
+  BLOQUEADO_ANTI_PASSBACK
+  BLOQUEADO_FORA_HORARIO
+  LIBERADO_AUTORIZACAO_ESPECIAL
+}
+
+model FornecedorTerceiro {
+  id                   String                 @id @default(cuid())
+  razaoSocial          String
+  nomeFantasia         String
+  cnpj                 String                 @unique
+  cnaePrincipal        String?
+  inscricaoEstadual    String?
+  emailCorporativo     String
+  telefone             String
+  contatoNome          String
+  gestorContrato       String?
+  scoreConfiabilidade  Int                    @default(95)
+  status               StatusHomologacao      @default(HOMOLOGADO)
+  motivoStatus         String?
+  cidade               String                 @default("Lucas do Rio Verde")
+  estado               String                 @default("MT")
+  contratos            ContratoTerceiro[]
+  trabalhadores        TrabalhadorTerceiro[]
+  veiculos             VeiculoTerceiro[]
+  documentos           DocumentoConformidade[]
+  criadoEm             DateTime               @default(now())
+  atualizadoEm         DateTime               @updatedAt
+}
+
+model ContratoTerceiro {
+  id               String              @id @default(cuid())
+  fornecedorId     String
+  fornecedor       FornecedorTerceiro  @relation(fields: [fornecedorId], references: [id])
+  numeroContrato   String              @unique
+  objeto           String
+  valorTotal       Float               @default(0.0)
+  gestorInterno    String
+  localOperacao    String              @default("Show Safra MT · Pavilhão & Canteiro")
+  vigenciaInicio   DateTime
+  vigenciaFim      DateTime
+  status           String              @default("ATIVO")
+  trabalhadores    TrabalhadorTerceiro[]
+  criadoEm         DateTime            @default(now())
+  atualizadoEm     DateTime            @updatedAt
+}
+
+model TrabalhadorTerceiro {
+  id                   String                 @id @default(cuid())
+  fornecedorId         String
+  fornecedor           FornecedorTerceiro     @relation(fields: [fornecedorId], references: [id])
+  contratoId           String?
+  contrato             ContratoTerceiro?      @relation(fields: [contratoId], references: [id])
+  nomeCompleto         String
+  nomeCracha           String?
+  cpf                  String                 @unique
+  rg                   String?
+  cargoFuncao          String
+  cboCodigo            String?
+  matriculaTerceiro    String?
+  telefone             String?
+  fotoUrl              String?
+  statusMobilizacao    StatusMobilizacao      @default(ATIVO)
+  antiPassbackEstado   String                 @default("FORA")
+  ultimoAcessoEm       DateTime?
+  ultimaPortaria       String?
+  consentimentoLgpd    Boolean                @default(true)
+  biometriaCadastrada  Boolean                @default(true)
+  documentos           DocumentoConformidade[]
+  decisoesAcesso       DecisaoAcessoLog[]
+  criadoEm             DateTime               @default(now())
+  atualizadoEm         DateTime               @updatedAt
+}
+
+model DocumentoConformidade {
+  id                 String               @id @default(cuid())
+  tipoDocumento      TipoDocumentoSST
+  fornecedorId       String?
+  fornecedor         FornecedorTerceiro?  @relation(fields: [fornecedorId], references: [id])
+  trabalhadorId      String?
+  trabalhador        TrabalhadorTerceiro? @relation(fields: [trabalhadorId], references: [id])
+  numeroDocumento    String?
+  dataEmissao        DateTime
+  dataValidade       DateTime
+  status             StatusDocumento      @default(APROVADO)
+  arquivoUrl         String?
+  validadoPor        String?
+  observacoes        String?
+  bloqueiaAcesso     Boolean              @default(true)
+  criadoEm           DateTime             @default(now())
+  atualizadoEm       DateTime             @updatedAt
+}
+
+model PortariaSite {
+  id              String                 @id @default(cuid())
+  codigo          String                 @unique
+  nome            String
+  localizacao     String
+  tipoPortaria    String                 @default("MISTA")
+  status          String                 @default("ATIVA")
+  ipTerminal      String?
+  zonas           ZonaAcesso[]
+  pontosAcesso    PontoAcessoTerminal[]
+  decisoesAcesso  DecisaoAcessoLog[]
+  criadoEm        DateTime               @default(now())
+}
+
+model ZonaAcesso {
+  id              String                 @id @default(cuid())
+  portariaId      String
+  portaria        PortariaSite           @relation(fields: [portariaId], references: [id])
+  codigo          String                 @unique
+  nome            String
+  nivelRisco      NivelRiscoZona         @default(BAIXO)
+  exigeNr10       Boolean                @default(false)
+  exigeNr35       Boolean                @default(false)
+  exigeFichaEpi   Boolean                @default(true)
+  exigeEscolta    Boolean                @default(false)
+  lotacaoMaxima   Int?
+  lotacaoAtual    Int                    @default(0)
+  corTarjaCracha  String                 @default("#10B981")
+  pontosAcesso    PontoAcessoTerminal[]
+  criadoEm        DateTime               @default(now())
+}
+
+model PontoAcessoTerminal {
+  id              String                 @id @default(cuid())
+  portariaId      String
+  portaria        PortariaSite           @relation(fields: [portariaId], references: [id])
+  zonaId          String?
+  zona            ZonaAcesso?            @relation(fields: [zonaId], references: [id])
+  codigo          String                 @unique
+  nome            String
+  tipoDispositivo TipoPontoAcesso        @default(CATRACA_PEDESTRE)
+  sentido         SentidoAcesso          @default(BIDIRECIONAL)
+  ipAddress       String?
+  statusConexao   String                 @default("ONLINE")
+  decisoesAcesso  DecisaoAcessoLog[]
+  criadoEm        DateTime               @default(now())
+}
+
+model VeiculoTerceiro {
+  id               String               @id @default(cuid())
+  fornecedorId     String
+  fornecedor       FornecedorTerceiro   @relation(fields: [fornecedorId], references: [id])
+  placa            String               @unique
+  marcaModelo      String
+  tipoVeiculo      String               @default("CAMINHAO_MUNCK")
+  motoristaNome    String
+  motoristaCpf     String
+  crlvValidade     DateTime
+  vistoriaStatus   String               @default("APROVADO")
+  statusAcesso     String               @default("LIBERADO")
+  pesoBrutoKg      Float?
+  cargaDescricao   String?
+  decisoesAcesso   DecisaoAcessoLog[]
+  criadoEm         DateTime             @default(now())
+}
+
+model DecisaoAcessoLog {
+  id                   String               @id @default(cuid())
+  trabalhadorId        String?
+  trabalhador          TrabalhadorTerceiro? @relation(fields: [trabalhadorId], references: [id])
+  veiculoId            String?
+  veiculo              VeiculoTerceiro?     @relation(fields: [veiculoId], references: [id])
+  portariaId           String
+  portaria             PortariaSite         @relation(fields: [portariaId], references: [id])
+  pontoAcessoId        String
+  pontoAcesso          PontoAcessoTerminal  @relation(fields: [pontoAcessoId], references: [id])
+  tipoDecisao          DecisaoAcessoTipo
+  motivo               String
+  sentido              SentidoAcesso        @default(ENTRADA)
+  fotoCapturadaUrl     String?
+  payloadEventoJson    String?
+  tempoRespostaMs      Int                  @default(25)
+  criadoEm             DateTime             @default(now())
+}
+
+model SincronizacaoEventoInterno {
+  id                   String               @id @default(cuid())
+  topicoEvento         String
+  origem               String               @default("NOSSA_GENTE")
+  destino              String               @default("LAUX_ONE_CLOUD")
+  payloadJson          String
+  statusProcessamento  String               @default("PROCESSADO")
+  latenciaMs           Int                  @default(12)
+  processadoEm         DateTime             @default(now())
+  criadoEm             DateTime             @default(now())
+}

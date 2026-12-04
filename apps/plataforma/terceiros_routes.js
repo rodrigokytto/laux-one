@@ -1,0 +1,1160 @@
+/**
+ * MÓDULO ENTERPRISE: GESTÃO DE TERCEIROS, FORNECEDORES & MULTIPORTARIA
+ * Adaptado e integrado das plataformas Nossa Gente (nossagente.uisa.com.br)
+ * e AVD Permanente UISA (avd-uisa-permanente).
+ *
+ * Características:
+ * - Conformidade Documental SST (ASO, NR-01, NR-06, NR-10, NR-18, NR-35, CNH, CNDs, PGR, PCMSO)
+ * - Multiportaria com 4 Gate Sites reais e Zonas de Risco com Tarja de Crachá
+ * - Motor de Decisão de Acesso em Tempo Real com Bloqueio Automático por Documento Vencido
+ * - Barramento de Sincronização por Evento Interno (Nossa Gente <-> Ultra Vision <-> Laux One)
+ * - Gestão de Frota, Caminhões Munck e Carga/Descarga
+ * - Emissão de Crachás Personalizados de Terceiros com Tarjas de Zona e QR Code
+ */
+
+// 1. FORNECEDORES E PRESTADORES HOMOLOGADOS
+let FORNECEDORES_TERCEIROS = [
+  {
+    id: 'forn-01',
+    razaoSocial: 'EletroAgro Montagens Industriais Ltda',
+    nomeFantasia: 'EletroAgro MT',
+    cnpj: '18.423.901/0001-44',
+    cnae: '43.21-5-00 - Instalações Elétricas em Feiras e Indústrias',
+    inscricaoEstadual: '13.489.102-1',
+    contatoNome: 'Eng. Carlos Eduardo Bueno (CREA-MT 19842)',
+    email: 'carlos.bueno@eletroagromt.com.br',
+    telefone: '(65) 99812-4010',
+    cidade: 'Lucas do Rio Verde',
+    estado: 'MT',
+    scoreConfiabilidade: 98,
+    status: 'HOMOLOGADO',
+    contratoNumero: 'CTR-2027/0114-LX',
+    objetoContrato: 'Instalações Elétricas de Alta/Baixa Tensão, Quadros QGBT 30kVA e Iluminação Cênica',
+    vigenciaFim: '2027-04-30',
+    trabalhadoresAtivos: 14,
+    veiculosCadastrados: 3,
+    documentosValidos: true,
+    certidoes: {
+      cndFederal: '2027-08-20 (Vigente)',
+      cndtTrabalhista: '2027-06-15 (Vigente)',
+      crfFgts: '2027-05-10 (Vigente)',
+      pgrPcmso: '2027-12-31 (Vigente)'
+    }
+  },
+  {
+    id: 'forn-02',
+    razaoSocial: 'Cenografia Pantanal & Estruturas Box Truss Ltda',
+    nomeFantasia: 'Cenografia Pantanal',
+    cnpj: '09.312.876/0001-19',
+    cnae: '73.19-0-01 - Cenografia, Estandes e Estruturas Metálicas',
+    inscricaoEstadual: '13.204.991-8',
+    contatoNome: 'Renata Silveira (Gerente Operacional)',
+    email: 'renata@cenografiapantanal.com.br',
+    telefone: '(66) 99234-8890',
+    cidade: 'Rondonópolis',
+    estado: 'MT',
+    scoreConfiabilidade: 94,
+    status: 'HOMOLOGADO',
+    contratoNumero: 'CTR-2027/0118-LX',
+    objetoContrato: 'Montagem de Box Truss Q30/Q50, Testeiras Aéreas, Pórticos e Tablados Nivelados',
+    vigenciaFim: '2027-04-20',
+    trabalhadoresAtivos: 22,
+    veiculosCadastrados: 5,
+    documentosValidos: true,
+    certidoes: {
+      cndFederal: '2027-07-14 (Vigente)',
+      cndtTrabalhista: '2027-05-28 (Vigente)',
+      crfFgts: '2027-04-30 (Vigente)',
+      pgrPcmso: '2027-11-30 (Vigente)'
+    }
+  },
+  {
+    id: 'forn-03',
+    razaoSocial: 'AgroLog Transportes, Cargas & Guindastes Munck Eireli',
+    nomeFantasia: 'AgroLog Munck MT',
+    cnpj: '24.108.552/0001-83',
+    cnae: '49.30-2-02 - Transporte Rodoviário de Carga e Içamento de Pesados',
+    inscricaoEstadual: '13.771.554-0',
+    contatoNome: 'Mauro Celso Batisti (Diretor de Frota)',
+    email: 'operacoes@agrologmunck.com.br',
+    telefone: '(65) 99655-1200',
+    cidade: 'Cuiabá',
+    estado: 'MT',
+    scoreConfiabilidade: 96,
+    status: 'HOMOLOGADO',
+    contratoNumero: 'CTR-2027/0122-LX',
+    objetoContrato: 'Içamento Pesado de Máquinas Agrícolas, Descarga de Containers e Carretas Prancha',
+    vigenciaFim: '2027-05-15',
+    trabalhadoresAtivos: 8,
+    veiculosCadastrados: 6,
+    documentosValidos: true,
+    certidoes: {
+      cndFederal: '2027-09-01 (Vigente)',
+      cndtTrabalhista: '2027-08-11 (Vigente)',
+      crfFgts: '2027-06-25 (Vigente)',
+      pgrPcmso: '2027-12-15 (Vigente)'
+    }
+  },
+  {
+    id: 'forn-04',
+    razaoSocial: 'ClimaFrio Refrigeração, Exaustão & Climatizadores S/A',
+    nomeFantasia: 'ClimaFrio MT',
+    cnpj: '33.891.204/0001-62',
+    cnae: '43.22-3-02 - Instalação de Ar Condicionado e Climatização Industrial',
+    inscricaoEstadual: '13.609.443-5',
+    contatoNome: 'Fernando Alencar (Eng. Mecânico)',
+    email: 'contato@climafriomt.com.br',
+    telefone: '(65) 98111-3040',
+    cidade: 'Sinop',
+    estado: 'MT',
+    scoreConfiabilidade: 88,
+    status: 'EM_ANALISE',
+    contratoNumero: 'CTR-2027/0130-LX',
+    objetoContrato: 'Sistemas de Ar Condicionado Central 60.000 BTUs Inverter para Estandes Fechados',
+    vigenciaFim: '2027-04-10',
+    trabalhadoresAtivos: 6,
+    veiculosCadastrados: 2,
+    documentosValidos: false, // Possui pendência para demonstrar controle de compliance
+    certidoes: {
+      cndFederal: '2027-06-30 (Vigente)',
+      cndtTrabalhista: '2027-03-01 (VENCENDO EM BREVE)',
+      crfFgts: '2027-05-14 (Vigente)',
+      pgrPcmso: '2027-10-10 (Vigente)'
+    }
+  },
+  {
+    id: 'forn-05',
+    razaoSocial: 'SegurPort Portaria, CFTV & Vigilância Privada Especializada Ltda',
+    nomeFantasia: 'SegurPort MT',
+    cnpj: '05.672.311/0001-90',
+    cnae: '80.11-1-01 - Atividades de Vigilância e Segurança Privada Armada e Desarmada',
+    inscricaoEstadual: '13.990.112-9',
+    contatoNome: 'Cap. Valdir Mendes (Coord. Segurança)',
+    email: 'operacional@segurport.com.br',
+    telefone: '(66) 99770-5520',
+    cidade: 'Nova Mutum',
+    estado: 'MT',
+    scoreConfiabilidade: 99,
+    status: 'HOMOLOGADO',
+    contratoNumero: 'CTR-2027/0105-LX',
+    objetoContrato: 'Controle de Portaria, Operação de Catracas, Cancelas e Ronda Perimetral 24h',
+    vigenciaFim: '2027-06-30',
+    trabalhadoresAtivos: 18,
+    veiculosCadastrados: 4,
+    documentosValidos: true,
+    certidoes: {
+      cndFederal: '2027-11-20 (Vigente)',
+      cndtTrabalhista: '2027-09-15 (Vigente)',
+      crfFgts: '2027-08-30 (Vigente)',
+      pgrPcmso: '2027-12-31 (Vigente)'
+    }
+  }
+];
+
+// 2. TRABALHADORES TERCEIRIZADOS (WORKFORCE)
+let TRABALHADORES_TERCEIROS = [
+  {
+    id: 'terc-001',
+    nomeCompleto: 'Marcio Santana Ribeiro',
+    nomeCracha: 'Marcio Ribeiro',
+    cpf: '428.910.331-02',
+    rg: '18.992.311-SSP/MT',
+    fornecedorId: 'forn-01',
+    fornecedorNome: 'EletroAgro MT',
+    cargoFuncao: 'Eletrotécnico Instalador Senior',
+    matriculaTerceiro: 'TERC-2027-0101',
+    statusMobilizacao: 'ATIVO',
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '04/12/2026 13:42',
+    ultimaPortaria: 'Portaria 02 - Industrial / Elétrica',
+    zonasAutorizadas: ['ZONA_GERAL', 'ZONA_INDUSTRIAL', 'ZONA_MONTAGEM_CAMPO'],
+    fotoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+    tokenQr: 'LX-TERC-847291-EA',
+    biometriaCadastrada: true,
+    consentimentoLgpd: true,
+    aptidaoMedica: 'APTO SEM RESTRICOES',
+    documentos: [
+      { tipo: 'ASO_PERIODICO', validade: '2027-08-15', status: 'APROVADO', diasRestantes: 254 },
+      { tipo: 'NR_10_ELETRICA', validade: '2027-05-10', status: 'APROVADO', diasRestantes: 157 },
+      { tipo: 'NR_35_ALTURA', validade: '2027-06-20', status: 'APROVADO', diasRestantes: 198 },
+      { tipo: 'NR_06_FICHA_EPI', validade: '2027-12-31', status: 'APROVADO', diasRestantes: 392 }
+    ]
+  },
+  {
+    id: 'terc-002',
+    nomeCompleto: 'Antônio Carlos de Souza',
+    nomeCracha: 'Toninho Souza',
+    cpf: '719.332.109-84',
+    rg: '22.451.980-SSP/MT',
+    fornecedorId: 'forn-02',
+    fornecedorNome: 'Cenografia Pantanal',
+    cargoFuncao: 'Montador Especialista em Box Truss',
+    matriculaTerceiro: 'TERC-2027-0102',
+    statusMobilizacao: 'ATIVO',
+    antiPassbackEstado: 'DENTRO',
+    ultimoAcessoEm: '04/12/2026 08:15',
+    ultimaPortaria: 'Portaria 03 - Campo & Arena Dinâmica',
+    zonasAutorizadas: ['ZONA_GERAL', 'ZONA_MONTAGEM_CAMPO'],
+    fotoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
+    tokenQr: 'LX-TERC-391820-CP',
+    biometriaCadastrada: true,
+    consentimentoLgpd: true,
+    aptidaoMedica: 'APTO PARA TRABALHO EM ALTURA',
+    documentos: [
+      { tipo: 'ASO_PERIODICO', validade: '2027-07-22', status: 'APROVADO', diasRestantes: 230 },
+      { tipo: 'NR_35_ALTURA', validade: '2027-09-14', status: 'APROVADO', diasRestantes: 284 },
+      { tipo: 'NR_18_CONSTRUCAO', validade: '2027-06-30', status: 'APROVADO', diasRestantes: 208 },
+      { tipo: 'NR_06_FICHA_EPI', validade: '2027-12-31', status: 'APROVADO', diasRestantes: 392 }
+    ]
+  },
+  {
+    id: 'terc-003',
+    nomeCompleto: 'Cleber Marcio Rezende',
+    nomeCracha: 'Cleber Rezende',
+    cpf: '512.648.772-91',
+    rg: '14.882.109-SSP/MT',
+    fornecedorId: 'forn-03',
+    fornecedorNome: 'AgroLog Munck MT',
+    cargoFuncao: 'Operador de Caminhão Munck & Cargas Pesadas',
+    matriculaTerceiro: 'TERC-2027-0103',
+    statusMobilizacao: 'ATIVO',
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '04/12/2026 11:20',
+    ultimaPortaria: 'Portaria 04 - Logística, Carga & Descarga',
+    zonasAutorizadas: ['ZONA_GERAL', 'ZONA_CARGA', 'ZONA_MONTAGEM_CAMPO'],
+    fotoUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150',
+    tokenQr: 'LX-TERC-902144-AL',
+    biometriaCadastrada: true,
+    consentimentoLgpd: true,
+    aptidaoMedica: 'APTO OPERACAO MAQUINAS PESADAS',
+    documentos: [
+      { tipo: 'ASO_PERIODICO', validade: '2027-10-18', status: 'APROVADO', diasRestantes: 318 },
+      { tipo: 'CNH_HABILITACAO', validade: '2028-03-20', status: 'APROVADO', diasRestantes: 471, numero: 'CNH Cat. E - 049281928' },
+      { tipo: 'NR_11_TRANSPORTE', validade: '2027-08-30', status: 'APROVADO', diasRestantes: 269 },
+      { tipo: 'NR_06_FICHA_EPI', validade: '2027-12-31', status: 'APROVADO', diasRestantes: 392 }
+    ]
+  },
+  {
+    id: 'terc-004',
+    nomeCompleto: 'Lucas Henrique Fagundes',
+    nomeCracha: 'Lucas Fagundes',
+    cpf: '801.443.210-55',
+    rg: '25.661.402-SSP/MT',
+    fornecedorId: 'forn-01',
+    fornecedorNome: 'EletroAgro MT',
+    cargoFuncao: 'Ajudante Geral de Elétrica',
+    matriculaTerceiro: 'TERC-2027-0104',
+    statusMobilizacao: 'BLOQUEADO', // Demonstra bloqueio de segurança na prática
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '28/11/2026 17:00',
+    ultimaPortaria: 'Portaria 01 - Principal',
+    zonasAutorizadas: ['ZONA_GERAL'],
+    fotoUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150',
+    tokenQr: 'LX-TERC-112344-EA',
+    biometriaCadastrada: false,
+    consentimentoLgpd: true,
+    motivoBloqueio: 'ASO Periódico Vencido em 01/12/2026. Renovação médica pendente pela contratada.',
+    aptidaoMedica: 'INAPTO TEMPORARIO (EXAME VENCIDO)',
+    documentos: [
+      { tipo: 'ASO_PERIODICO', validade: '2026-12-01', status: 'VENCIDO', diasRestantes: -3 },
+      { tipo: 'NR_10_ELETRICA', validade: '2027-02-15', status: 'APROVADO', diasRestantes: 73 },
+      { tipo: 'NR_06_FICHA_EPI', validade: '2027-12-31', status: 'APROVADO', diasRestantes: 392 }
+    ]
+  },
+  {
+    id: 'terc-005',
+    nomeCompleto: 'Wellington Paiva Silva',
+    nomeCracha: 'Wellington Silva',
+    cpf: '321.789.456-12',
+    rg: '19.443.201-SSP/MT',
+    fornecedorId: 'forn-02',
+    fornecedorNome: 'Cenografia Pantanal',
+    cargoFuncao: 'Pintor & Cenógrafo de Estandes',
+    matriculaTerceiro: 'TERC-2027-0105',
+    statusMobilizacao: 'ATIVO',
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: '03/12/2026 18:22',
+    ultimaPortaria: 'Portaria 01 - Principal',
+    zonasAutorizadas: ['ZONA_GERAL', 'ZONA_MONTAGEM_CAMPO'],
+    fotoUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150',
+    tokenQr: 'LX-TERC-774412-CP',
+    biometriaCadastrada: true,
+    consentimentoLgpd: true,
+    aptidaoMedica: 'APTO SEM RESTRICOES',
+    documentos: [
+      { tipo: 'ASO_PERIODICO', validade: '2027-09-05', status: 'APROVADO', diasRestantes: 275 },
+      { tipo: 'NR_18_CONSTRUCAO', validade: '2027-08-10', status: 'APROVADO', diasRestantes: 249 },
+      { tipo: 'NR_06_FICHA_EPI', validade: '2027-12-31', status: 'APROVADO', diasRestantes: 392 }
+    ]
+  },
+  {
+    id: 'terc-006',
+    nomeCompleto: 'Robson Albuquerque Prado',
+    nomeCracha: 'Robson Prado',
+    cpf: '994.221.330-77',
+    rg: '20.119.845-SSP/MT',
+    fornecedorId: 'forn-04',
+    fornecedorNome: 'ClimaFrio MT',
+    cargoFuncao: 'Técnico em Sistemas de Refrigeração',
+    matriculaTerceiro: 'TERC-2027-0106',
+    statusMobilizacao: 'EM_VALIDACAO',
+    antiPassbackEstado: 'FORA',
+    ultimoAcessoEm: 'Nunca acessou',
+    ultimaPortaria: '-',
+    zonasAutorizadas: ['ZONA_GERAL', 'ZONA_INDUSTRIAL'],
+    fotoUrl: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150',
+    tokenQr: 'LX-TERC-665521-CF',
+    biometriaCadastrada: true,
+    consentimentoLgpd: true,
+    aptidaoMedica: 'AGUARDANDO VALIDACAO DO LAUDO MEDICO',
+    documentos: [
+      { tipo: 'ASO_ADMISSIONAL', validade: '2027-11-20', status: 'PENDENTE', diasRestantes: 351 },
+      { tipo: 'NR_10_ELETRICA', validade: '2027-10-15', status: 'PENDENTE', diasRestantes: 315 },
+      { tipo: 'NR_35_ALTURA', validade: '2027-10-15', status: 'PENDENTE', diasRestantes: 315 }
+    ]
+  }
+];
+
+// 3. MULTIPORTARIA & ZONAS DE RISCO
+let PORTARIAS_SITES = [
+  {
+    codigo: 'PORTARIA_PRINCIPAL',
+    nome: 'Portaria 01 - Principal / Pavilhão Central',
+    localizacao: 'Acesso Principal Show Safra MT · Av. dos Imigrantes',
+    tipo: 'MISTA',
+    status: 'ATIVA',
+    ipTerminal: '10.200.1.10',
+    zonasAtendidas: ['ZONA_GERAL', 'ZONA_VIP'],
+    totalPassagensHoje: 1420,
+    catracas: [
+      { id: 'CAT-P01-01', nome: 'Catraca 01 (Pedestre Bidirecional)', status: 'ONLINE', ip: '10.200.1.11' },
+      { id: 'CAT-P01-02', nome: 'Catraca 02 (Pedestre Bidirecional)', status: 'ONLINE', ip: '10.200.1.12' },
+      { id: 'TOTEM-P01', nome: 'Totem Facial Autoatendimento Express', status: 'ONLINE', ip: '10.200.1.15' }
+    ]
+  },
+  {
+    codigo: 'PORTARIA_INDUSTRIAL',
+    nome: 'Portaria 02 - Industrial / Elétrica & QGBT',
+    localizacao: 'Subestação Principal & Centro de Distribuição Elétrica 30kVA',
+    tipo: 'PEDESTRE_RESTRITA',
+    status: 'ATIVA',
+    ipTerminal: '10.200.2.10',
+    zonasAtendidas: ['ZONA_INDUSTRIAL'],
+    totalPassagensHoje: 184,
+    exigenciasCriticas: ['NR-10 (Básico/SEP) Vigente', 'ASO Apto', 'Botina com Bico de Composite e Óculos de Segurança'],
+    catracas: [
+      { id: 'CAT-P02-01', nome: 'Catraca Biométrica NR-10 Restrita', status: 'ONLINE', ip: '10.200.2.11' },
+      { id: 'TERMINAL-FACIAL-02', nome: 'Reconhecimento Facial Hikvision Ultra', status: 'ONLINE', ip: '10.200.2.12' }
+    ]
+  },
+  {
+    codigo: 'PORTARIA_CAMPO',
+    nome: 'Portaria 03 - Campo & Arena Dinâmica',
+    localizacao: 'Frente de Montagem Agrícola, Pista de Test-Drive & Canteiro Aberto',
+    tipo: 'MISTA',
+    status: 'ATIVA',
+    ipTerminal: '10.200.3.10',
+    zonasAtendidas: ['ZONA_MONTAGEM_CAMPO'],
+    totalPassagensHoje: 520,
+    exigenciasCriticas: ['NR-35 para Trabalho Aéreo', 'NR-18 Canteiro', 'Capacete com Jugular'],
+    catracas: [
+      { id: 'CAT-P03-01', nome: 'Catraca Robusta Canteiro 01', status: 'ONLINE', ip: '10.200.3.11' },
+      { id: 'CANCELA-CAMPO-01', nome: 'Cancela Automática de Maquinário Agrícola', status: 'ONLINE', ip: '10.200.3.20' }
+    ]
+  },
+  {
+    codigo: 'PORTARIA_CARGA',
+    nome: 'Portaria 04 - Logística, Carga & Descarga',
+    localizacao: 'Docas de Descarga Pesada, Acesso de Carretas & Muncks',
+    tipo: 'VEICULOS_CARGA',
+    status: 'ATIVA',
+    ipTerminal: '10.200.4.10',
+    zonasAtendidas: ['ZONA_CARGA'],
+    totalPassagensHoje: 89,
+    exigenciasCriticas: ['Checklist Veicular Aprovado', 'CRLV Vigente', 'CNH Compatível do Motorista', 'Colete Refletivo'],
+    catracas: [
+      { id: 'CANCELA-CARGA-ENTRADA', nome: 'Cancela Pesada Entrada (Leitura OCR Placa)', status: 'ONLINE', ip: '10.200.4.11' },
+      { id: 'CANCELA-CARGA-SAIDA', nome: 'Cancela Pesada Saída (Balança Rodoviária)', status: 'ONLINE', ip: '10.200.4.12' },
+      { id: 'TOTEM-DOCA-MOTORISTA', nome: 'Totem de Triagem de Manifestos & CT-e', status: 'ONLINE', ip: '10.200.4.15' }
+    ]
+  }
+];
+
+// ZONAS DE ACESSO COM CORES DE SEGURANÇA E REQUISITOS
+let ZONAS_ACESSO = [
+  {
+    codigo: 'ZONA_GERAL',
+    nome: 'Zona Geral · Pavilhão Comercial & Estandes',
+    nivelRisco: 'BAIXO',
+    corTarja: '#10B981', // Verde
+    corTarjaNome: 'Verde Esmeralda',
+    exigeNr10: false,
+    exigeNr35: false,
+    exigeEpi: false,
+    descricao: 'Acesso livre a expositores, visitantes credenciados, promotores e equipes administrativas.'
+  },
+  {
+    codigo: 'ZONA_MONTAGEM_CAMPO',
+    nome: 'Zona Canteiro · Montagem Box Truss & Arena',
+    nivelRisco: 'MEDIO',
+    corTarja: '#F59E0B', // Amarelo
+    corTarjaNome: 'Amarelo Segurança',
+    exigeNr10: false,
+    exigeNr35: true,
+    exigeEpi: true,
+    descricao: 'Obrigatório NR-35 e NR-18 vigentes, calçado fechado e capacete para montagem de estruturas.'
+  },
+  {
+    codigo: 'ZONA_INDUSTRIAL',
+    nome: 'Zona Industrial · Subestação & Painéis QGBT',
+    nivelRisco: 'ALTO',
+    corTarja: '#EF4444', // Vermelho
+    corTarjaNome: 'Vermelho Crítico',
+    exigeNr10: true,
+    exigeNr35: false,
+    exigeEpi: true,
+    descricao: 'Restrito exclusivamente a engenheiros eletricistas e técnicos com NR-10 Básico e SEP homologados.'
+  },
+  {
+    codigo: 'ZONA_CARGA',
+    nome: 'Zona de Carga · Docas & Estacionamento Pesado',
+    nivelRisco: 'MEDIO',
+    corTarja: '#3B82F6', // Azul
+    corTarjaNome: 'Azul Logística',
+    exigeNr10: false,
+    exigeNr35: false,
+    exigeEpi: true,
+    descricao: 'Obrigatório colete refletivo, calçado de segurança e CNH compatível para manobras de carga/descarga.'
+  }
+];
+
+// 4. VEÍCULOS E FROTAS DE TERCEIROS
+let VEICULOS_TERCEIROS = [
+  {
+    id: 'veic-01',
+    placa: 'RRA-4E12',
+    marcaModelo: 'Ford Cargo 2428 6x2 (Munck Palfinger 45t)',
+    tipo: 'CAMINHAO_MUNCK',
+    fornecedorId: 'forn-03',
+    fornecedorNome: 'AgroLog Munck MT',
+    motoristaNome: 'Cleber Marcio Rezende',
+    motoristaCpf: '512.648.772-91',
+    crlvValidade: '2027-10-31',
+    vistoriaStatus: 'APROVADO',
+    statusAcesso: 'LIBERADO',
+    pesoBrutoKg: 23500,
+    cargaDescricao: 'Içamento e posicionamento de colheitadeira em estande',
+    docaDesignada: 'Doca Sul 02'
+  },
+  {
+    id: 'veic-02',
+    placa: 'QBQ-8J90',
+    marcaModelo: 'Scania R450 Trucada (Carreta Prancha Rebaixada)',
+    tipo: 'CARRETA_PRANCHA',
+    fornecedorId: 'forn-03',
+    fornecedorNome: 'AgroLog Munck MT',
+    motoristaNome: 'Geraldo Antunes Bastos',
+    motoristaCpf: '334.890.112-40',
+    crlvValidade: '2027-09-30',
+    vistoriaStatus: 'APROVADO',
+    statusAcesso: 'LIBERADO',
+    pesoBrutoKg: 38000,
+    cargaDescricao: 'Transporte de módulos estruturais e geradores 250kVA',
+    docaDesignada: 'Doca Norte 01'
+  },
+  {
+    id: 'veic-03',
+    placa: 'NJY-5120',
+    marcaModelo: 'Renault Master 2.3 Executiva 16 Lugares',
+    tipo: 'VAN_TRANSPORTE',
+    fornecedorId: 'forn-02',
+    fornecedorNome: 'Cenografia Pantanal',
+    motoristaNome: 'José Almir Nogueira',
+    motoristaCpf: '601.229.445-81',
+    crlvValidade: '2027-11-30',
+    vistoriaStatus: 'APROVADO',
+    statusAcesso: 'LIBERADO',
+    pesoBrutoKg: 3500,
+    cargaDescricao: 'Translado de equipe técnica de montadores de estande',
+    docaDesignada: 'Estacionamento Operacional'
+  },
+  {
+    id: 'veic-04',
+    placa: 'RRI-9B04',
+    marcaModelo: 'Fiat Strada Endurance 1.4 Cabine Plus',
+    tipo: 'UTILITARIO_LEVE',
+    fornecedorId: 'forn-01',
+    fornecedorNome: 'EletroAgro MT',
+    motoristaNome: 'Marcio Santana Ribeiro',
+    motoristaCpf: '428.910.331-02',
+    crlvValidade: '2027-12-31',
+    vistoriaStatus: 'APROVADO',
+    statusAcesso: 'LIBERADO',
+    pesoBrutoKg: 1850,
+    cargaDescricao: 'Ferramentas elétricas, cabos de cobre 70mm² e multímetros',
+    docaDesignada: 'Doca Elétrica Central'
+  }
+];
+
+// 5. BARRAMENTO DE EVENTOS INTERNOS (EVENT-DRIVEN SYNC: NOSSA GENTE <-> ULTRA <-> LAUX ONE)
+let EVENTOS_SINCRONIZACAO_INTERNA = [
+  {
+    id: 'EVT-0912',
+    topico: 'TERCEIRO_MOBILIZADO',
+    origem: 'NOSSA_GENTE',
+    destino: 'LAUX_ONE_CLOUD',
+    entidade: 'Marcio Santana Ribeiro (CPF: 428.910.331-02)',
+    detalhe: 'Trabalhador mobilizado pela EletroAgro MT com ASO e NR-10/NR-35 homologados.',
+    status: 'PROCESSADO_SUCESSO',
+    latenciaMs: 8,
+    timestamp: '04/12/2026 13:40:12'
+  },
+  {
+    id: 'EVT-0913',
+    topico: 'DOCUMENTO_HOMOLOGADO_SST',
+    origem: 'NOSSA_GENTE_SST',
+    destino: 'CATRACAS_HUB_EV',
+    entidade: 'Antônio Carlos de Souza (NR-35 Altura)',
+    detalhe: 'Certificado de treinamento 8h homologado pelo Eng. de Segurança do Trabalho.',
+    status: 'PROCESSADO_SUCESSO',
+    latenciaMs: 12,
+    timestamp: '04/12/2026 12:15:00'
+  },
+  {
+    id: 'EVT-0914',
+    topico: 'ACESSO_PORTARIA_REGISTRADO',
+    origem: 'CATRACA_P02_INDUSTRIAL',
+    destino: 'ULTRA_VISION_IA',
+    entidade: 'Marcio Santana Ribeiro',
+    detalhe: 'Acesso Liberado com checagem de capacete e botina de segurança via Ultra Vision.',
+    status: 'PROCESSADO_SUCESSO',
+    latenciaMs: 15,
+    timestamp: '04/12/2026 13:42:05'
+  },
+  {
+    id: 'EVT-0915',
+    topico: 'DOCUMENTO_VENCIDO_BLOQUEIO_AUTO',
+    origem: 'MOTOR_CONFORMIDADE_NOSSA_GENTE',
+    destino: 'CATRACAS_TODAS_PORTARIAS',
+    entidade: 'Lucas Henrique Fagundes (CPF: 801.443.210-55)',
+    detalhe: 'Bloqueio preventivo disparado: ASO vencido em 01/12/2026. Alerta enviado ao preposto.',
+    status: 'PROCESSADO_SUCESSO',
+    latenciaMs: 9,
+    timestamp: '04/12/2026 00:01:00'
+  },
+  {
+    id: 'EVT-0916',
+    topico: 'CRACHA_EMISSAO_LOTE',
+    origem: 'HUB_EV_CREDENCIAMENTO',
+    destino: 'IMPRESSORA_LASER_A4',
+    entidade: 'Lote 04 - Terceiros Montagem Show Safra',
+    detalhe: 'Geração de folha A4 com 4 crachás A6 com tarja amarela e marcas de corte guilhotina.',
+    status: 'PROCESSADO_SUCESSO',
+    latenciaMs: 6,
+    timestamp: '04/12/2026 14:02:44'
+  }
+];
+
+// 6. LOGS DE DECISÃO DE ACESSO AO VIVO (AUDITORIA DAS CATRACAS)
+let DECISOES_ACESSO_LOGS = [
+  {
+    id: 'DEC-8091',
+    horario: '04/12/2026 13:42:05',
+    trabalhadorNome: 'Marcio Santana Ribeiro',
+    fornecedorNome: 'EletroAgro MT',
+    cargo: 'Eletrotécnico Instalador',
+    portaria: 'Portaria 02 - Industrial / Elétrica',
+    dispositivo: 'Catraca Biométrica NR-10 Restrita',
+    direcao: 'ENTRADA',
+    decisao: 'LIBERADO',
+    motivo: 'ASO e NR-10 Vigentes · Zona Industrial Autorizada',
+    tarjaZona: '#EF4444',
+    tempoRespostaMs: 18,
+    antiPassbackEstado: 'DENTRO'
+  },
+  {
+    id: 'DEC-8092',
+    horario: '04/12/2026 13:45:22',
+    trabalhadorNome: 'Lucas Henrique Fagundes',
+    fornecedorNome: 'EletroAgro MT',
+    cargo: 'Ajudante Geral',
+    portaria: 'Portaria 02 - Industrial / Elétrica',
+    dispositivo: 'Catraca Biométrica NR-10 Restrita',
+    direcao: 'ENTRADA',
+    decisao: 'BLOQUEADO',
+    motivo: 'NEGADO: ASO Periódico Vencido em 01/12/2026 (Bloqueio Automático SST)',
+    tarjaZona: '#EF4444',
+    tempoRespostaMs: 14,
+    antiPassbackEstado: 'FORA'
+  },
+  {
+    id: 'DEC-8093',
+    horario: '04/12/2026 13:48:10',
+    trabalhadorNome: 'Antônio Carlos de Souza',
+    fornecedorNome: 'Cenografia Pantanal',
+    cargo: 'Montador Box Truss',
+    portaria: 'Portaria 03 - Campo & Arena Dinâmica',
+    dispositivo: 'Catraca Robusta Canteiro 01',
+    direcao: 'ENTRADA',
+    decisao: 'BLOQUEADO',
+    motivo: 'ANTI-PASSBACK: Colaborador já constava como DENTRO às 08:15',
+    tarjaZona: '#F59E0B',
+    tempoRespostaMs: 12,
+    antiPassbackEstado: 'DENTRO'
+  },
+  {
+    id: 'DEC-8094',
+    horario: '04/12/2026 13:52:00',
+    trabalhadorNome: 'Cleber Marcio Rezende',
+    fornecedorNome: 'AgroLog Munck MT',
+    cargo: 'Operador de Caminhão Munck',
+    portaria: 'Portaria 04 - Logística, Carga & Descarga',
+    dispositivo: 'Cancela Pesada Entrada (OCR Placa RRA-4E12)',
+    direcao: 'ENTRADA',
+    decisao: 'LIBERADO',
+    motivo: 'CNH Cat. E Vigente · CRLV 2027 Aprovado · Doca Sul 02 Designada',
+    tarjaZona: '#3B82F6',
+    tempoRespostaMs: 22,
+    antiPassbackEstado: 'DENTRO'
+  }
+];
+
+/**
+ * Registra todas as rotas de Gestão de Terceiros e Multiportaria no Express app
+ */
+function registrarRotasTerceiros(app) {
+  // 1. KPIs CONSOLIDADOS DO MÓDULO DE TERCEIROS
+  app.get('/api/terceiros/kpis', (req, res) => {
+    const totalFornecedores = FORNECEDORES_TERCEIROS.length;
+    const fornecedoresHomologados = FORNECEDORES_TERCEIROS.filter(f => f.status === 'HOMOLOGADO').length;
+    const totalTrabalhadores = TRABALHADORES_TERCEIROS.length;
+    const trabalhadoresAtivos = TRABALHADORES_TERCEIROS.filter(t => t.statusMobilizacao === 'ATIVO').length;
+    const trabalhadoresBloqueados = TRABALHADORES_TERCEIROS.filter(t => t.statusMobilizacao === 'BLOQUEADO').length;
+    const trabalhadoresDentro = TRABALHADORES_TERCEIROS.filter(t => t.antiPassbackEstado === 'DENTRO').length;
+    const totalVeiculos = VEICULOS_TERCEIROS.length;
+    const veiculosLiberados = VEICULOS_TERCEIROS.filter(v => v.statusAcesso === 'LIBERADO').length;
+    const totalPassagensHoje = PORTARIAS_SITES.reduce((acc, p) => acc + p.totalPassagensHoje, 0);
+
+    // Documentos vencidos ou a vencer
+    let totalDocs = 0;
+    let docsVencidos = 0;
+    let docsVencendo15Dias = 0;
+    TRABALHADORES_TERCEIROS.forEach(t => {
+      t.documentos.forEach(d => {
+        totalDocs++;
+        if (d.status === 'VENCIDO' || d.diasRestantes <= 0) docsVencidos++;
+        else if (d.diasRestantes <= 15) docsVencendo15Dias++;
+      });
+    });
+
+    const taxaConformidade = totalDocs > 0 ? Math.round(((totalDocs - docsVencidos) / totalDocs) * 100) : 100;
+
+    res.status(200).json({
+      sucesso: true,
+      kpis: {
+        totalFornecedores,
+        fornecedoresHomologados,
+        totalTrabalhadores,
+        trabalhadoresAtivos,
+        trabalhadoresBloqueados,
+        trabalhadoresDentro,
+        totalVeiculos,
+        veiculosLiberados,
+        taxaConformidade,
+        docsVencidos,
+        docsVencendo15Dias,
+        totalPassagensHoje,
+        portariasAtivas: PORTARIAS_SITES.filter(p => p.status === 'ATIVA').length
+      }
+    });
+  });
+
+  // 2. FORNECEDORES (EMPRESAS CONTRATADAS)
+  app.get('/api/terceiros/fornecedores', (req, res) => {
+    const { status, busca } = req.query;
+    let lista = [...FORNECEDORES_TERCEIROS];
+    if (status && status !== 'todos') {
+      lista = lista.filter(f => f.status.toUpperCase() === status.toUpperCase());
+    }
+    if (busca) {
+      const b = busca.toLowerCase();
+      lista = lista.filter(f =>
+        f.razaoSocial.toLowerCase().includes(b) ||
+        f.nomeFantasia.toLowerCase().includes(b) ||
+        f.cnpj.includes(b) ||
+        f.cidade.toLowerCase().includes(b)
+      );
+    }
+    res.status(200).json({ sucesso: true, total: lista.length, fornecedores: lista });
+  });
+
+  app.post('/api/terceiros/fornecedores', (req, res) => {
+    const { razaoSocial, nomeFantasia, cnpj, cnae, contatoNome, email, telefone, cidade, estado, contratoNumero, objetoContrato } = req.body;
+    if (!razaoSocial || !cnpj) {
+      return res.status(400).json({ sucesso: false, erro: 'Razão Social e CNPJ são campos obrigatórios' });
+    }
+    const novo = {
+      id: 'forn-' + String(FORNECEDORES_TERCEIROS.length + 1).padStart(2, '0'),
+      razaoSocial,
+      nomeFantasia: nomeFantasia || razaoSocial,
+      cnpj,
+      cnae: cnae || '43.21-5-00 - Serviços e Montagens de Estandes',
+      inscricaoEstadual: 'ISENTO',
+      contatoNome: contatoNome || 'Preposto Operacional',
+      email: email || 'contato@fornecedor.com.br',
+      telefone: telefone || '(65) 99000-0000',
+      cidade: cidade || 'Lucas do Rio Verde',
+      estado: estado || 'MT',
+      scoreConfiabilidade: 95,
+      status: 'HOMOLOGADO',
+      contratoNumero: contratoNumero || `CTR-2027/01${FORNECEDORES_TERCEIROS.length + 30}-LX`,
+      objetoContrato: objetoContrato || 'Montagem e Apoio Operacional ao Show Safra MT',
+      vigenciaFim: '2027-05-31',
+      trabalhadoresAtivos: 0,
+      veiculosCadastrados: 0,
+      documentosValidos: true,
+      certidoes: {
+        cndFederal: '2027-10-01 (Vigente)',
+        cndtTrabalhista: '2027-09-01 (Vigente)',
+        crfFgts: '2027-08-01 (Vigente)',
+        pgrPcmso: '2027-12-31 (Vigente)'
+      }
+    };
+    FORNECEDORES_TERCEIROS.push(novo);
+
+    // Disparar evento interno
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'FORNECEDOR_CADASTRADO',
+      origem: 'LAUX_ONE_PLATAFORMA',
+      destino: 'NOSSA_GENTE_INTEGRACAO',
+      entidade: `${novo.razaoSocial} (CNPJ: ${novo.cnpj})`,
+      detalhe: 'Empresa homologada com sucesso no Laux One e replicada para o Nossa Gente.',
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 14,
+      timestamp: new Date().toLocaleString('pt-BR')
+    });
+
+    res.status(201).json({ sucesso: true, mensagem: 'Fornecedor homologado com sucesso.', fornecedor: novo });
+  });
+
+  // 3. TRABALHADORES TERCEIROS (WORKFORCE)
+  app.get('/api/terceiros/trabalhadores', (req, res) => {
+    const { status, fornecedorId, busca, antiPassback } = req.query;
+    let lista = [...TRABALHADORES_TERCEIROS];
+    if (status && status !== 'todos') {
+      lista = lista.filter(t => t.statusMobilizacao.toUpperCase() === status.toUpperCase());
+    }
+    if (fornecedorId && fornecedorId !== 'todos') {
+      lista = lista.filter(t => t.fornecedorId === fornecedorId);
+    }
+    if (antiPassback && antiPassback !== 'todos') {
+      lista = lista.filter(t => t.antiPassbackEstado === antiPassback);
+    }
+    if (busca) {
+      const b = busca.toLowerCase();
+      lista = lista.filter(t =>
+        t.nomeCompleto.toLowerCase().includes(b) ||
+        (t.nomeCracha && t.nomeCracha.toLowerCase().includes(b)) ||
+        t.cpf.includes(b) ||
+        t.cargoFuncao.toLowerCase().includes(b) ||
+        t.fornecedorNome.toLowerCase().includes(b) ||
+        t.tokenQr.toLowerCase().includes(b)
+      );
+    }
+    res.status(200).json({ sucesso: true, total: lista.length, trabalhadores: lista });
+  });
+
+  app.post('/api/terceiros/trabalhadores', (req, res) => {
+    const { nomeCompleto, nomeCracha, cpf, rg, fornecedorId, cargoFuncao, zonasAutorizadas, asoValidade, nr10Validade, nr35Validade } = req.body;
+    if (!nomeCompleto || !cpf || !fornecedorId) {
+      return res.status(400).json({ sucesso: false, erro: 'Nome, CPF e Fornecedor são obrigatórios' });
+    }
+    const forn = FORNECEDORES_TERCEIROS.find(f => f.id === fornecedorId) || FORNECEDORES_TERCEIROS[0];
+    const docs = [
+      { tipo: 'ASO_PERIODICO', validade: asoValidade || '2027-08-30', status: 'APROVADO', diasRestantes: 260 },
+      { tipo: 'NR_06_FICHA_EPI', validade: '2027-12-31', status: 'APROVADO', diasRestantes: 392 }
+    ];
+    if (nr10Validade) docs.push({ tipo: 'NR_10_ELETRICA', validade: nr10Validade, status: 'APROVADO', diasRestantes: 200 });
+    if (nr35Validade) docs.push({ tipo: 'NR_35_ALTURA', validade: nr35Validade, status: 'APROVADO', diasRestantes: 220 });
+
+    const tokenRand = Math.floor(100000 + Math.random() * 900000);
+    const novo = {
+      id: 'terc-' + String(TRABALHADORES_TERCEIROS.length + 1).padStart(3, '0'),
+      nomeCompleto,
+      nomeCracha: nomeCracha || nomeCompleto.split(' ').slice(0, 2).join(' '),
+      cpf,
+      rg: rg || '15.980.123-SSP/MT',
+      fornecedorId: forn.id,
+      fornecedorNome: forn.nomeFantasia,
+      cargoFuncao: cargoFuncao || 'Montador Técnico de Estande',
+      matriculaTerceiro: 'TERC-2027-' + String(TRABALHADORES_TERCEIROS.length + 101),
+      statusMobilizacao: 'ATIVO',
+      antiPassbackEstado: 'FORA',
+      ultimoAcessoEm: 'Nunca acessou',
+      ultimaPortaria: '-',
+      zonasAutorizadas: zonasAutorizadas || ['ZONA_GERAL', 'ZONA_MONTAGEM_CAMPO'],
+      fotoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+      tokenQr: `LX-TERC-${tokenRand}-${forn.nomeFantasia.substring(0, 2).toUpperCase()}`,
+      biometriaCadastrada: true,
+      consentimentoLgpd: true,
+      aptidaoMedica: 'APTO SEM RESTRICOES',
+      documentos: docs
+    };
+    TRABALHADORES_TERCEIROS.push(novo);
+    forn.trabalhadoresAtivos = (forn.trabalhadoresAtivos || 0) + 1;
+
+    // Disparo de evento interno
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'TERCEIRO_MOBILIZADO',
+      origem: 'LAUX_ONE_PLATAFORMA',
+      destino: 'NOSSA_GENTE_DB',
+      entidade: `${novo.nomeCompleto} (${forn.nomeFantasia})`,
+      detalhe: `Trabalhador cadastrado e credenciado com sucesso. QR: ${novo.tokenQr}`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 11,
+      timestamp: new Date().toLocaleString('pt-BR')
+    });
+
+    res.status(201).json({ sucesso: true, mensagem: 'Colaborador terceiro mobilizado e credenciado com sucesso.', trabalhador: novo });
+  });
+
+  // 4. MOTOR DE DECISÃO DE ACESSO EM TEMPO REAL (VALIDAÇÃO EM CATRACA)
+  app.post('/api/terceiros/portaria/validar', (req, res) => {
+    const { tokenQr, cpf, portariaCodigo, direcao } = req.body;
+    const dir = (direcao || 'ENTRADA').toUpperCase();
+    const portaria = PORTARIAS_SITES.find(p => p.codigo === portariaCodigo) || PORTARIAS_SITES[0];
+
+    // Busca trabalhador
+    const trabalhador = TRABALHADORES_TERCEIROS.find(t =>
+      (tokenQr && t.tokenQr.toUpperCase() === tokenQr.trim().toUpperCase()) ||
+      (cpf && t.cpf.replace(/\D/g, '') === cpf.replace(/\D/g, ''))
+    );
+
+    if (!trabalhador) {
+      return res.status(404).json({
+        sucesso: false,
+        decisao: 'NEGADO',
+        motivo: 'Credencial ou CPF não localizado na base corporativa',
+        detalhe: 'Acesso negado imediatamente nas catracas.'
+      });
+    }
+
+    // Regra 1: Colaborador Bloqueado Administrativamente
+    if (trabalhador.statusMobilizacao === 'BLOQUEADO') {
+      const log = {
+        id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+        horario: new Date().toLocaleString('pt-BR'),
+        trabalhadorNome: trabalhador.nomeCompleto,
+        fornecedorNome: trabalhador.fornecedorNome,
+        cargo: trabalhador.cargoFuncao,
+        portaria: portaria.nome,
+        dispositivo: portaria.catracas[0]?.nome || 'Catraca Principal',
+        direcao: dir,
+        decisao: 'BLOQUEADO',
+        motivo: `NEGADO: ${trabalhador.motivoBloqueio || 'Bloqueio de Segurança SST'}`,
+        tarjaZona: '#EF4444',
+        tempoRespostaMs: 16,
+        antiPassbackEstado: trabalhador.antiPassbackEstado
+      };
+      DECISOES_ACESSO_LOGS.unshift(log);
+      return res.status(200).json({
+        sucesso: true,
+        decisao: 'BLOQUEADO',
+        motivo: log.motivo,
+        trabalhador,
+        portaria
+      });
+    }
+
+    // Regra 2: Verificação de Validade Documental (ASO e NRs)
+    const asoDoc = trabalhador.documentos.find(d => d.tipo.startsWith('ASO'));
+    if (asoDoc && (asoDoc.status === 'VENCIDO' || asoDoc.diasRestantes <= 0)) {
+      trabalhador.statusMobilizacao = 'BLOQUEADO';
+      trabalhador.motivoBloqueio = 'ASO Médico Vencido. Bloqueio automático de segurança do trabalho.';
+      const log = {
+        id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+        horario: new Date().toLocaleString('pt-BR'),
+        trabalhadorNome: trabalhador.nomeCompleto,
+        fornecedorNome: trabalhador.fornecedorNome,
+        cargo: trabalhador.cargoFuncao,
+        portaria: portaria.nome,
+        dispositivo: portaria.catracas[0]?.nome || 'Catraca Principal',
+        direcao: dir,
+        decisao: 'BLOQUEADO',
+        motivo: 'NEGADO: ASO Periódico Vencido (Bloqueio Automático SST)',
+        tarjaZona: '#EF4444',
+        tempoRespostaMs: 14,
+        antiPassbackEstado: trabalhador.antiPassbackEstado
+      };
+      DECISOES_ACESSO_LOGS.unshift(log);
+      return res.status(200).json({
+        sucesso: true,
+        decisao: 'BLOQUEADO',
+        motivo: log.motivo,
+        trabalhador,
+        portaria
+      });
+    }
+
+    // Regra 3: Requisitos Especiais da Portaria / Zona (ex: Portaria Industrial exige NR-10)
+    if (portaria.codigo === 'PORTARIA_INDUSTRIAL') {
+      const nr10 = trabalhador.documentos.find(d => d.tipo.startsWith('NR_10'));
+      if (!nr10 || nr10.status !== 'APROVADO' || nr10.diasRestantes <= 0) {
+        const log = {
+          id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+          horario: new Date().toLocaleString('pt-BR'),
+          trabalhadorNome: trabalhador.nomeCompleto,
+          fornecedorNome: trabalhador.fornecedorNome,
+          cargo: trabalhador.cargoFuncao,
+          portaria: portaria.nome,
+          dispositivo: portaria.catracas[0]?.nome || 'Catraca NR-10 Restrita',
+          direcao: dir,
+          decisao: 'BLOQUEADO',
+          motivo: 'NEGADO: Portaria Industrial exige Treinamento NR-10 Homologado e Vigente',
+          tarjaZona: '#EF4444',
+          tempoRespostaMs: 15,
+          antiPassbackEstado: trabalhador.antiPassbackEstado
+        };
+        DECISOES_ACESSO_LOGS.unshift(log);
+        return res.status(200).json({
+          sucesso: true,
+          decisao: 'BLOQUEADO',
+          motivo: log.motivo,
+          trabalhador,
+          portaria
+        });
+      }
+    }
+
+    // Regra 4: Anti-Passback Rigoroso
+    if (dir === 'ENTRADA' && trabalhador.antiPassbackEstado === 'DENTRO') {
+      const log = {
+        id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+        horario: new Date().toLocaleString('pt-BR'),
+        trabalhadorNome: trabalhador.nomeCompleto,
+        fornecedorNome: trabalhador.fornecedorNome,
+        cargo: trabalhador.cargoFuncao,
+        portaria: portaria.nome,
+        dispositivo: portaria.catracas[0]?.nome || 'Catraca Principal',
+        direcao: dir,
+        decisao: 'BLOQUEADO',
+        motivo: 'ANTI-PASSBACK: Entrada duplicada sem registro prévio de saída do recinto',
+        tarjaZona: '#F59E0B',
+        tempoRespostaMs: 12,
+        antiPassbackEstado: 'DENTRO'
+      };
+      DECISOES_ACESSO_LOGS.unshift(log);
+      return res.status(200).json({
+        sucesso: true,
+        decisao: 'BLOQUEADO',
+        motivo: log.motivo,
+        trabalhador,
+        portaria
+      });
+    }
+
+    if (dir === 'SAIDA' && trabalhador.antiPassbackEstado === 'FORA') {
+      const log = {
+        id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+        horario: new Date().toLocaleString('pt-BR'),
+        trabalhadorNome: trabalhador.nomeCompleto,
+        fornecedorNome: trabalhador.fornecedorNome,
+        cargo: trabalhador.cargoFuncao,
+        portaria: portaria.nome,
+        dispositivo: portaria.catracas[0]?.nome || 'Catraca Principal',
+        direcao: dir,
+        decisao: 'BLOQUEADO',
+        motivo: 'ANTI-PASSBACK: Saída sem registro de entrada anterior',
+        tarjaZona: '#F59E0B',
+        tempoRespostaMs: 12,
+        antiPassbackEstado: 'FORA'
+      };
+      DECISOES_ACESSO_LOGS.unshift(log);
+      return res.status(200).json({
+        sucesso: true,
+        decisao: 'BLOQUEADO',
+        motivo: log.motivo,
+        trabalhador,
+        portaria
+      });
+    }
+
+    // Regra 5: ACESSO TOTALMENTE LIBERADO!
+    trabalhador.antiPassbackEstado = dir === 'ENTRADA' ? 'DENTRO' : 'FORA';
+    trabalhador.ultimoAcessoEm = new Date().toLocaleString('pt-BR');
+    trabalhador.ultimaPortaria = portaria.nome;
+    portaria.totalPassagensHoje += 1;
+
+    const logSucesso = {
+      id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+      horario: new Date().toLocaleString('pt-BR'),
+      trabalhadorNome: trabalhador.nomeCompleto,
+      fornecedorNome: trabalhador.fornecedorNome,
+      cargo: trabalhador.cargoFuncao,
+      portaria: portaria.nome,
+      dispositivo: portaria.catracas[0]?.nome || 'Catraca Principal',
+      direcao: dir,
+      decisao: 'LIBERADO',
+      motivo: `Acesso Autorizado (${dir}) · Documentação 100% Homologada`,
+      tarjaZona: portaria.codigo === 'PORTARIA_INDUSTRIAL' ? '#EF4444' : (portaria.codigo === 'PORTARIA_CAMPO' ? '#F59E0B' : '#10B981'),
+      tempoRespostaMs: 18,
+      antiPassbackEstado: trabalhador.antiPassbackEstado
+    };
+    DECISOES_ACESSO_LOGS.unshift(logSucesso);
+
+    // Publicar evento interno de telemetria
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'ACESSO_PORTARIA_REGISTRADO',
+      origem: portaria.codigo,
+      destino: 'ULTRA_VISION_IA',
+      entidade: `${trabalhador.nomeCompleto} (${dir})`,
+      detalhe: `Liberação de passagem registrada com sucesso na ${portaria.nome}.`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 18,
+      timestamp: new Date().toLocaleString('pt-BR')
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      decisao: 'LIBERADO',
+      motivo: logSucesso.motivo,
+      trabalhador,
+      portaria,
+      log: logSucesso
+    });
+  });
+
+  // 5. LISTA DE PORTARIAS E ZONAS
+  app.get('/api/terceiros/portarias', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      portarias: PORTARIAS_SITES,
+      zonas: ZONAS_ACESSO
+    });
+  });
+
+  // 6. HISTÓRICO DE LOGS DE DECISÃO DE ACESSO
+  app.get('/api/terceiros/decisoes-logs', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: DECISOES_ACESSO_LOGS.length,
+      logs: DECISOES_ACESSO_LOGS
+    });
+  });
+
+  // 7. GESTÃO DE VEÍCULOS E CARGA/DESCARGA
+  app.get('/api/terceiros/veiculos', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: VEICULOS_TERCEIROS.length,
+      veiculos: VEICULOS_TERCEIROS
+    });
+  });
+
+  app.post('/api/terceiros/veiculos/liberar', (req, res) => {
+    const { placa, doca, pesoKg } = req.body;
+    const veic = VEICULOS_TERCEIROS.find(v => v.placa.toUpperCase() === (placa || '').toUpperCase().trim());
+    if (!veic) {
+      return res.status(404).json({ sucesso: false, erro: 'Veículo não localizado no cadastro' });
+    }
+    veic.statusAcesso = 'LIBERADO';
+    if (doca) veic.docaDesignada = doca;
+    if (pesoKg) veic.pesoBrutoKg = parseFloat(pesoKg);
+
+    const logCancela = {
+      id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+      horario: new Date().toLocaleString('pt-BR'),
+      trabalhadorNome: veic.motoristaNome,
+      fornecedorNome: veic.fornecedorNome,
+      cargo: `Motorista Veículo ${veic.tipo}`,
+      portaria: 'Portaria 04 - Logística, Carga & Descarga',
+      dispositivo: 'Cancela Pesada Entrada (OCR Placa)',
+      direcao: 'ENTRADA',
+      decisao: 'LIBERADO',
+      motivo: `Cancela acionada · Placa ${veic.placa} homologada · Destino: ${veic.docaDesignada}`,
+      tarjaZona: '#3B82F6',
+      tempoRespostaMs: 25,
+      antiPassbackEstado: 'DENTRO'
+    };
+    DECISOES_ACESSO_LOGS.unshift(logCancela);
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: `Cancela liberada com sucesso para o veículo ${veic.placa}. Doca: ${veic.docaDesignada}`,
+      veiculo: veic
+    });
+  });
+
+  // 8. BARRAMENTO DE EVENTOS INTERNOS (EVENT-DRIVEN SYNC)
+  app.get('/api/terceiros/eventos-sync', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: EVENTOS_SINCRONIZACAO_INTERNA.length,
+      eventos: EVENTOS_SINCRONIZACAO_INTERNA
+    });
+  });
+
+  app.post('/api/terceiros/eventos-sync/publicar', (req, res) => {
+    const { topico, origem, destino, entidade, detalhe } = req.body;
+    const novoEvento = {
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: topico || 'EVENTO_GENERICO_SINCRONIZACAO',
+      origem: origem || 'NOSSA_GENTE_UISA',
+      destino: destino || 'LAUX_ONE_CLOUD',
+      entidade: entidade || 'Sistema Corporativo',
+      detalhe: detalhe || 'Sincronização por evento interno executada com sucesso.',
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: Math.floor(5 + Math.random() * 15),
+      timestamp: new Date().toLocaleString('pt-BR')
+    };
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift(novoEvento);
+    res.status(201).json({ sucesso: true, evento: novoEvento });
+  });
+
+  // 9. LOTE DE IMPRESSÃO DE CRACHÁS DE TERCEIROS (A6 / PVC CR80 COM TARJAS)
+  app.get('/api/terceiros/crachas-lote', (req, res) => {
+    const lista = TRABALHADORES_TERCEIROS.map(t => {
+      let corTarja = '#10B981';
+      let nomeZona = 'Geral';
+      if (t.zonasAutorizadas.includes('ZONA_INDUSTRIAL')) {
+        corTarja = '#EF4444';
+        nomeZona = 'Industrial / NR-10';
+      } else if (t.zonasAutorizadas.includes('ZONA_MONTAGEM_CAMPO')) {
+        corTarja = '#F59E0B';
+        nomeZona = 'Montagem / NR-35';
+      } else if (t.zonasAutorizadas.includes('ZONA_CARGA')) {
+        corTarja = '#3B82F6';
+        nomeZona = 'Logística';
+      }
+
+      return {
+        id: t.id,
+        nomeCompleto: t.nomeCompleto,
+        nomeCracha: t.nomeCracha || t.nomeCompleto,
+        cpf: t.cpf,
+        empresa: t.fornecedorNome,
+        cargo: t.cargoFuncao,
+        matricula: t.matriculaTerceiro,
+        tokenQr: t.tokenQr,
+        fotoUrl: t.fotoUrl,
+        corTarja,
+        nomeZona,
+        eventoNome: 'Show Safra MT 2027',
+        cidade: 'Lucas do Rio Verde - MT',
+        validade: '23 a 26 de Março de 2027',
+        statusSST: t.statusMobilizacao === 'ATIVO' ? 'HOMOLOGADO' : 'PENDENTE'
+      };
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      total: lista.length,
+      crachas: lista
+    });
+  });
+}
+
+module.exports = { registrarRotasTerceiros };
