@@ -2,3 +2,5 @@ node_modules
 .git
 .github
 *.log
+npm-debug.log
+.DS_Store

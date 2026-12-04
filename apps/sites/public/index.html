@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grupo Laux Brasil · LX BR, Estande Fácil & Hub EV</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#15803d',
+              600: '#166534',
+              700: '#14532d',
+              800: '#0f3d24',
+              900: '#092718',
+            },
+            laux: {
+              emerald: '#059669',
+              emeraldDark: '#047857',
+              gold: '#d97706',
+              goldLight: '#fef3c7',
+              slate: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    code, pre {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-emerald-500 selection:text-white">
+
+  <!-- Topbar Corporativa -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-bold text-xl shadow-sm">
+          L
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-slate-900">GRUPO LAUX BRASIL</span>
+          <div class="flex items-center space-x-2 text-xs text-slate-500 font-medium">
+            <span>LX BR</span>
+            <span>•</span>
+            <span>Estande Fácil</span>
+            <span>•</span>
+            <span>Hub EV</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Links de Navegação -->
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-600">
+        <a href="#grupo" class="hover:text-emerald-600 transition-colors">O Grupo</a>
+        <a href="#lxbr" class="hover:text-emerald-600 transition-colors">LX BR Montadora</a>
+        <a href="#estandefacil" class="hover:text-emerald-600 transition-colors">Estande Fácil</a>
+        <a href="#hubev" class="hover:text-emerald-600 transition-colors">Hub EV SaaS</a>
+        <a href="#infra" class="hover:text-emerald-600 transition-colors">Infraestrutura & Sicredi</a>
+      </nav>
+
+      <!-- Botão Acessar Portal -->
+      <div class="flex items-center space-x-3">
+        <div class="hidden sm:flex items-center px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5"></span>
+          GCP São Paulo
+        </div>
+        <a href="https://plataforma-862346056504.southamerica-east1.run.app" 
+           target="_blank"
+           class="inline-flex items-center px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-all hover:shadow hover:scale-[1.02]">
+          <span>Acessar Portal</span>
+          <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow">
+    <!-- Hero Section -->
+    <section class="relative py-20 lg:py-28 overflow-hidden bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        <div class="inline-flex items-center px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 uppercase tracking-wider mb-6">
+          <i class="fa-solid fa-shield-halved mr-2 text-emerald-600"></i>
+          Ecossistema Digital Unificado · Onda 1 Produção
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
+          Arquitetura Promocional, Pavilhões e Inteligência para Grandes Feiras
+        </h1>
+        <p class="mt-6 text-lg sm:text-xl text-slate-600 max-w-3xl mx-auto font-normal leading-relaxed">
+          A sinergia definitiva entre a montagem de estandes especiais (<span class="font-bold text-slate-800">LX BR</span>), estruturas modulares sustentáveis (<span class="font-bold text-slate-800">Estande Fácil</span>) e tecnologia SaaS para orquestração de pavilhões e credenciamento (<span class="font-bold text-slate-800">Hub EV</span>).
+        </p>
+
+        <div class="mt-10 flex flex-wrap justify-center gap-4">
+          <a href="https://plataforma-862346056504.southamerica-east1.run.app" 
+             target="_blank"
+             class="px-8 py-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-md transition-all hover:scale-[1.02] flex items-center">
+            <i class="fa-solid fa-laptop-code mr-3 text-emerald-400"></i>
+            Entrar na Plataforma Laux One
+          </a>
+          <a href="#marcas" 
+             class="px-8 py-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base transition-all border border-slate-300 flex items-center">
+            <i class="fa-solid fa-compass mr-3 text-slate-500"></i>
+            Conhecer as 3 Marcas
+          </a>
+        </div>
+
+        <!-- Indicadores Rápidos -->
+        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto text-left">
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-500 uppercase">Montadora Oficial</div>
+            <div class="text-2xl font-black text-slate-900 mt-1">Show Safra MT</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-1">Edição 2027 Homologada</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-500 uppercase">Novo Lote Destaque</div>
+            <div class="text-2xl font-black text-slate-900 mt-1">ILHA-01 (150 m²)</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-1">4 Frentes · 30 kVA</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-500 uppercase">Conciliação Financeira</div>
+            <div class="text-2xl font-black text-slate-900 mt-1">Sicredi API v2</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-1">Baixa Pix em até 3 segundos</div>
+          </div>
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-bold text-slate-500 uppercase">Nuvem & Soberania</div>
+            <div class="text-2xl font-black text-slate-900 mt-1">GCP São Paulo</div>
+            <div class="text-xs text-emerald-600 font-semibold mt-1">Cloud Run & Cloud SQL</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- As 3 Empresas -->
+    <section id="marcas" class="py-20 bg-slate-50 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-xs font-bold text-emerald-600 tracking-wider uppercase">Nosso Ecossistema</h2>
+          <h3 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">Três Frentes de Excelência Integradas</h3>
+          <p class="text-slate-600 mt-4 text-base">
+            Cada marca do grupo atua com autonomia operacional e integração total de dados, finanças e tecnologia através da plataforma Laux One.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- LX BR -->
+          <div id="lxbr" class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center text-2xl font-bold mb-6">
+                <i class="fa-solid fa-cube"></i>
+              </div>
+              <div class="text-xs font-bold text-amber-600 uppercase tracking-wider">Engenharia & Marcenaria</div>
+              <h4 class="text-2xl font-extrabold text-slate-900 mt-1">LX BR Montadora</h4>
+              <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                Especialista em estandes construídos de grande porte, projetos estruturais com ART CREA-MT, climatização central, pisos elevados e cenografia corporativa de alto padrão para líderes do agronegócio e indústria.
+              </p>
+              <ul class="mt-6 space-y-2 text-sm text-slate-700">
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Montagem oficial Show Safra MT</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> ART CREA-MT vinculada a cada lote</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Stepper de acompanhamento em 5 etapas</li>
+              </ul>
+            </div>
+            <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Lotes Especiais</span>
+              <a href="https://plataforma-862346056504.southamerica-east1.run.app" target="_blank" class="text-sm font-bold text-amber-600 hover:text-amber-700 flex items-center">
+                Ver Projetos <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Estande Fácil -->
+          <div id="estandefacil" class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-2xl font-bold mb-6">
+                <i class="fa-solid fa-recycle"></i>
+              </div>
+              <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Modulares Sustentáveis</div>
+              <h4 class="text-2xl font-extrabold text-slate-900 mt-1">Estande Fácil</h4>
+              <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                Soluções ágeis em alumínio anodizado e painéis reutilizáveis. Montagem limpa em poucas horas, custo transparente e redução de até 60% na pegada de carbono de resíduos de feiras.
+              </p>
+              <ul class="mt-6 space-y-2 text-sm text-slate-700">
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> 100% de estruturas reutilizáveis</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Faturamento cooperativo Sicredi</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Pacotes plug-and-play completos</li>
+              </ul>
+            </div>
+            <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Praticidade Máxima</span>
+              <a href="https://plataforma-862346056504.southamerica-east1.run.app" target="_blank" class="text-sm font-bold text-emerald-600 hover:text-emerald-700 flex items-center">
+                Ver Catálogo <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hub EV -->
+          <div id="hubev" class="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center text-2xl font-bold mb-6">
+                <i class="fa-solid fa-network-wired"></i>
+              </div>
+              <div class="text-xs font-bold text-blue-600 uppercase tracking-wider">SaaS Feiras & Pavilhões</div>
+              <h4 class="text-2xl font-extrabold text-slate-900 mt-1">Hub EV</h4>
+              <p class="text-slate-600 text-sm mt-3 leading-relaxed">
+                Plataforma SaaS para promotores e pavilhões: mapa interativo em vetor SVG, credenciamento dinâmico via QR Code anti-fraude, controle de montagens e orquestração de O.S. em campo.
+              </p>
+              <ul class="mt-6 space-y-2 text-sm text-slate-700">
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Planta interativa com Lote ILHA-01 (150 m²)</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Webhook Sicredi para baixa automática</li>
+                <li class="flex items-center"><i class="fa-solid fa-check text-emerald-500 mr-2"></i> Agência Laux IA integrada</li>
+              </ul>
+            </div>
+            <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Tecnologia Feiras</span>
+              <a href="https://plataforma-862346056504.southamerica-east1.run.app" target="_blank" class="text-sm font-bold text-blue-600 hover:text-blue-700 flex items-center">
+                Acessar Hub <i class="fa-solid fa-arrow-right ml-1.5 text-xs"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Infraestrutura & Sicredi -->
+    <section id="infra" class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-slate-900 text-white p-8 sm:p-12 lg:p-16 relative overflow-hidden">
+          <div class="relative z-10 max-w-3xl">
+            <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase mb-6">
+              Soberania Operacional · Sicredi & GCP
+            </div>
+            <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+              Governança Financeira com Sicredi e Infraestrutura em São Paulo
+            </h3>
+            <p class="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+              O ecossistema Laux One opera sob arquitetura de alta resiliência no Google Cloud (`laux-one-prod` em São Paulo - `southamerica-east1`), com Cloud SQL PostgreSQL 16, Cloud Run Jobs para migrações não-destrutivas e faturamento direto com a Cooperativa Sicredi 0748.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-4">
+              <a href="https://plataforma-862346056504.southamerica-east1.run.app" target="_blank" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition-all">
+                Acessar Portal do Expositor
+              </a>
+              <div class="flex items-center px-4 py-3 rounded-xl bg-slate-800 text-slate-300 text-xs font-mono">
+                API Sicredi v2: OK (Baixa em 3s)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Corporativo -->
+  <footer class="bg-white border-t border-slate-200 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">L</div>
+        <div>
+          <span class="font-bold text-slate-900 text-sm">Grupo Laux Brasil</span>
+          <p class="text-xs text-slate-500">© 2026 Grupo Laux Brasil. Todos os direitos reservados.</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-6 text-xs text-slate-600 font-medium">
+        <span>GCP: laux-one-prod</span>
+        <span>•</span>
+        <span>Cloud Run: sites & plataforma</span>
+        <span>•</span>
+        <span>Sicredi: Cooperativa 0748</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

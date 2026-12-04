@@ -210,179 +210,113 @@
       <!-- Navegação em 4 Macro-Categorias -->
       <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scroll text-xs" aria-label="Menu Lateral">
         
-                <!-- ============================================================== -->
-        <!-- OITO MÓDULOS INTEGRADOS DO ECOSSISTEMA LAUX ONE                -->
-        <!-- ============================================================== -->
-
-        <!-- 1. COMERCIAL & PAVILHÃO -->
+        <!-- MACRO-CATEGORIA 1: FINANCEIRO & CONTRATOS -->
         <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-comercial')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-map-location-dot mr-1.5 text-emerald-600"></i> 1. Comercial & Pavilhão</span>
-            <i id="seta-sec-comercial" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          <button onclick="alternarSecao('sec-fin')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-wallet mr-1.5 text-slate-400"></i> Financeiro & Contratos</span>
+            <i id="seta-sec-fin" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
-          <div id="sec-comercial" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('planta')" id="link-planta" class="menu-item-active flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+          <div id="sec-fin" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('faturas')" id="link-faturas" class="menu-item-active flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-vector-square w-4 text-center text-emerald-600"></i> Planta Lotes Show Safra
+                <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-emerald-600"></i> Faturas & Boletos
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-100 text-emerald-800">Lote ILHA-01</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-100 text-amber-800">1 pendente</span>
             </a>
+            <a href="javascript:void(0)" onclick="navegar('extrato')" id="link-extrato" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i> Extrato & Recibos
+              </span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('contratos')" id="link-contratos" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-file-signature w-4 text-center text-slate-400"></i> Contratos de Estande
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Digital</span>
+            </a>
+            <a href="javascript:void(0)" onclick="navegar('fiscal')" id="link-fiscal" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i> Quitação & NFS-e
+              </span>
+            </a>
+          </div>
+        </div>
+
+        <!-- MACRO-CATEGORIA 2: ESTANDES & MONTAGEM -->
+        <div class="space-y-0.5">
+          <button onclick="alternarSecao('sec-est')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-cubes mr-1.5 text-slate-400"></i> Estandes & Montagem</span>
+            <i id="seta-sec-est" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          </button>
+          <div id="sec-est" class="space-y-0.5 pt-0.5">
             <a href="javascript:void(0)" onclick="navegar('lxbr_estande')" id="link-lxbr_estande" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-cubes w-4 text-center text-slate-400"></i> Estande LX BR (72 m²)
+                <i class="fa-solid fa-cube w-4 text-center text-slate-400"></i> Estande Especial LX BR
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">5 Fases</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-sky-50 text-sky-700">72m²</span>
             </a>
-          </div>
-        </div>
-
-        <!-- 2. ESTANDE FÁCIL -->
-        <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-estandefacil')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-store mr-1.5 text-amber-500"></i> 2. Estande Fácil</span>
-            <i id="seta-sec-estandefacil" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
-          </button>
-          <div id="sec-estandefacil" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('vistorias')" id="link-vistorias" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-clipboard-check w-4 text-center text-slate-400"></i> Vistorias de Pavilhão
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Checklist</span>
+            </a>
             <a href="javascript:void(0)" onclick="navegar('estandefacil')" id="link-estandefacil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-sliders w-4 text-center text-amber-500"></i> Simulador Modular Online
+                <i class="fa-solid fa-store w-4 text-center text-slate-400"></i> Reserva Estande Fácil
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-700">ESG</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-700">Modular</span>
             </a>
           </div>
         </div>
 
-        <!-- 3. ULTRA COM WHATSAPP -->
+        <!-- MACRO-CATEGORIA 3: HUB EV & GESTÃO -->
         <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-ultra')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-brands fa-whatsapp mr-1.5 text-emerald-500"></i> 3. Ultra com WhatsApp</span>
-            <i id="seta-sec-ultra" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          <button onclick="alternarSecao('sec-hub')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-map-location-dot mr-1.5 text-slate-400"></i> Hub EV & Gestão</span>
+            <i id="seta-sec-hub" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
-          <div id="sec-ultra" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('os')" id="link-os" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+          <div id="sec-hub" class="space-y-0.5 pt-0.5">
+            <a href="javascript:void(0)" onclick="navegar('planta')" id="link-planta" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-bolt w-4 text-center text-emerald-500"></i> O.S. & Alertas WhatsApp
+                <i class="fa-solid fa-vector-square w-4 text-center text-slate-400"></i> Planta Comercial Lotes
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">Ao Vivo</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">Interativa</span>
             </a>
             <a href="javascript:void(0)" onclick="navegar('credenciamento')" id="link-credenciamento" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
                 <i class="fa-solid fa-qrcode w-4 text-center text-slate-400"></i> Credenciamento QR
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">4 Staff</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-emerald-50 text-emerald-700">4 Staff</span>
             </a>
-          </div>
-        </div>
-
-        <!-- 4. CONTRATOS & ENGENHARIA -->
-        <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-contratos')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-file-signature mr-1.5 text-sky-500"></i> 4. Contratos & ART</span>
-            <i id="seta-sec-contratos" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
-          </button>
-          <div id="sec-contratos" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('contratos')" id="link-contratos" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+            <a href="javascript:void(0)" onclick="navegar('os')" id="link-os" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-signature w-4 text-center text-sky-500"></i> Contratos Digitais
+                <i class="fa-solid fa-bolt w-4 text-center text-slate-400"></i> Ordens de Serviço (O.S.)
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-sky-50 text-sky-700">ART CREA</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">2 Abertas</span>
             </a>
           </div>
         </div>
 
-        <!-- 5. ACADEMIA DO EXPOSITOR -->
+        <!-- MACRO-CATEGORIA 4: ATENDIMENTO & CONTA -->
         <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-academia')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-graduation-cap mr-1.5 text-indigo-500"></i> 5. Academia</span>
-            <i id="seta-sec-academia" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
+          <button onclick="alternarSecao('sec-atend')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
+            <span><i class="fa-solid fa-gear mr-1.5 text-slate-400"></i> Atendimento & Conta</span>
+            <i id="seta-sec-atend" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
           </button>
-          <div id="sec-academia" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('academia')" id="link-academia" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-book-open w-4 text-center text-indigo-500"></i> Manuais & Treinamento
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-indigo-50 text-indigo-700">4 Módulos</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- 6. AGÊNCIA COM IA -->
-        <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-agencia')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-brain mr-1.5 text-purple-600"></i> 6. Agência Laux IA</span>
-            <i id="seta-sec-agencia" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
-          </button>
-          <div id="sec-agencia" class="space-y-0.5 pt-0.5">
+          <div id="sec-atend" class="space-y-0.5 pt-0.5">
             <a href="javascript:void(0)" onclick="navegar('agencia_ia')" id="link-agencia_ia" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-wand-magic-sparkles w-4 text-center text-purple-600"></i> Claude Opus 5.5
+                <i class="fa-solid fa-brain w-4 text-center text-purple-600"></i> Agência Laux IA
               </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-purple-50 text-purple-700">IA Ativa</span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-purple-50 text-purple-700">Claude 5.5</span>
             </a>
-          </div>
-        </div>
-
-        <!-- 7. PONTO & VISTORIAS -->
-        <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-ponto')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-user-clock mr-1.5 text-teal-600"></i> 7. Ponto & Operação</span>
-            <i id="seta-sec-ponto" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
-          </button>
-          <div id="sec-ponto" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('ponto')" id="link-ponto" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+            <a href="javascript:void(0)" onclick="abrirModalLogin()" id="link-perfil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-fingerprint w-4 text-center text-teal-600"></i> Ponto Eletrônico (GPS)
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-teal-50 text-teal-700">Portaria 671</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('vistorias')" id="link-vistorias" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-clipboard-check w-4 text-center text-slate-400"></i> Vistorias Touch
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-slate-100 text-slate-600">Checklist</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- 8. ERP & FINANCEIRO MASTER -->
-        <div class="space-y-0.5">
-          <button onclick="alternarSecao('sec-erp')" class="w-full flex items-center justify-between px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 transition">
-            <span><i class="fa-solid fa-chart-pie mr-1.5 text-rose-500"></i> 8. ERP Completo</span>
-            <i id="seta-sec-erp" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform"></i>
-          </button>
-          <div id="sec-erp" class="space-y-0.5 pt-0.5">
-            <a href="javascript:void(0)" onclick="navegar('erp')" id="link-erp" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-briefcase w-4 text-center text-rose-500"></i> Painel ERP & Finanças
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-rose-50 text-rose-700">R$ 4.9M</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('planta')" id="link-faturas" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-slate-400"></i> Faturas & Pix Sicredi
-              </span>
-              <span class="px-1.5 py-0.5 text-[9px] font-semibold rounded-full bg-emerald-50 text-emerald-700">Baixa 3s</span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('fiscal')" id="link-fiscal" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i> NFS-e & Quitação Fiscal
-              </span>
-            </a>
-            <a href="javascript:void(0)" onclick="navegar('extrato')" id="link-extrato" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-              <span class="flex items-center gap-2.5">
-                <i class="fa-solid fa-coins w-4 text-center text-slate-400"></i> Extrato & Recibos
+                <i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i> Meu Acesso · Laux ID
               </span>
             </a>
           </div>
-        </div>
-
-        <div class="pt-2">
-          <a href="javascript:void(0)" onclick="abrirModalLogin()" id="link-perfil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
-            <span class="flex items-center gap-2.5">
-              <i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i> Trocar Perfil / Laux ID
-            </span>
-            <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-slate-100 text-slate-700">Admin</span>
-          </a>
         </div>
 
       </nav>
@@ -463,7 +397,7 @@
         <!-- =================================================================== -->
         <!-- ABA 1: FATURAS & BOLETOS (DETALHE FINANCEIRO COMPLETO)              -->
         <!-- =================================================================== -->
-        <section id="aba-faturas" class="hidden space-y-6">
+        <section id="aba-faturas" class="space-y-6">
           
           <!-- 4 Métricas Financeiras Limpas -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -908,7 +842,7 @@
         <!-- =================================================================== -->
         <!-- ABA 5: HUB EV - PLANTA COMERCIAL INTERATIVA DE LOTES               -->
         <!-- =================================================================== -->
-        <section id="aba-planta" class="space-y-6">
+        <section id="aba-planta" class="hidden space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
               <div>
@@ -1418,26 +1352,6 @@
         <!-- ABA: ORDENS DE SERVIÇO (HUB EV OPERACIONAL DE PAVILHÃO)             -->
         <!-- =================================================================== -->
         <section id="aba-os" class="hidden space-y-6">
-          <!-- Card Destaque Ultra WhatsApp -->
-          <div class="rounded-2xl border border-emerald-200 bg-linear-to-r from-emerald-50/80 via-white to-emerald-50/30 p-5 shadow-2xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider mb-1.5">
-                  <i class="fa-brands fa-whatsapp text-emerald-600 text-xs"></i> Ultra com WhatsApp · Cloud API
-                </div>
-                <h2 class="text-base font-bold text-slate-900">Central de Chamados Técnicos & Alertas WhatsApp</h2>
-                <p class="text-xs text-slate-600 mt-0.5 max-w-xl">
-                  Notificações operacionais instantâneas enviadas aos técnicos de elétrica, montagem e expositores via WhatsApp Oficial com confirmação de leitura em tempo real.
-                </p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="alert('Disparo de teste WhatsApp: &quot;Olá Marcos, nova O.S. de Elétrica Trifásica 30kVA aberta no Lote ILHA-01. Prioridade Máxima.&quot; enviado com sucesso via WhatsApp Cloud API!');" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5">
-                  <i class="fa-brands fa-whatsapp text-sm"></i> Simular Alerta WhatsApp
-                </button>
-              </div>
-            </div>
-          </div>
-
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
               <div>
@@ -1632,507 +1546,13 @@
 
       </div>
 
-    
-      <!-- ======================================================================= -->
-      <!-- ABA 5: ACADEMIA DO EXPOSITOR (MANUAIS & TREINAMENTO)                   -->
-      <!-- ======================================================================= -->
-      <div id="aba-academia" class="space-y-6 hidden">
-        <!-- Banner de Boas-vindas -->
-        <div class="rounded-2xl border border-indigo-100 bg-linear-to-r from-indigo-50/70 via-white to-indigo-50/30 p-6 shadow-2xs">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-100/70 text-indigo-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-                <i class="fa-solid fa-graduation-cap"></i> Universidade Corporativa Laux
-              </div>
-              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Academia do Expositor · Show Safra MT 2027</h2>
-              <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                Capacitação técnica completa para expositores, montadores e fornecedores. Conheça as diretrizes de canteiro, prazos de montagem, regras de segurança NR-10/NR-35 e o checklist para homologação do estande.
-              </p>
-            </div>
-            <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-2xs text-center shrink-0 min-w-44">
-              <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Progresso da Trilha</div>
-              <div class="text-2xl font-black text-indigo-600 mt-0.5">80%</div>
-              <div class="w-full bg-slate-100 h-2 rounded-full mt-2 overflow-hidden">
-                <div class="bg-indigo-600 h-2 rounded-full" style="width: 80%"></div>
-              </div>
-              <div class="text-[10px] text-slate-500 mt-1.5 font-medium">4 de 5 Módulos Homologados</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Módulos de Treinamento em Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Módulo 1 -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                  <i class="fa-solid fa-check"></i> Concluído
-                </span>
-                <span class="text-[11px] text-slate-400 font-mono">Módulo 01</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900">Manual Oficial do Expositor 2027</h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Horários de montagem, portões de carga e descarga de carretas, seguro obrigatório de obra, circulação de empilhadeiras e credenciais de montador.
-              </p>
-              <div class="mt-4 flex items-center gap-3 text-[11px] text-slate-500">
-                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> 25 min</span>
-                <span><i class="fa-solid fa-file-pdf mr-1 text-rose-500"></i> PDF 48 págs</span>
-              </div>
-            </div>
-            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <button onclick="alert('Abrindo Manual do Expositor 2027 (PDF homologado Show Safra MT)...')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-download"></i> Baixar Manual PDF
-              </button>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Nota 10/10</span>
-            </div>
-          </div>
-
-          <!-- Módulo 2 -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                  <i class="fa-solid fa-check"></i> Concluído
-                </span>
-                <span class="text-[11px] text-slate-400 font-mono">Módulo 02</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900">Segurança do Trabalho: NR-10 & NR-35</h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Aterramento elétrico temporário, uso de disjuntores diferenciais residuais (DR), linha de vida e cinto tipo paraquedista para montagem de mezaninos acima de 2 metros.
-              </p>
-              <div class="mt-4 flex items-center gap-3 text-[11px] text-slate-500">
-                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> 40 min</span>
-                <span><i class="fa-solid fa-video mr-1 text-indigo-500"></i> Vídeo HD</span>
-              </div>
-            </div>
-            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <button onclick="alert('Iniciando reprodução do treinamento NR-10 e NR-35 em Pavilhões...')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-play"></i> Assistir Aula
-              </button>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Aprovado</span>
-            </div>
-          </div>
-
-          <!-- Módulo 3 -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
-                  <i class="fa-solid fa-check"></i> Concluído
-                </span>
-                <span class="text-[11px] text-slate-400 font-mono">Módulo 03</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900">Arquitetura Promocional & Visual ESG</h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Boas práticas de iluminação LED fria e quente, posicionamento de totens, decibéis permitidos para ativações sonoras e reutilização estrutural modular (Estande Fácil).
-              </p>
-              <div class="mt-4 flex items-center gap-3 text-[11px] text-slate-500">
-                <span><i class="fa-regular fa-clock mr-1 text-slate-400"></i> 30 min</span>
-                <span><i class="fa-solid fa-leaf mr-1 text-emerald-500"></i> Guia ESG</span>
-              </div>
-            </div>
-            <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <button onclick="alert('Abrindo Caderno de Diretrizes Visuais ESG...')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1.5">
-                <i class="fa-solid fa-file-lines"></i> Ver Diretrizes
-              </button>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Nota 10/10</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Módulo 4 & Certificado -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
-                <i class="fa-solid fa-spinner fa-spin"></i> Em Andamento
-              </span>
-              <span class="text-[11px] text-slate-400 font-mono">Módulo 04</span>
-            </div>
-            <h3 class="text-sm font-bold text-slate-900">Vistoria Final & Termo de Aceite do Estande</h3>
-            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-              Etapas do checklist presencial: checagem de pé-direito, teste de carga do quadro de disjuntores, conferência da ART CREA-MT nº 2026-11409-MT e assinatura digital com engenheiro responsável.
-            </p>
-            <div class="mt-5 flex items-center gap-3">
-              <button onclick="alert('Iniciando avaliação do Módulo 04: Vistoria Final...');" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-2">
-                <i class="fa-solid fa-pen-to-square"></i> Realizar Avaliação Final
-              </button>
-              <button onclick="navegar('vistorias')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
-                Abrir Checklist Touch
-              </button>
-            </div>
-          </div>
-
-          <!-- Card do Certificado -->
-          <div class="bg-linear-to-br from-slate-900 to-indigo-950 rounded-2xl p-6 text-white shadow-xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded-full">
-                  Certificado Homologado
-                </span>
-                <i class="fa-solid fa-award text-amber-400 text-xl"></i>
-              </div>
-              <h3 class="text-base font-bold mt-2">Certificado de Capacitação Técnica 2027</h3>
-              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                Emitido para: <strong>Engº Rodrigo Ribeiro Gonçalves</strong> (UISA / Grupo Laux Brasil)<br>
-                Credencial Pavilhão: <strong>EXP-2027-MT-001</strong> · Registro CREA-MT Homologado
-              </p>
-            </div>
-            <div class="mt-5 pt-3 border-t border-white/10 flex items-center justify-between">
-              <span class="text-[11px] text-slate-400 font-mono">Autenticação: LAUX-ACAD-2027-994A</span>
-              <button onclick="alert('Certificado oficial pronto para download em PDF de alta resolução com carimbo digital ICP-Brasil!')" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs rounded-lg transition flex items-center gap-1.5">
-                <i class="fa-solid fa-file-arrow-down"></i> Baixar Certificado
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ======================================================================= -->
-      <!-- ABA 7: CONTROLE DE PONTO & GESTÃO DE EQUIPE NO PAVILHÃO                -->
-      <!-- ======================================================================= -->
-      <div id="aba-ponto" class="space-y-6 hidden">
-        <!-- Cabeçalho Informativo -->
-        <div class="rounded-2xl border border-teal-100 bg-linear-to-r from-teal-50/70 via-white to-teal-50/30 p-6 shadow-2xs">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-                <i class="fa-solid fa-fingerprint"></i> Sistema REP-P Homologado · Portaria 671 MTE
-              </div>
-              <h2 class="text-xl font-bold text-slate-900 tracking-tight">Ponto Eletrônico & Gestão de Equipe no Pavilhão</h2>
-              <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                Registro de ponto por biometria facial e geolocalização com cerca eletrônica ativa no Parque Show Safra MT (Lucas do Rio Verde - MT). Apuração de horas extras de montagem noturna e banco de horas em tempo real.
-              </p>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs text-center min-w-32">
-                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Cerca GPS</div>
-                <div class="text-xs font-bold text-emerald-600 mt-0.5 flex items-center justify-center gap-1">
-                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Ativa (3m)
-                </div>
-              </div>
-              <div class="bg-white p-3.5 rounded-xl border border-teal-100 shadow-2xs text-center min-w-32">
-                <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Presentes Hoje</div>
-                <div class="text-lg font-black text-slate-900 mt-0.5">28 Staff</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Painel Central de Batida de Ponto & Resumo do Colaborador -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Widget de Bater Ponto -->
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span class="text-xs font-bold text-slate-700">Seu Registro de Ponto</span>
-                <span id="relogio-ponto" class="text-xs font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">12:45:00</span>
-              </div>
-              <div class="mt-4 text-center">
-                <div class="w-16 h-16 rounded-full bg-teal-50 border-2 border-teal-500/30 flex items-center justify-center mx-auto text-teal-600 text-2xl mb-2 shadow-2xs">
-                  <i class="fa-solid fa-fingerprint"></i>
-                </div>
-                <h3 class="text-sm font-bold text-slate-900">Rodrigo Ribeiro Gonçalves</h3>
-                <p class="text-xs text-slate-500">Engenheiro Responsável · UISA / LX BR</p>
-                <div class="mt-2 text-[11px] text-emerald-700 bg-emerald-50 py-1 px-2 rounded-lg font-medium inline-block">
-                  <i class="fa-solid fa-location-dot mr-1"></i> Pavilhão Central Show Safra MT
-                </div>
-              </div>
-
-              <!-- Batidas de Hoje -->
-              <div class="mt-5 space-y-2 text-xs">
-                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 font-mono">
-                  <span class="text-slate-500"><i class="fa-solid fa-arrow-right-to-bracket text-emerald-600 mr-1.5"></i> Entrada:</span>
-                  <span class="font-bold text-slate-800">07:45</span>
-                </div>
-                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 font-mono">
-                  <span class="text-slate-500"><i class="fa-solid fa-utensils text-amber-500 mr-1.5"></i> Saída Almoço:</span>
-                  <span class="font-bold text-slate-800">12:02</span>
-                </div>
-                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-100 font-mono">
-                  <span class="text-slate-500"><i class="fa-solid fa-rotate-left text-sky-500 mr-1.5"></i> Retorno Almoço:</span>
-                  <span class="font-bold text-slate-800">13:05</span>
-                </div>
-                <div class="flex items-center justify-between p-2 rounded-lg bg-teal-50/60 border border-teal-200 font-mono">
-                  <span class="text-teal-700 font-bold"><i class="fa-solid fa-arrow-right-from-bracket text-teal-600 mr-1.5"></i> Saída Prevista:</span>
-                  <span class="font-bold text-teal-800">17:48 (8h48 trab)</span>
-                </div>
-              </div>
-            </div>
-
-            <button onclick="alert('Ponto registrado com sucesso! Comprovante emitido com assinatura digital ICP-Brasil e geolocalização no Show Safra MT.');" class="w-full mt-5 py-3 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-camera"></i> Bater Ponto Agora (Biometria)
-            </button>
-          </div>
-
-          <!-- Tabela de Apuração da Equipe no Pavilhão -->
-          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-                <div>
-                  <h3 class="text-sm font-bold text-slate-900">Espelho de Ponto · Equipe de Montagem & Pavilhão</h3>
-                  <p class="text-xs text-slate-500 mt-0.5">Apuração diária dos 28 colaboradores no canteiro Show Safra 2027</p>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button onclick="alert('Exportando espelho AFD em formato TXT e CSV conforme Portaria 671 MTE...');" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-lg transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-csv text-emerald-600"></i> Exportar CSV Folha
-                  </button>
-                </div>
-              </div>
-
-              <!-- Tabela -->
-              <div class="mt-4 overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead>
-                    <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                      <th class="pb-2">Colaborador</th>
-                      <th class="pb-2">Função / Equipe</th>
-                      <th class="pb-2 text-center">Entrada</th>
-                      <th class="pb-2 text-center">Almoço</th>
-                      <th class="pb-2 text-center">Retorno</th>
-                      <th class="pb-2 text-right">Horas Extras</th>
-                      <th class="pb-2 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 text-[11px]">
-                    <tr>
-                      <td class="py-2.5 font-bold text-slate-900">Marcos Oliveira Silva</td>
-                      <td class="py-2.5 text-slate-500">Mestre de Obras LX BR</td>
-                      <td class="py-2.5 text-center font-mono font-medium">07:00</td>
-                      <td class="py-2.5 text-center font-mono">12:00</td>
-                      <td class="py-2.5 text-center font-mono">13:00</td>
-                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+1h30 (50%)</td>
-                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
-                    </tr>
-                    <tr>
-                      <td class="py-2.5 font-bold text-slate-900">Rafael de Souza Santos</td>
-                      <td class="py-2.5 text-slate-500">Eletricista Trifásico Hub EV</td>
-                      <td class="py-2.5 text-center font-mono font-medium">07:15</td>
-                      <td class="py-2.5 text-center font-mono">12:10</td>
-                      <td class="py-2.5 text-center font-mono">13:10</td>
-                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+2h00 (Noturno)</td>
-                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
-                    </tr>
-                    <tr>
-                      <td class="py-2.5 font-bold text-slate-900">Cleiton Carvalho</td>
-                      <td class="py-2.5 text-slate-500">Montador Estrutural Estande Fácil</td>
-                      <td class="py-2.5 text-center font-mono font-medium">07:30</td>
-                      <td class="py-2.5 text-center font-mono">12:05</td>
-                      <td class="py-2.5 text-center font-mono">13:05</td>
-                      <td class="py-2.5 text-right font-mono text-slate-400">0h00</td>
-                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
-                    </tr>
-                    <tr>
-                      <td class="py-2.5 font-bold text-slate-900">Anderson Ferreira Lima</td>
-                      <td class="py-2.5 text-slate-500">Pintor & Acabamento LX BR</td>
-                      <td class="py-2.5 text-center font-mono font-medium">07:22</td>
-                      <td class="py-2.5 text-center font-mono">12:15</td>
-                      <td class="py-2.5 text-center font-mono">13:15</td>
-                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+1h00 (50%)</td>
-                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
-                    </tr>
-                    <tr>
-                      <td class="py-2.5 font-bold text-slate-900">Lucas Mendes Alencar</td>
-                      <td class="py-2.5 text-slate-500">Apoio Logística & Empilhadeira</td>
-                      <td class="py-2.5 text-center font-mono font-medium">06:50</td>
-                      <td class="py-2.5 text-center font-mono">11:50</td>
-                      <td class="py-2.5 text-center font-mono">12:50</td>
-                      <td class="py-2.5 text-right font-mono font-bold text-amber-600">+1h45 (50%)</td>
-                      <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">Presente</span></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Rodapé de Ações de RH / Ponto -->
-            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <span class="text-slate-500 font-medium">Carga horária média de hoje: <strong>9.2 horas</strong> · Canteiro 100% regular</span>
-              <button onclick="alert('Homologando espelhos de ponto diários de todos os 28 colaboradores com assinatura digital do supervisor...');" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition">
-                Aprovar & Fechar Ponto do Dia
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ======================================================================= -->
-      <!-- ABA 8: ERP MASTER COMPLETO (FINANÇAS, FISCAL, SUPRIMENTOS E DRE)        -->
-      <!-- ======================================================================= -->
-      <div id="aba-erp" class="space-y-6 hidden">
-        <!-- Hero ERP Master -->
-        <div class="rounded-2xl border border-rose-100 bg-linear-to-r from-rose-50/70 via-white to-rose-50/30 p-6 shadow-2xs">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold uppercase tracking-wider mb-2">
-                <i class="fa-solid fa-chart-pie"></i> ERP Integrado · Três Empresas
-              </div>
-              <h2 class="text-xl font-bold text-slate-900 tracking-tight">ERP Consolidado · Finanças, Fiscal & Suprimentos</h2>
-              <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                Gestão corporativa unificada para <strong>LX BR</strong>, <strong>Estande Fácil</strong> e <strong>Hub EV</strong>. Controle de fluxo de caixa, estoque de insumos de montagem, faturamento em lote com NFS-e e conciliação bancária Sicredi.
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="navegar('planta')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs">
-                Faturas Sicredi Pix
-              </button>
-              <button onclick="navegar('fiscal')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition shadow-2xs">
-                Notas Fiscais (NFS-e)
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4 Cards de Métricas do ERP -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Faturamento Consolidado</span>
-            <div class="text-lg md:text-xl font-black text-slate-900 mt-1">R$ 4.910.000,00</div>
-            <span class="text-[10px] text-emerald-600 font-bold flex items-center gap-1 mt-1">
-              <i class="fa-solid fa-arrow-trend-up"></i> +28,4% vs safra anterior
-            </span>
-          </div>
-
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Receita Realizada (Sicredi)</span>
-            <div class="text-lg md:text-xl font-black text-emerald-600 mt-1">R$ 3.820.500,00</div>
-            <span class="text-[10px] text-slate-500 font-medium mt-1 block">77,8% liquidado via Pix/Boleto</span>
-          </div>
-
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Saldo a Receber</span>
-            <div class="text-lg md:text-xl font-black text-amber-600 mt-1">R$ 1.089.500,00</div>
-            <span class="text-[10px] text-amber-600 font-medium mt-1 block">Vencimentos até 15/03/2027</span>
-          </div>
-
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Margem Líquida DRE</span>
-            <div class="text-lg md:text-xl font-black text-slate-900 mt-1">34,2%</div>
-            <span class="text-[10px] text-emerald-600 font-bold mt-1 block">Resultado: R$ 1.679.220,00</span>
-          </div>
-        </div>
-
-        <!-- Módulo de Suprimentos & Almoxarifado -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Almoxarifado & Estoque de Montagem (Show Safra 2027)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Disponibilidade de materiais de infraestrutura física no canteiro</p>
-            </div>
-            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg">
-              Estoque 100% Abastecido
-            </span>
-          </div>
-
-          <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                  <th class="pb-2">Código Item</th>
-                  <th class="pb-2">Descrição do Material de Montagem</th>
-                  <th class="pb-2">Aplicação</th>
-                  <th class="pb-2 text-center">Disponível</th>
-                  <th class="pb-2 text-center">Alocado em Obras</th>
-                  <th class="pb-2 text-right">Status do Estoque</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-[11px]">
-                <tr>
-                  <td class="py-2.5 font-mono font-bold text-slate-800">ALU-OCT-40</td>
-                  <td class="py-2.5 font-medium text-slate-900">Perfil Octanorm Alumínio Anodizado 40mm (Barras 3,00m)</td>
-                  <td class="py-2.5 text-slate-500">Estande Fácil & Divisórias</td>
-                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">1.450 barras</td>
-                  <td class="py-2.5 text-center font-mono text-emerald-700">920 barras</td>
-                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 font-mono font-bold text-slate-800">TAB-CMP-15</td>
-                  <td class="py-2.5 font-medium text-slate-900">Tablado Naval Compensado 15mm (Placas 2,20m x 1,10m)</td>
-                  <td class="py-2.5 text-slate-500">Piso Elevação LX BR / Ilha 01</td>
-                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">820 placas</td>
-                  <td class="py-2.5 text-center font-mono text-emerald-700">650 placas</td>
-                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 font-mono font-bold text-slate-800">CAB-PP-410</td>
-                  <td class="py-2.5 font-medium text-slate-900">Cabo Flexível PP 4x10 mm² 1kV (Alimentação Trifásica 30kVA)</td>
-                  <td class="py-2.5 text-slate-500">Hub EV / Lote ILHA-01</td>
-                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">2.200 metros</td>
-                  <td class="py-2.5 text-center font-mono text-emerald-700">1.800 metros</td>
-                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 font-mono font-bold text-slate-800">DIS-TRI-63</td>
-                  <td class="py-2.5 font-medium text-slate-900">Disjuntor Termomagnético Tripolar 63A Curva C + DR 30mA</td>
-                  <td class="py-2.5 text-slate-500">Quadro Geral de Pavilhão</td>
-                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">95 unidades</td>
-                  <td class="py-2.5 text-center font-mono text-emerald-700">74 unidades</td>
-                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
-                </tr>
-                <tr>
-                  <td class="py-2.5 font-mono font-bold text-slate-800">ILU-LED-50</td>
-                  <td class="py-2.5 font-medium text-slate-900">Refletor Micro LED 50W Branco Neutro 4000K Alto IRC</td>
-                  <td class="py-2.5 text-slate-500">Iluminação Estandes</td>
-                  <td class="py-2.5 text-center font-mono font-bold text-slate-800">480 peças</td>
-                  <td class="py-2.5 text-center font-mono text-emerald-700">390 peças</td>
-                  <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Excelente</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- DRE Consolidado por Empresa -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <span class="font-bold text-xs text-slate-800">LX BR Montadora</span>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">62% da Receita</span>
-            </div>
-            <div class="mt-3 space-y-1.5 text-xs">
-              <div class="flex justify-between text-slate-500"><span>Faturamento Bruto:</span><strong class="text-slate-800 font-mono">R$ 3.044.200</strong></div>
-              <div class="flex justify-between text-slate-500"><span>Custos Operacionais:</span><span class="text-rose-600 font-mono">- R$ 1.880.000</span></div>
-              <div class="flex justify-between text-slate-500"><span>Impostos (NFS-e):</span><span class="text-rose-600 font-mono">- R$ 265.000</span></div>
-              <div class="flex justify-between pt-2 border-t border-slate-100 font-bold"><span class="text-slate-900">Lucro Líquido:</span><strong class="text-emerald-700 font-mono">R$ 899.200 (29,5%)</strong></div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <span class="font-bold text-xs text-slate-800">Estande Fácil Modular</span>
-              <span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">23% da Receita</span>
-            </div>
-            <div class="mt-3 space-y-1.5 text-xs">
-              <div class="flex justify-between text-slate-500"><span>Faturamento Bruto:</span><strong class="text-slate-800 font-mono">R$ 1.129.300</strong></div>
-              <div class="flex justify-between text-slate-500"><span>Custos Operacionais:</span><span class="text-rose-600 font-mono">- R$ 590.000</span></div>
-              <div class="flex justify-between text-slate-500"><span>Impostos (NFS-e):</span><span class="text-rose-600 font-mono">- R$ 98.000</span></div>
-              <div class="flex justify-between pt-2 border-t border-slate-100 font-bold"><span class="text-slate-900">Lucro Líquido:</span><strong class="text-emerald-700 font-mono">R$ 441.300 (39,1%)</strong></div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <span class="font-bold text-xs text-slate-800">Hub EV Gestão & Pavilhão</span>
-              <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded">15% da Receita</span>
-            </div>
-            <div class="mt-3 space-y-1.5 text-xs">
-              <div class="flex justify-between text-slate-500"><span>Faturamento Bruto:</span><strong class="text-slate-800 font-mono">R$ 736.500</strong></div>
-              <div class="flex justify-between text-slate-500"><span>Custos Operacionais:</span><span class="text-rose-600 font-mono">- R$ 340.000</span></div>
-              <div class="flex justify-between text-slate-500"><span>Impostos (NFS-e):</span><span class="text-rose-600 font-mono">- R$ 57.780</span></div>
-              <div class="flex justify-between pt-2 border-t border-slate-100 font-bold"><span class="text-slate-900">Lucro Líquido:</span><strong class="text-emerald-700 font-mono">R$ 338.720 (46,0%)</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </main>
 
   </div>
 
   <!-- SCRIPT DE CONTROLE -->
   <script>
-    let abaAtiva = 'planta';
+    let abaAtiva = 'faturas';
     const todasAbas = ['faturas', 'extrato', 'contratos', 'fiscal', 'lxbr_estande', 'vistorias', 'estandefacil', 'planta', 'credenciamento', 'os', 'agencia_ia', 'perfil'];
 
     const dadosTitulos = {
@@ -2151,11 +1571,6 @@
     };
 
     function navegar(idAba) {
-      if (history.replaceState) {
-        history.replaceState(null, null, '#' + idAba);
-      } else {
-        location.hash = '#' + idAba;
-      }
       abaAtiva = idAba;
       const info = dadosTitulos[idAba] || { sec: "Portal Laux One", tit: "Painel" };
       document.getElementById('breadcrumb-secao').innerText = info.sec;
