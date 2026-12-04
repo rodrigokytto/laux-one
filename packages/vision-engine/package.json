@@ -1,0 +1,18 @@
+{
+  "name": "@laux-one/vision-engine",
+  "version": "1.0.0",
+  "description": "Motor de Visão Computacional, Câmeras RTSP, Auditoria de EPIs, Analíticas e PontoClick REP-P do Grupo Laux Brasil",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.4.5"
+  }
+}

@@ -1,0 +1,86 @@
+version: '3.8'
+
+services:
+  # 1. Plataforma Laux One (Express + Next.js + SPA Interativa)
+  plataforma:
+    build:
+      context: ../apps/plataforma
+      dockerfile: Dockerfile
+    container_name: laux-one-plataforma
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - DATABASE_URL=postgresql://laux_user:laux_secret_2026@postgres:5432/laux_one_prod?schema=public
+      - VISION_LIVENESS_URL=http://vision-liveness:8000
+      - WAHA_API_URL=http://waha:3000
+      - WAHA_API_KEY=laux_one_waha_prod_key_2026
+      - WAHA_SESSION=lauxone
+      - WAHA_SECURITY_PHONE=5565998214411
+    depends_on:
+      - postgres
+      - vision-liveness
+      - waha
+    networks:
+      - laux-network
+
+  # 2. Microsserviço de Visão Computacional, Liveness 3D e Anti-Spoofing (FastAPI + ONNX)
+  vision-liveness:
+    build:
+      context: ../services/vision-liveness
+      dockerfile: Dockerfile
+    container_name: laux-one-vision-liveness
+    restart: always
+    ports:
+      - "8000:8080"
+    environment:
+      - PORT=8080
+      - PAD_MODEL_VERSION=minifas-ensemble-2026.09.1
+      - LOG_LEVEL=info
+    volumes:
+      - ../services/vision-liveness/models:/srv/liveness/models:ro
+    networks:
+      - laux-network
+
+  # 3. WAHA (WhatsApp HTTP API) para Despacho Instantâneo de Alertas Periciais
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: laux-one-waha
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - WAHA_API_KEY=laux_one_waha_prod_key_2026
+      - WAHA_DASHBOARD_ENABLED=true
+      - WAHA_LOG_LEVEL=info
+      - WHATSAPP_DEFAULT_ENGINE=NOWEB
+    volumes:
+      - waha_sessions:/app/.sessions
+    networks:
+      - laux-network
+
+  # 4. Banco de Dados PostgreSQL 16
+  postgres:
+    image: postgres:16-alpine
+    container_name: laux-one-postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=laux_user
+      - POSTGRES_PASSWORD=laux_secret_2026
+      - POSTGRES_DB=laux_one_prod
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - laux-network
+
+volumes:
+  postgres_data:
+  waha_sessions:
+
+networks:
+  laux-network:
+    driver: bridge

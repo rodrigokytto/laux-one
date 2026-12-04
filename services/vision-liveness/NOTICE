@@ -1,0 +1,13 @@
+Ultra Independent Liveness Service
+Copyright 2026 UISA
+
+This product includes MiniFASNet model architecture and pretrained weights derived from
+Silent Face Anti-Spoofing, Copyright 2020 Minivision, licensed under Apache License 2.0.
+https://github.com/minivision-ai/Silent-Face-Anti-Spoofing
+
+The ONNX conversions used by this service were published by yakhyo/face-anti-spoofing,
+also licensed under Apache License 2.0.
+https://github.com/yakhyo/face-anti-spoofing
+
+The service implementation, temporal policy, privacy controls and API integration are
+independent adaptations. They are not a certification by Minivision, NIST or any third party.

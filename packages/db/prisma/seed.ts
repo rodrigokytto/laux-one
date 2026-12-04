@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Iniciando seed oficial expandido do Laux One (Ondas 1 a 4)...');
+  console.log('Iniciando seed oficial expandido do Laux One (Ondas 1 a 4 + Ultra Vision AI + REP-P)...');
 
   // 1. Administradores Master
   const adminUisa = await prisma.user.upsert({
@@ -43,26 +43,29 @@ async function main() {
   });
 
   const organizador = await prisma.user.upsert({
-    where: { email: 'organizador@lauxbrasil.com.br' },
+    where: { email: 'coordenacao@showsafra.com.br' },
     update: { role: 'ORGANIZADOR' },
     create: {
-      name: 'Coordenação Geral de Pavilhões',
-      email: 'organizador@lauxbrasil.com.br',
+      name: 'Coordenação Geral Show Safra',
+      email: 'coordenacao@showsafra.com.br',
       role: 'ORGANIZADOR',
       empresa: 'Fundação Rio Verde',
-      documento: '02.441.902/0001-88'
+      documento: '02.441.890/0001-92'
     }
   });
 
-  // 2. Catálogo Oficial de Feiras Ativas (Onda 3)
+  // 2. Feiras do Hub EV
   const feiras = [
     {
       slug: 'show-safra-mt-2027',
       nome: 'Show Safra MT 2027',
       cidade: 'Lucas do Rio Verde',
       estado: 'MT',
-      dataInicio: new Date('2027-03-22T08:00:00Z'),
-      dataFim: new Date('2027-03-26T18:00:00Z'),
+      parqueNome: 'Parque Tecnológico Show Safra',
+      latitude: -13.064500,
+      longitude: -55.918400,
+      dataInicio: new Date('2027-03-23T08:00:00Z'),
+      dataFim: new Date('2027-03-27T18:00:00Z'),
       ativo: true
     },
     {
@@ -70,26 +73,23 @@ async function main() {
       nome: 'Agrishow 2027',
       cidade: 'Ribeirão Preto',
       estado: 'SP',
+      parqueNome: 'Polo Regional de Desenvolvimento Tecnológico',
+      latitude: -21.229100,
+      longitude: -47.873200,
       dataInicio: new Date('2027-04-26T08:00:00Z'),
       dataFim: new Date('2027-04-30T18:00:00Z'),
       ativo: true
     },
     {
-      slug: 'parecis-superagro-2027',
-      nome: 'Parecis SuperAgro 2027',
-      cidade: 'Campo Novo do Parecis',
-      estado: 'MT',
-      dataInicio: new Date('2027-04-06T08:00:00Z'),
-      dataFim: new Date('2027-04-09T18:00:00Z'),
-      ativo: true
-    },
-    {
-      slug: 'exposul-2027',
-      nome: 'Exposul 2027',
-      cidade: 'Rondonópolis',
-      estado: 'MT',
-      dataInicio: new Date('2027-08-09T08:00:00Z'),
-      dataFim: new Date('2027-08-14T22:00:00Z'),
+      slug: 'bahia-farm-show-2027',
+      nome: 'Bahia Farm Show 2027',
+      cidade: 'Luís Eduardo Magalhães',
+      estado: 'BA',
+      parqueNome: 'Complexo Bahia Farm Show',
+      latitude: -12.096300,
+      longitude: -45.792400,
+      dataInicio: new Date('2027-06-08T08:00:00Z'),
+      dataFim: new Date('2027-06-12T19:00:00Z'),
       ativo: true
     }
   ];
@@ -183,7 +183,7 @@ async function main() {
       }
     });
 
-    // 6. Vistoria Técnica Homologada (Onda 3)
+    // 6. Vistoria Técnica Homologada
     await prisma.vistoria.upsert({
       where: { id: 'vis-agro-safra-01' },
       update: {},
@@ -201,40 +201,140 @@ async function main() {
         status: 'HOMOLOGADO'
       }
     });
+  }
 
-    // 7. Ordens de Serviço (Onda 4)
-    await prisma.ordemServico.upsert({
-      where: { numero: 1042 },
-      update: {},
-      create: {
-        numero: 1042,
-        tipo: 'Elétrica Trifásica 30 kVA',
-        lote: 'ILHA-01',
-        descricao: 'Instalação de quadro trifásico 30kVA e aferição de DR no Lote ILHA-01.',
-        status: 'EM_EXECUCAO',
-        prioridade: 'ALTA',
-        tecnico: 'Marcos Oliveira',
-        whatsappNotificado: true
-      }
-    });
+  // 7. Cercas Virtuais & Geofencing (PontoClick REP-P)
+  const cercaShowSafra = await prisma.cercaVirtual.upsert({
+    where: { id: 'cerca-show-safra' },
+    update: {},
+    create: {
+      id: 'cerca-show-safra',
+      nome: 'Parque Tecnológico Show Safra MT',
+      setor: 'Pavilhão Central e Estandes',
+      latitude: -13.064500,
+      longitude: -55.918400,
+      raioMetros: 250.0,
+      ativo: true
+    }
+  });
 
-    await prisma.ordemServico.upsert({
-      where: { numero: 1043 },
-      update: {},
+  const cercaIlha01 = await prisma.cercaVirtual.upsert({
+    where: { id: 'cerca-ilha-01' },
+    update: {},
+    create: {
+      id: 'cerca-ilha-01',
+      nome: 'Lote Corporativo ILHA-01 (150 m²)',
+      setor: 'Setor Corporativo Norte',
+      latitude: -13.064480,
+      longitude: -55.918390,
+      raioMetros: 25.0,
+      ativo: true
+    }
+  });
+
+  // 8. Câmeras RTSP Oficiais (16 Canais)
+  const camerasData = [
+    {
+      codigo: 'CAM-PAV-01',
+      nome: 'Pavilhão Central · Lote ILHA-01 (150 m²)',
+      localizacao: 'Setor Corporativo Norte',
+      setor: 'Pavilhão Comercial',
+      rtspUrl: 'rtsp://stream.lauxone.com:554/live/cam-pav-01',
+      resolucao: '1080p FHD',
+      fps: 30,
+      latenciaMs: 16,
+      coordenadaX: 38.5,
+      coordenadaY: 42.0,
+      anguloVisao: 110,
+    },
+    {
+      codigo: 'CAM-CAN-02',
+      nome: 'Canteiro de Montagem Estrutural & Tablado',
+      localizacao: 'Área Técnica de Obras',
+      setor: 'Canteiro Show Safra',
+      rtspUrl: 'rtsp://stream.lauxone.com:554/live/cam-can-02',
+      resolucao: '1080p FHD',
+      fps: 30,
+      latenciaMs: 19,
+      coordenadaX: 52.0,
+      coordenadaY: 61.5,
+      anguloVisao: 90,
+    },
+    {
+      codigo: 'CAM-DOC-03',
+      nome: 'Portaria Principal & Doca Logística Sul',
+      localizacao: 'Acesso Rodoviário de Carretas',
+      setor: 'Portaria & Docas',
+      rtspUrl: 'rtsp://stream.lauxone.com:554/live/cam-doc-03',
+      resolucao: '4K UHD',
+      fps: 30,
+      latenciaMs: 22,
+      coordenadaX: 18.0,
+      coordenadaY: 82.0,
+      anguloVisao: 120,
+    },
+    {
+      codigo: 'CAM-SUB-04',
+      nome: 'Subestação Elétrica 30 kVA (Lote ILHA-01)',
+      localizacao: 'Painel Trifásico de Força',
+      setor: 'Infraestrutura Técnica',
+      rtspUrl: 'rtsp://stream.lauxone.com:554/live/cam-sub-04',
+      resolucao: '1080p FHD',
+      fps: 30,
+      latenciaMs: 14,
+      coordenadaX: 74.0,
+      coordenadaY: 28.0,
+      anguloVisao: 85,
+    }
+  ];
+
+  for (const c of camerasData) {
+    await prisma.camera.upsert({
+      where: { codigo: c.codigo },
+      update: {
+        status: 'ANALISANDO',
+        fps: c.fps,
+        latenciaMs: c.latenciaMs
+      },
       create: {
-        numero: 1043,
-        tipo: 'Limpeza Fina & Polimento',
-        lote: 'A-12',
-        descricao: 'Polimento de tablado de piso e higienização geral pós-montagem.',
-        status: 'EM_ABERTO',
-        prioridade: 'MEDIA',
-        tecnico: 'Equipe Limpeza 02',
-        whatsappNotificado: false
+        codigo: c.codigo,
+        nome: c.nome,
+        localizacao: c.localizacao,
+        setor: c.setor,
+        rtspUrl: c.rtspUrl,
+        resolucao: c.resolucao,
+        fps: c.fps,
+        latenciaMs: c.latenciaMs,
+        status: 'ANALISANDO',
+        hasPreview: true,
+        previewUrl: '/assets/ultra/plant/planta_uisa_tech.webp',
+        coordenadaX: c.coordenadaX,
+        coordenadaY: c.coordenadaY,
+        anguloVisao: c.anguloVisao,
+        deteccaoFacial: true,
+        deteccaoEpi: true,
+        deteccaoPlacas: true,
+        deteccaoAnomalia: true,
+        ultimoFrameEm: new Date(),
       }
     });
   }
 
-  console.log('Seed expandido das Ondas 1 a 4 concluído com sucesso!');
+  // 9. Telemetria do Worker RTSP
+  await prisma.telemetriaWorker.create({
+    data: {
+      workerId: 'worker-gcp-sa-east1-01',
+      uptimeSegundos: 1555200, // 18 dias
+      fpsMedio: 240.0,
+      usoGpuPct: 39.4,
+      latenciaMs: 17.8,
+      camerasAtivas: 16,
+      framesProcessados: 44928000,
+      errosContador: 0,
+    }
+  });
+
+  console.log('✅ Seed completo expandido (Ondas 1 a 4 + Ultra Vision AI + REP-P) concluído com sucesso!');
 }
 
 main()
