@@ -367,6 +367,12 @@
               </span>
               <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-indigo-50 text-indigo-700">Sync 8ms</span>
             </a>
+            <a href="javascript:void(0)" onclick="abrirModalHubCompliance()" id="link-hub-compliance-menu" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+              <span class="flex items-center gap-2.5">
+                <i class="fa-solid fa-file-shield w-4 text-center text-amber-500"></i> Central de Laudos & PDFs
+              </span>
+              <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-amber-50 text-amber-800">Oficial</span>
+            </a>
           </div>
         </div>
 
@@ -580,6 +586,12 @@
           <button onclick="abrirModalTelemetriaGCP()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition shadow-2xs" title="Ver Telemetria e Resiliência GCP (Onda 2)">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>GCP São Paulo · Onda 2 Ativa</span>
+          </button>
+
+          <!-- Botão Hub Central de Documentos & Compliance -->
+          <button onclick="abrirModalHubCompliance()" id="btn-topbar-hub-compliance" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shadow-xs" title="Central de Documentos Oficiais & Laudos Forenses">
+            <i class="fa-solid fa-file-shield text-amber-400"></i>
+            <span>Laudos & Dossiês</span>
           </button>
 
         </div>
@@ -2978,6 +2990,23 @@
                 </div>
                 <div class="font-black text-sm text-slate-800" id="visor-catraca-titulo">Catraca em Standby</div>
                 <div class="text-[11px] text-slate-500" id="visor-catraca-motivo">Aproxime o crachá ou acione um teste rápido acima.</div>
+
+                <!-- Card de Identificação Biométrica & Telemetria -->
+                <div id="visor-catraca-card-trabalhador" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-left space-y-2 mt-2">
+                  <div class="flex items-center gap-2.5">
+                    <div id="visor-catraca-avatar" class="w-10 h-10 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-teal-300">
+                      <span id="visor-catraca-iniciais">MR</span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-xs text-slate-900 truncate" id="visor-catraca-nome">Marcio Ribeiro</div>
+                      <div class="text-[10px] text-slate-500 truncate" id="visor-catraca-empresa-cargo">EletroAgro Montagens · Eletricista</div>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-slate-100 text-[10px] font-mono">
+                    <div><span class="text-slate-400 block text-[8px] uppercase">Portaria Acionada:</span><span id="visor-catraca-gate-info" class="font-bold text-slate-700">Portaria Industrial</span></div>
+                    <div><span class="text-slate-400 block text-[8px] uppercase">Telemetria & Latência:</span><span id="visor-catraca-latencia" class="font-bold text-teal-600">12ms · EventBus Sync</span></div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -9779,6 +9808,12 @@
         const icone = document.getElementById('visor-catraca-icone');
         const tit = document.getElementById('visor-catraca-titulo');
         const mot = document.getElementById('visor-catraca-motivo');
+        const cardTrab = document.getElementById('visor-catraca-card-trabalhador');
+        const nomeTrab = document.getElementById('visor-catraca-nome');
+        const empCargo = document.getElementById('visor-catraca-empresa-cargo');
+        const iniciais = document.getElementById('visor-catraca-iniciais');
+        const gateInfo = document.getElementById('visor-catraca-gate-info');
+        const latencia = document.getElementById('visor-catraca-latencia');
 
         if (dados.decisao === 'LIBERADO') {
           reproduzirBipCatraca('sucesso');
@@ -9798,6 +9833,15 @@
           tit.innerText = `🔴 ACESSO BLOQUEADO`;
           mot.className = "text-[11px] text-red-700 font-bold";
           mot.innerText = dados.motivo;
+        }
+
+        if (dados.trabalhador && cardTrab) {
+          cardTrab.classList.remove('hidden');
+          if (nomeTrab) nomeTrab.innerText = dados.trabalhador.nomeCompleto || dados.trabalhador.nomeCracha;
+          if (empCargo) empCargo.innerText = `${dados.trabalhador.fornecedorNome || 'Empresa'} · ${dados.trabalhador.cargoFuncao || 'Função'}`;
+          if (iniciais) iniciais.innerText = (dados.trabalhador.nomeCracha || 'XX').split(' ').map(n => n[0]).slice(0, 2).join('');
+          if (gateInfo) gateInfo.innerText = dados.portaria ? dados.portaria.nome : portaria;
+          if (latencia) latencia.innerText = dados.decisao === 'LIBERADO' ? '12ms · Catraca Destravada' : '15ms · Relé Bloqueado';
         }
 
         await carregarDecisoesLogs();
@@ -11842,6 +11886,45 @@
     function mostrarTooltipPontoTrajetoria(event, idx) {
       if (event && event.stopPropagation) event.stopPropagation();
       alert('📍 PONTO DE PASSAGEM #' + (idx + 1) + ' NA FEIRA:\n\nCheck-in registrado via Re-ID Facial multi-câmeras.\nCoordenadas espaciais salvas no mapa do evento.');
+    }
+
+    // 9. CENTRAL DE GOVERNANÇA, LAUDOS & COMPLIANCE MASTER
+    function abrirModalHubCompliance() {
+      const modal = document.getElementById('modal-hub-compliance-executivo');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+    }
+
+    function fecharModalHubCompliance() {
+      const modal = document.getElementById('modal-hub-compliance-executivo');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
+      fecharPreviaDocumento();
+    }
+
+    function visualizarPreviaDocumento(url, titulo) {
+      const container = document.getElementById('hub-doc-preview-container');
+      const iframe = document.getElementById('hub-doc-preview-iframe');
+      const tituloEl = document.getElementById('hub-doc-preview-titulo');
+      const linkExterno = document.getElementById('hub-doc-preview-link-externo');
+      if (!container || !iframe) return;
+
+      if (tituloEl) tituloEl.innerText = titulo || 'Visualizador de Prévia';
+      iframe.src = url;
+      if (linkExterno) linkExterno.href = url;
+      container.classList.remove('hidden');
+      container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function fecharPreviaDocumento() {
+      const container = document.getElementById('hub-doc-preview-container');
+      const iframe = document.getElementById('hub-doc-preview-iframe');
+      if (container) container.classList.add('hidden');
+      if (iframe) iframe.src = '';
     }
 
 </script>
@@ -14801,6 +14884,281 @@
 
           </div>
         </div>
+
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: HUB CENTRAL DE DOCUMENTAÇÃO, LAUDOS FORENSES & COMPLIANCE MASTER   -->
+  <!-- ========================================================================= -->
+  <div id="modal-hub-compliance-executivo" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-5xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up my-auto flex flex-col max-h-[92vh]">
+      
+      <!-- Top Header Executivo -->
+      <div class="p-6 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white flex items-center justify-between shrink-0 border-b border-slate-800">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center text-2xl shadow-inner">
+            <i class="fa-solid fa-file-shield"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Central de Governança, Compliance & Laudos Oficiais</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Fé Pública Digital</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">Dossiês Executivos · Relatórios Técnicos · Laudos Forenses · Arquivo AFD MTE · Auditoria ICP-Brasil A1</p>
+          </div>
+        </div>
+        <button onclick="fecharModalHubCompliance()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Barra de Metadados e Certificações Técnicas -->
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500 font-semibold">Emissor:</span>
+          <span class="font-bold text-slate-800">Grupo Laux Brasil Ltda (CNPJ 11.488.291/0001-44)</span>
+          <span class="text-slate-300">|</span>
+          <span class="text-slate-500 font-semibold">Operação:</span>
+          <span class="font-bold text-teal-800">Show Safra MT 2027</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-[11px]">
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold flex items-center gap-1">
+            <i class="fa-solid fa-stamp"></i> RFC 3161
+          </span>
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold flex items-center gap-1">
+            <i class="fa-solid fa-certificate"></i> ICP-Brasil A1
+          </span>
+          <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-bold flex items-center gap-1">
+            <i class="fa-solid fa-scale-balanced"></i> Portaria 671 MTE
+          </span>
+        </div>
+      </div>
+
+      <!-- Conteúdo com Scroll: Grid de Cards + Área de Prévia -->
+      <div class="p-6 overflow-y-auto custom-scroll space-y-6 flex-1 bg-slate-50/50">
+        
+        <!-- Grid de Documentos Oficiais -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+          <!-- CARD 1: Dossiê Executivo Master Consolidado -->
+          <div class="bg-white rounded-2xl border-2 border-indigo-200 hover:border-indigo-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200">PDF · 3 PÁGINAS</span>
+                <span class="text-[10px] font-mono text-slate-400">SHA-256 Validado</span>
+              </div>
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-crown text-indigo-600"></i> Dossiê Executivo Master
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Relatório consolidado de governança e operações: VGV R$ 18,4M, Estande Fácil, Multiportaria (4 gates), Barramento Canônico de Eventos e Ponto REP-P ICP-Brasil.
+              </p>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
+                <span>Destino: Diretoria & Conselho</span>
+                <span class="font-bold text-emerald-600">Alta Resolução</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="visualizarPreviaDocumento('/api/relatorios/dossie-executivo-master-pdf?inline=true', 'Dossiê Executivo Master Consolidado')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-eye text-indigo-600"></i> Prévia
+                </button>
+                <a href="/api/relatorios/dossie-executivo-master-pdf" target="_blank" download="Dossie_Executivo_Master_LauxOne_ShowSafra2027.pdf" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-download"></i> Baixar PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: Relatório Executivo de Operações & SST -->
+          <div class="bg-white rounded-2xl border-2 border-teal-200 hover:border-teal-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-teal-50 text-teal-700 border border-teal-200">PDF · AUDITORIA DIÁRIA</span>
+                <span class="text-[10px] font-mono text-emerald-600 font-bold">94% Apto</span>
+              </div>
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check text-teal-600"></i> Relatório Operações & SST
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Quadro diário de força de trabalho mobilizada, auditoria documental ASO, certificações NR-10/18/35 e telemetria de portarias para fiscalização do trabalho.
+              </p>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
+                <span>Eng. de Segurança do Trabalho</span>
+                <span class="font-bold text-teal-600">Filtro Apto/Pendente</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="visualizarPreviaDocumento('/api/relatorios/relatorio-executivo-pdf?inline=true', 'Relatório Executivo Oficial de SST & Operações')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-eye text-teal-600"></i> Prévia
+                </button>
+                <a href="/api/relatorios/relatorio-executivo-pdf" target="_blank" download="Relatorio_Executivo_Oficial_LauxOne_ShowSafra2027.pdf" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-download"></i> Baixar PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3: Laudo Pericial Forense Digital -->
+          <div class="bg-white rounded-2xl border-2 border-rose-200 hover:border-rose-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-50 text-rose-700 border border-rose-200">PDF · LAUDO FORENSE</span>
+                <span class="text-[10px] font-mono text-rose-600 font-bold">RFC 3161</span>
+              </div>
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-shield-virus text-rose-600"></i> Laudo Pericial Forense
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Perícia forense com biometria facial 99.8%, vetor de embedding criptografado, carimbo de tempo RFC 3161 e cadeia de custódia para instrução processual e trabalhista.
+              </p>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
+                <span>Evidência: EVD-2026-001</span>
+                <span class="font-bold text-rose-600">Inviolável</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="visualizarPreviaDocumento('/api/jornada-faces/laudo-pdf/usr-rodrigo/0?inline=true', 'Laudo Pericial Forense Digital')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-eye text-rose-600"></i> Prévia
+                </button>
+                <a href="/api/jornada-faces/laudo-pdf/usr-rodrigo/0" target="_blank" download="Laudo_Pericial_Forense_Digital.pdf" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-download"></i> Baixar PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 4: Dossiê de Terceiros e Homologação Documental -->
+          <div class="bg-white rounded-2xl border-2 border-amber-200 hover:border-amber-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-50 text-amber-800 border border-amber-200">PDF · FORNECEDORES</span>
+                <span class="text-[10px] font-mono text-slate-400">12 Fornecedores</span>
+              </div>
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-users-gear text-amber-600"></i> Dossiê SST de Terceiros
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Relação analítica de empresas contratadas e subcontratadas, controle de mobilização no canteiro, matriz de riscos e homologação por portaria.
+              </p>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
+                <span>Homologação UISA / Laux</span>
+                <span class="font-bold text-amber-600">ART Anexa</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="visualizarPreviaDocumento('/api/terceiros/relatorio-sst-pdf', 'Dossiê Consolidado de Terceiros e SST')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-eye text-amber-600"></i> Prévia
+                </button>
+                <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" download="Dossie_Auditoria_SST_Terceiros.pdf" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-download"></i> Baixar PDF
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 5: Arquivo AFD PontoClick (Portaria 671 MTE) -->
+          <div class="bg-white rounded-2xl border-2 border-emerald-200 hover:border-emerald-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200">TXT · LAYOUT AFD</span>
+                <span class="text-[10px] font-mono text-emerald-600 font-bold">Portaria 671</span>
+              </div>
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-fingerprint text-emerald-600"></i> Arquivo Fonte de Dados (AFD)
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Arquivo AFD eletrônico inviolável gerado pelo REP-P PontoClick para importação direta em sistemas de folha de pagamento (Senior, TOTVS, ADP) e fiscalização do MTE.
+              </p>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
+                <span>Padrão Oficial Ministério do Trabalho</span>
+                <span class="font-bold text-emerald-700">NSR Válido</span>
+              </div>
+              <div class="grid grid-cols-1 gap-2">
+                <a href="/api/ponto/exportar-afd" download="AFD_PontoClick_Portaria671_LauxOne.txt" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-file-arrow-down"></i> Baixar Arquivo AFD Oficial (.txt)
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 6: Auditoria de Terceiros & Lotes Comerciais CSV -->
+          <div class="bg-white rounded-2xl border-2 border-blue-200 hover:border-blue-400 p-5 shadow-xs transition hover:shadow-md flex flex-col justify-between space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-200">CSV · EXCEL COMPATÍVEL</span>
+                <span class="text-[10px] font-mono text-blue-600 font-bold">BI & Power BI</span>
+              </div>
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-table-cells text-blue-600"></i> Planilhas Consolidadas (CSV)
+              </h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Bases de dados tabulares completas em CSV UTF-8 com BOM para análise de dados no Excel: Força de Trabalho Terceirizada e Mapa de Lotes Comerciais com VGV.
+              </p>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="text-[10px] text-slate-500 font-mono flex items-center justify-between">
+                <span>Codificação UTF-8 com BOM</span>
+                <span class="font-bold text-blue-600">Exportação Direta</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <a href="/api/terceiros/exportar-csv" download="trabalhadores-terceiros-sst-show-safra-2027.csv" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-file-csv"></i> Terceiros CSV
+                </a>
+                <a href="/api/plantas/exportar-csv" download="Relatorio_Lotes_VGV_Show_Safra_2027.csv" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-file-csv"></i> Lotes VGV CSV
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Área de Prévia de Documento Embutida -->
+        <div id="hub-doc-preview-container" class="hidden bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-lg space-y-3">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div>
+                <h5 class="text-xs font-bold text-slate-900" id="hub-doc-preview-titulo">Visualizador de Prévia</h5>
+                <p class="text-[10px] text-slate-500">Renderização vetorial direta de alta fidelidade</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="#" id="hub-doc-preview-link-externo" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir em Nova Aba
+              </a>
+              <button onclick="fecharPreviaDocumento()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-[520px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+            <iframe id="hub-doc-preview-iframe" src="" class="w-full h-full border-0"></iframe>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <div class="text-[11px] text-slate-500 flex items-center gap-2 font-mono">
+          <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+          <span>Documentos gerados dinamicamente em conformidade com as normas MTE e ICP-Brasil.</span>
+        </div>
+        <button onclick="fecharModalHubCompliance()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
+          Fechar Central
+        </button>
+      </div>
+
+    </div>
+  </div>
 
 </body>
 

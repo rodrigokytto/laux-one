@@ -1814,8 +1814,9 @@ app.get('/api/plantas/lotes', (req, res) => {
 
 // Dossiê Executivo Oficial do Pavilhão em PDF
 app.get('/api/plantas/dossie-pdf', (req, res) => {
+  const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', 'attachment; filename="Dossie_Oficial_Pavilhao_Show_Safra_MT_2027.pdf"');
+  res.setHeader('Content-Disposition', `${disposition}; filename="Dossie_Oficial_Pavilhao_Show_Safra_MT_2027.pdf"`);
   plantaRelatorioService.gerarDossiePlantaPDF(LOTES_PLANTA_STORE, calcularResumoPlanta(), 'Show Safra MT 2027', res);
 });
 
@@ -3349,8 +3350,9 @@ app.get('/api/jornada-faces/laudo-pdf/:pessoaId/:checkpointIdx?', (req, res) => 
   const nomeSanitizado = p.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, '_');
   const filename = `Laudo_Pericial_Forense_${nomeSanitizado}_Ponto0${cp.ordem || 1}_${cp.cameraCodigo || 'CAM'}.pdf`;
 
+  const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
   res.setHeader('Content-Type', 'application/pdf');
-  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Content-Disposition', `${disposition}; filename="${filename}"`);
   res.setHeader('Cache-Control', 'no-cache');
 
   try {
@@ -3735,7 +3737,7 @@ app.post('/api/clima-seguranca/simular-rajada-vento', (req, res) => {
 });
 
 // RELATÓRIO EXECUTIVO OFICIAL EM PDF (CONSOLIDADO DIÁRIO PARA A DIRETORIA)
-app.get('/api/relatorio-executivo/diario-pdf', (req, res) => {
+app.get(['/api/relatorio-executivo/diario-pdf', '/api/relatorios/relatorio-executivo-pdf'], (req, res) => {
   try {
     const dadosRelatorio = {
       evento: 'Show Safra MT 2027',
@@ -3750,8 +3752,9 @@ app.get('/api/relatorio-executivo/diario-pdf', (req, res) => {
       if (err) {
         return res.status(500).json({ success: false, error: 'Erro ao gerar relatório executivo em PDF' });
       }
+      const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="Relatorio_Executivo_Oficial_LauxOne_ShowSafra2027.pdf"');
+      res.setHeader('Content-Disposition', `${disposition}; filename="Relatorio_Executivo_Oficial_LauxOne_ShowSafra2027.pdf"`);
       res.setHeader('Content-Length', pdfBuffer.length);
       res.send(pdfBuffer);
     });
@@ -3776,8 +3779,9 @@ app.get('/api/relatorios/dossie-executivo-master-pdf', (req, res) => {
       if (err) {
         return res.status(500).json({ success: false, error: 'Erro ao gerar dossiê executivo master em PDF' });
       }
+      const disposition = req.query.inline === 'true' ? 'inline' : 'attachment';
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'attachment; filename="Dossie_Executivo_Master_LauxOne_ShowSafra2027.pdf"');
+      res.setHeader('Content-Disposition', `${disposition}; filename="Dossie_Executivo_Master_LauxOne_ShowSafra2027.pdf"`);
       res.setHeader('Content-Length', pdfBuffer.length);
       res.send(pdfBuffer);
     });
