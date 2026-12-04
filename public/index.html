@@ -8584,9 +8584,12 @@
     }
 
     function focarTrajetoriaPessoaNoMapa() {
-      desenharTrajetoriaNaPlanta();
-      const elCanvas = document.getElementById('mapa-evento-canvas');
-      if (elCanvas) elCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      alternarSubAbaCamera('mapa');
+      setTimeout(() => {
+        desenharTrajetoriaNaPlanta();
+        const elCanvas = document.getElementById('mapa-evento-canvas');
+        if (elCanvas) elCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
     }
 
     async function simularPassagemAoVivo(cameraCodigo) {
