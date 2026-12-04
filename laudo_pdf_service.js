@@ -115,7 +115,7 @@ function gerarLaudoPericialPDF(pessoa, checkpointIdx = 0, streamDestino) {
   const colW = 256;
   const cardH = 142;
 
-  // Coluna 1: Identificação Cadastral (Nossa Gente)
+  // Coluna 1: Identificação Cadastral (Enterprise RH)
   doc.rect(36, yQuadros, colW, cardH).fill('#ffffff').stroke('#cbd5e1');
   doc.rect(36, yQuadros, colW, 20).fill('#f1f5f9').stroke('#cbd5e1');
   doc.fillColor('#0f172a').fontSize(8.5).font('Helvetica-Bold')

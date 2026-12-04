@@ -1,7 +1,7 @@
 /**
  * ==============================================================================
  * LAUX ONE · Módulo de Videomonitoramento, Câmeras Inteligentes & Detecção Facial
- * Espelho Ultra ⟷ Nossa Gente (REP-P Portaria 671 MTE) ⟷ WhatsApp Cloud API
+ * Espelho Ultra ⟷ RH Core (REP-P Portaria 671 MTE) ⟷ WhatsApp Cloud API
  * ==============================================================================
  */
 
@@ -47,7 +47,7 @@
       fotoCrop: '/assets/evidence_store/rodrigo_captura_ao_vivo.webp',
       fotoOficial: '/assets/evidence_store/rodrigo_cadastrado_oficial.webp',
       pontoREPP: {
-        tipo: 'REP-P Portaria 671 MTE (Nossa Gente)',
+        tipo: 'REP-P Portaria 671 MTE',
         nsr: 'NSR #892106-MT',
         horarioOficial: '2026-12-04T13:30:12.824-04:00 (Brasília)',
         hashSHA512: '7b9c4f1a8e2d3c5b9f0e1a2d3c4b5a6f7e8d9c0b1a2d3c4b5a6f7e8d9c0b1a2d3c4b5a6f7e8d9c0b1a2d3c4b5a6f7e8d9c0b1a2d3c4b5a6f7e8d9c0b1a2d3c4b',
@@ -70,14 +70,14 @@
       nivelAcesso: 'STAFF TÉCNICO · CANTEIRO & SUBESTAÇÃO',
       statusAcesso: 'PONTO REGISTRADO (REP-P 671)',
       matchConfianca: '99.24%',
-      cameraUltima: 'CÂM-05 · Catracas Staff & Ponto Nossa Gente',
+      cameraUltima: 'CÂM-05 · Catracas Staff & Ponto Portaria 671',
       setorUltimo: 'Acesso Técnico Portaria Sul',
       horario: 'Hoje, 13:28:40',
       artCREA: 'ART CREA-MT nº 2027-08102-HOMOLOGADA',
       fotoCrop: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg',
       fotoOficial: '/assets/evidence_store/jornada_rodrigo_04_subestacao.jpg',
       pontoREPP: {
-        tipo: 'REP-P Portaria 671 MTE (Nossa Gente)',
+        tipo: 'REP-P Portaria 671 MTE',
         nsr: 'NSR #892107-MT',
         horarioOficial: '2026-12-04T13:28:40.112-04:00 (Brasília)',
         hashSHA512: '9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e',
@@ -383,7 +383,7 @@
           </div>
           <div class="flex items-center justify-between text-[10px] pt-1.5 border-t border-blue-200">
             <span class="text-blue-900 font-bold flex items-center gap-1">
-              <i class="fa-solid fa-user-clock text-blue-600"></i> Ponto Registrado (Nossa Gente)
+              <i class="fa-solid fa-user-clock text-blue-600"></i> Ponto Registrado (REP-P 671)
             </span>
             <span class="text-slate-500 font-mono text-[9px] font-bold">${nsr}</span>
           </div>
@@ -407,7 +407,7 @@
       exibirToastNOC(
         'Ponto Eletrônico REP-P Homologado: Carlos Eduardo Silva',
         'ponto',
-        'Portaria 671 MTE · NSR emitido e sincronizado no RH Nossa Gente'
+        'Portaria 671 MTE · NSR emitido e sincronizado no RH Corporativo'
       );
     } else if (tipo === 'alerta') {
       emitirSomBeep('alerta');
@@ -515,7 +515,7 @@
       timestamp: agora,
       payload: detalhes,
       storage_audit_uri: `gs://laux-one-prod-arquivos/biometria/audit_${Math.floor(Date.now() / 1000)}.webp`,
-      dispatched_to: ['ultra-whatsapp-cloud-api', 'nossa-gente-rh-core', 'gcs-vault']
+      dispatched_to: ['ultra-whatsapp-cloud-api', 'rh-core-terceiros', 'gcs-vault']
     };
 
     jsonEl.innerText = JSON.stringify(payload, null, 2);

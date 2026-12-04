@@ -410,7 +410,7 @@ model TelemetriaWorker {
 
 // =============================================================================
 // MÓDULO ENTERPRISE: GESTÃO DE TERCEIROS, FORNECEDORES & MULTIPORTARIA
-// Adaptado da arquitetura Nossa Gente (nossagente.uisa.com.br / avd-uisa-permanente)
+// Adaptado da arquitetura Enterprise RH (REP-P Sync.uisa.com.br / avd-uisa-permanente)
 // =============================================================================
 
 enum StatusHomologacao {
@@ -659,7 +659,7 @@ model DecisaoAcessoLog {
 model SincronizacaoEventoInterno {
   id                   String               @id @default(cuid())
   topicoEvento         String
-  origem               String               @default("NOSSA_GENTE")
+  origem               String               @default("RH_CORPORATIVO")
   destino              String               @default("LAUX_ONE_CLOUD")
   payloadJson          String
   statusProcessamento  String               @default("PROCESSADO")

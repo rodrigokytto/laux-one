@@ -1043,7 +1043,7 @@ app.post('/api/catracas/checkin', (req, res) => {
 
 // =========================================================================
 // MÓDULO ENTERPRISE: GESTÃO DE TERCEIROS, FORNECEDORES & MULTIPORTARIA
-// Integrado e adaptado de Nossa Gente (nossagente.uisa.com.br / avd-uisa-permanente)
+// Integrado e adaptado de Enterprise RH (REP-P Sync.uisa.com.br / avd-uisa-permanente)
 // =========================================================================
 const { registrarRotasTerceiros } = require('./terceiros_routes');
 registrarRotasTerceiros(app);
@@ -1238,7 +1238,7 @@ let camerasBanco = [
     deteccaoFacial: true,
     deteccaoEpi: false,
     deteccaoPlacas: false,
-    syncNossaGente: true,
+    syncRhCore: true,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: 'Catraca 01 liberada · Fluxo normal',
@@ -1265,7 +1265,7 @@ let camerasBanco = [
     deteccaoFacial: true,
     deteccaoEpi: true,
     deteccaoPlacas: false,
-    syncNossaGente: true,
+    syncRhCore: true,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: 'Carga 30 kVA ART homologada · 42 visitantes',
@@ -1292,7 +1292,7 @@ let camerasBanco = [
     deteccaoFacial: false,
     deteccaoEpi: true,
     deteccaoPlacas: false,
-    syncNossaGente: false,
+    syncRhCore: false,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: 'ALERTA: Óculos ausente (NR-12) · Notificado WhatsApp',
@@ -1319,7 +1319,7 @@ let camerasBanco = [
     deteccaoFacial: true,
     deteccaoEpi: false,
     deteccaoPlacas: false,
-    syncNossaGente: true,
+    syncRhCore: true,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: '14 convidados VIPs no Lounge',
@@ -1346,7 +1346,7 @@ let camerasBanco = [
     deteccaoFacial: false,
     deteccaoEpi: true,
     deteccaoPlacas: true,
-    syncNossaGente: false,
+    syncRhCore: false,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: 'Placa LPR: Scania RZA-4D92 liberada para descarga',
@@ -1373,7 +1373,7 @@ let camerasBanco = [
     deteccaoFacial: true,
     deteccaoEpi: true,
     deteccaoPlacas: false,
-    syncNossaGente: true,
+    syncRhCore: true,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: 'Eletricista homologado Carlos Eduardo · NR-10 OK',
@@ -1382,7 +1382,7 @@ let camerasBanco = [
   {
     id: 'cam-07',
     codigo: 'CAM-STAFF-07',
-    nome: 'Catracas Staff & Ponto Nossa Gente',
+    nome: 'Catracas Staff & Ponto Portaria 671',
     setor: 'Portaria Staff & Credenciamento',
     localizacao: 'Acesso Exclusivo de Funcionários e Montadores',
     rtspUrl: 'rtsp://stream.lauxone.com/live/staff-07',
@@ -1400,7 +1400,7 @@ let camerasBanco = [
     deteccaoFacial: true,
     deteccaoEpi: false,
     deteccaoPlacas: false,
-    syncNossaGente: true,
+    syncRhCore: true,
     ultraWhatsApp: true,
     whatsappNumero: '+5565999881122',
     alerta: 'Sincronização com REP-P Portaria 671 MTE ativa',
@@ -1427,7 +1427,7 @@ let camerasBanco = [
     deteccaoFacial: false,
     deteccaoEpi: false,
     deteccaoPlacas: false,
-    syncNossaGente: false,
+    syncRhCore: false,
     ultraWhatsApp: false,
     whatsappNumero: '',
     alerta: 'Densidade segura (0.8 pessoas/m²)',
@@ -2010,7 +2010,7 @@ app.post('/api/plantas/lotes/:id/vender', (req, res) => {
   };
   VISTORIAS_DB.unshift(novaVistoriaCREA);
 
-  // 3. Emitir evento no barramento interno Ultra x Nossa Gente x Laux
+  // 3. Emitir evento no barramento interno ULTRA X RH CORE x Laux
   if (typeof eventBus !== 'undefined') {
     eventBus.emit('lote:vendido', {
       lote: lote.numero,
@@ -2170,7 +2170,7 @@ app.post('/api/cameras', (req, res) => {
     deteccaoFacial: dados.deteccaoFacial === true || dados.deteccaoFacial === 'true',
     deteccaoEpi: dados.deteccaoEpi === true || dados.deteccaoEpi === 'true',
     deteccaoPlacas: dados.deteccaoPlacas === true || dados.deteccaoPlacas === 'true',
-    syncNossaGente: dados.syncNossaGente === true || dados.syncNossaGente === 'true',
+    syncRhCore: dados.syncRhCore === true || dados.syncRhCore === 'true',
     ultraWhatsApp: dados.ultraWhatsApp === true || dados.ultraWhatsApp === 'true',
     whatsappNumero: dados.whatsappNumero || '+5565999881122',
     alerta: 'Câmera recém-cadastrada e ativa no sistema',
@@ -2203,7 +2203,7 @@ app.put('/api/cameras/:id', (req, res) => {
     deteccaoFacial: dados.deteccaoFacial !== undefined ? Boolean(dados.deteccaoFacial) : camerasBanco[index].deteccaoFacial,
     deteccaoEpi: dados.deteccaoEpi !== undefined ? Boolean(dados.deteccaoEpi) : camerasBanco[index].deteccaoEpi,
     deteccaoPlacas: dados.deteccaoPlacas !== undefined ? Boolean(dados.deteccaoPlacas) : camerasBanco[index].deteccaoPlacas,
-    syncNossaGente: dados.syncNossaGente !== undefined ? Boolean(dados.syncNossaGente) : camerasBanco[index].syncNossaGente,
+    syncRhCore: dados.syncRhCore !== undefined ? Boolean(dados.syncRhCore) : camerasBanco[index].syncRhCore,
     ultraWhatsApp: dados.ultraWhatsApp !== undefined ? Boolean(dados.ultraWhatsApp) : camerasBanco[index].ultraWhatsApp,
     atualizadoEm: new Date().toISOString()
   };
@@ -2261,11 +2261,11 @@ app.post('/api/cameras/test-stream', (req, res) => {
 
 
 // =========================================================================
-// 8. BARRAMENTO DE SINCRONIZAÇÃO POR EVENTO INTERNO (ULTRA ⟷ NOSSA GENTE)
+// 8. BARRAMENTO DE SINCRONIZAÇÃO POR EVENTO INTERNO (Ultra ⟷ RH Core)
 // =========================================================================
 const EventEmitter = require('events');
-class UltraNossaGenteEventBus extends EventEmitter {}
-const eventBus = new UltraNossaGenteEventBus();
+class UltraRhCoreEventBus extends EventEmitter {}
+const eventBus = new UltraRhCoreEventBus();
 
 // Histórico de eventos internos sincronizados (circular buffer)
 let historicoEventosInternos = [
@@ -2278,7 +2278,7 @@ let historicoEventosInternos = [
     matricula: 'UISA-0892106',
     cargo: 'Diretor de Operações',
     confianca: 0.998,
-    statusNossaGente: 'PONTO_ELETRONICO_REGISTRADO',
+    statusRhCore: 'PONTO_ELETRONICO_REGISTRADO',
     nsr: 'NSR-892106-MT',
     hashSha256: 'sha256_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     cercaGps: 'DENTRO_DO_PERIMETRO_PAVILHAO',
@@ -2294,7 +2294,7 @@ let historicoEventosInternos = [
     camera: 'CAM-CAN-03 (Canteiro Show Safra)',
     colaborador: 'Operador de Tablado (Não identificado)',
     infracao: 'Ausência de Óculos de Proteção (NR-12/35)',
-    statusNossaGente: 'PRONTUARIO_SST_NOTIFICADO',
+    statusRhCore: 'PRONTUARIO_SST_NOTIFICADO',
     whatsappDespachado: true,
     whatsappDestino: '+5565999881122',
     evidenciaUrl: '/assets/evidence_store/evidencia_epi_canteiro.jpg',
@@ -2307,7 +2307,7 @@ let historicoEventosInternos = [
     camera: 'CAM-DOC-05 (Portaria Sul & Doca)',
     veiculo: 'Scania R450 · Placa RZA-4D92',
     carga: 'Estruturas Metálicas & Tablado Lote ILHA-01 (150 m²)',
-    statusNossaGente: 'AUTORIZACAO_DESCARGA_EMITIDA',
+    statusRhCore: 'AUTORIZACAO_DESCARGA_EMITIDA',
     whatsappDespachado: true,
     whatsappDestino: '+5565999881122',
     evidenciaUrl: '/assets/ultra/plant/planta_uisa_satelite.webp',
@@ -2315,7 +2315,7 @@ let historicoEventosInternos = [
   }
 ];
 
-// Listener Interno 1: Reconhecimento Facial -> Sincroniza Ponto no Nossa Gente
+// Listener Interno 1: Reconhecimento Facial -> Sincroniza Ponto no sistema corporativo de RH
 eventBus.on('internal:face_recognized', (payload) => {
   console.log(`[EVENTO INTERNO SYNC] Reconhecimento Facial recebido para ${payload.colaborador}`);
   const nsr = 'NSR-' + Math.floor(100000 + Math.random() * 900000) + '-MT';
@@ -2328,7 +2328,7 @@ eventBus.on('internal:face_recognized', (payload) => {
     matricula: payload.matricula || 'UISA-0892106',
     cargo: payload.cargo || 'Diretor de Operações',
     confianca: payload.confianca || 0.998,
-    statusNossaGente: 'PONTO_ELETRONICO_REGISTRADO',
+    statusRhCore: 'PONTO_ELETRONICO_REGISTRADO',
     nsr,
     hashSha256: `sha256_${Date.now()}_rep_p_laux_ultra`,
     cercaGps: 'DENTRO_DO_PERIMETRO_PAVILHAO',
@@ -2341,7 +2341,7 @@ eventBus.on('internal:face_recognized', (payload) => {
   if (historicoEventosInternos.length > 50) historicoEventosInternos.pop();
 });
 
-// Listener Interno 2: Violação de EPI -> Notifica Nossa Gente SST e WhatsApp
+// Listener Interno 2: Violação de EPI -> Notifica Enterprise RH SST e WhatsApp
 eventBus.on('internal:epi_violation', (payload) => {
   console.log(`[EVENTO INTERNO SYNC] Violação de EPI recebida: ${payload.infracao}`);
   const novoEvento = {
@@ -2351,7 +2351,7 @@ eventBus.on('internal:epi_violation', (payload) => {
     camera: payload.camera || 'CAM-CAN-03 (Canteiro Show Safra)',
     colaborador: payload.colaborador || 'Colaborador Montagem Tablado',
     infracao: payload.infracao || 'Ausência de EPI Obrigatório (NR-18/35)',
-    statusNossaGente: 'PRONTUARIO_SST_NOTIFICADO',
+    statusRhCore: 'PRONTUARIO_SST_NOTIFICADO',
     whatsappDespachado: true,
     whatsappDestino: payload.whatsappDestino || '+5565999881122',
     evidenciaUrl: payload.evidenciaUrl || '/assets/evidence_store/evidencia_epi_canteiro.jpg',
@@ -2422,12 +2422,12 @@ let zonasRiscoBanco = [
   {
     id: 'zona-04',
     codigo: 'ZONA-PORTARIA-STAFF',
-    nome: 'Catracas Staff · Portaria 671 MTE (Nossa Gente)',
+    nome: 'Catracas Staff · Portaria 671 MTE (Enterprise RH)',
     nivelRisco: 'BIOMETRICO',
     cor: '#10b981',
     limitePessoas: 30,
     ocupacaoAtual: 8,
-    regras: ['FaceMatch REP-P Automático', 'Sync Instantâneo Nossa Gente', 'Despacho WhatsApp'],
+    regras: ['FaceMatch REP-P Automático', 'Sync Instantâneo Enterprise RH', 'Despacho WhatsApp'],
     coordenadasPoligono: [
       { x: 12.0, y: 52.0 },
       { x: 24.0, y: 52.0 },
@@ -2470,7 +2470,7 @@ let evidenciasBanco = [
   }
 ];
 
-// 1. ENDPOINTS DE EVENTOS INTERNOS (ULTRA ⟷ NOSSA GENTE)
+// 1. ENDPOINTS DE EVENTOS INTERNOS (Ultra ⟷ RH Core)
 app.get('/api/eventos-internos', (req, res) => {
   res.status(200).json({
     success: true,
@@ -2510,7 +2510,7 @@ app.post('/api/eventos-internos/simular-reconhecimento', (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: 'Detecção facial realizada com sincronização por evento interno com o Nossa Gente e Ultra WhatsApp',
+    message: 'Detecção facial realizada com sincronização por evento interno com o Enterprise RH e Ultra WhatsApp',
     evento: eventoGerado
   });
 });
@@ -2584,7 +2584,7 @@ app.post('/api/evidencias/armazenar-seguro', (req, res) => {
 // =========================================================================
 // 11. SISTEMA DE RASTREAMENTO FACIAL & JORNADA DE PESSOAS PELA FEIRA (RE-ID)
 // Detecta onde as pessoas passam na feira a partir do reconhecimento de faces
-// Sincronizado por Evento Interno com o Nossa Gente e Ultra WhatsApp
+// Sincronizado por Evento Interno com o Enterprise RH e Ultra WhatsApp
 // =========================================================================
 
 let pessoasRastreadasBanco = [
@@ -2629,7 +2629,7 @@ let pessoasRastreadasBanco = [
         hashSha256: 'ab03a258485eb6b476f9e82c5f11e9a3c9b7e4f1a2d3c4e5f6a7b8c9d0e1f2a3',
         liveness: '99.9% REAL',
         temp: '36.6°C',
-        descricaoForense: 'Reconhecimento biométrico facial com validação instantânea no REP-P Portaria 671 MTE e despacho síncrono para o Nossa Gente.'
+        descricaoForense: 'Reconhecimento biométrico facial com validação instantânea no REP-P Portaria 671 MTE e despacho síncrono para o Enterprise RH.'
       },
       {
         ordem: 2,

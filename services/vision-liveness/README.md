@@ -10,7 +10,7 @@ O serviço também expõe `GET /health`, `GET /ready` e `GET /version`. Document
 
 ## Segurança
 
-Em produção, o Cloud Run deve usar autenticação IAM e negar acesso não autenticado. Somente a conta de serviço do worker RTSP recebe `roles/run.invoker`. A conta do liveness não recebe Cloud SQL, Secret Manager, GCS, Nossa Gente ou permissões de ponto.
+Em produção, o Cloud Run deve usar autenticação IAM e negar acesso não autenticado. Somente a conta de serviço do worker RTSP recebe `roles/run.invoker`. A conta do liveness não recebe Cloud SQL, Secret Manager, GCS, Enterprise RH ou permissões de ponto.
 
 ## Modelo
 
