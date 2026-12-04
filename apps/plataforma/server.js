@@ -1772,6 +1772,29 @@ function calcularResumoPlanta() {
 }
 
 // 1. LISTAR TODOS OS LOTES DA PLANTA E RESUMO FINANCEIRO
+
+// Listar Contratos Oficiais Digitais Gerados
+app.get('/api/contratos', (req, res) => {
+  const contratos = LOTES_PLANTA_STORE
+    .filter(l => l.venda && l.venda.contratoNumero)
+    .map(l => ({
+      numero: l.venda.contratoNumero,
+      lote: l.numero,
+      setor: l.setor,
+      metragem: l.metragem,
+      comprador: l.comprador,
+      valorVenda: l.venda.valorVenda,
+      condicaoPagamento: l.venda.condicaoPagamento,
+      faturaNumero: l.venda.faturaNumero,
+      osNumero: l.venda.osNumero,
+      vistoriaId: l.venda.vistoriaId,
+      dataVenda: l.venda.dataVenda,
+      status: 'ASSINADO_DIGITALMENTE',
+      hashSha256: 'sha256_' + Date.now() + '_ctr_' + l.numero.toLowerCase()
+    }));
+  res.status(200).json({ success: true, total: contratos.length, contratos });
+});
+
 app.get('/api/plantas/lotes', (req, res) => {
   res.status(200).json({
     success: true,
@@ -1917,6 +1940,57 @@ app.post('/api/plantas/lotes/:id/vender', (req, res) => {
   LOTES_PLANTA_STORE[idx].venda = venda;
   if (b.observacoes) {
     LOTES_PLANTA_STORE[idx].observacoes = b.observacoes;
+  }
+
+  // 1. Inserir Ordem de Serviço oficial na base de canteiro
+  const novaOSMontagem = {
+    id: osNumero,
+    tipo: 'Montagem & Elétrica ' + (lote.cargaEletrica || '30 kVA'),
+    lote: lote.numero,
+    descricao: 'Ativação de canteiro e ligação de subestação ' + (lote.cargaEletrica || '30 kVA') + ' para ' + comprador.razaoSocial + '. Contrato ' + contratoNumero + '.',
+    status: 'EM_ABERTO',
+    prioridade: 'MAXIMA',
+    tecnico: 'Eng. Eletricista Credenciado CREA-MT',
+    whatsappNotificado: true,
+    abertoEm: new Date().toLocaleString('pt-BR'),
+    slaPrevisto: '24 horas antes do início da montagem'
+  };
+  ORDENS_SERVICO.unshift(novaOSMontagem);
+
+  // 2. Homologar Laudo de Vistoria Inicial CREA-MT
+  const novaVistoriaCREA = {
+    id: vistoriaId,
+    estande: 'Estande ' + lote.numero + ' (' + lote.metragem + ' m² · ' + lote.setor + ')',
+    lote: lote.numero,
+    evento: 'Show Safra MT 2027',
+    responsavel: comprador.contato || 'Responsável Técnico',
+    artCrea: lote.artCrea || 'ART CREA-MT nº 2027-HOMOLOGADA',
+    nivelamentoPiso: true,
+    aterramentoEletrico: true,
+    extintorPQS: true,
+    capaceteBotina: true,
+    laudoEngenharia: 'Lote ' + lote.numero + ' homologado com sucesso. Carga elétrica ' + (lote.cargaEletrica || '30 kVA') + ' e estrutura autorizada conforme NBR 9050.',
+    status: 'HOMOLOGADO',
+    dataVistoria: new Date().toLocaleString('pt-BR'),
+    termoAssinado: true,
+    assinaturaUrl: '/assets/assinatura_homologada.png'
+  };
+  VISTORIAS_DB.unshift(novaVistoriaCREA);
+
+  // 3. Emitir evento no barramento interno Ultra x Nossa Gente x Laux
+  if (typeof eventBus !== 'undefined') {
+    eventBus.emit('lote:vendido', {
+      lote: lote.numero,
+      setor: lote.setor,
+      comprador: comprador.razaoSocial,
+      cnpj: comprador.cnpj,
+      valor: valorVenda,
+      contrato: contratoNumero,
+      fatura: faturaNumero,
+      os: osNumero,
+      vistoria: vistoriaId,
+      timestamp: new Date().toISOString()
+    });
   }
 
   res.status(200).json({

@@ -1,6 +1,7 @@
 /**
  * LAUX ONE · GESTÃO DINÂMICA DE PLANTAS, LOTES, PREÇOS E FECHAMENTO DE VENDAS
  * 100% Autônomo · Integrado a Sicredi PIX, Contratos Digitais, OS e CREA-MT
+ * Módulo de Engenharia e Comercial para Show Safra MT 2027 / Hub EV
  */
 
 let lotesMemoria = [];
@@ -8,6 +9,16 @@ let loteSelecionadoId = 'lote-ilha-01';
 let filtroStatusAtual = 'TODOS';
 let ultimoPixCopiaECola = '00020126580014BR.GOV.BCB.PIX0136e0748-laux-one-safra2027520400005303986540889500.005802BR5917GRUPO LAUX BRASIL6009LUCAS DO RIO VERDE62070503***6304E8A1';
 let modoCriacaoNovoLote = false;
+
+// Estado do último fechamento de venda ("Fazer Tudo")
+let ultimoFechamentoArtefatos = {
+  lote: null,
+  comprador: null,
+  contrato: null,
+  fatura: null,
+  ordemServico: null,
+  vistoria: null
+};
 
 // 1. CARREGAR LOTES E ATUALIZAR KPIS
 async function carregarLotesPlanta() {
@@ -114,6 +125,7 @@ function renderizarPlantaLotes() {
 
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('class', 'cursor-pointer group transition-transform');
+    g.setAttribute('id', `svg-lote-${lote.id}`);
     g.setAttribute('style', `${filterGlow} transition: all 0.2s ease;`);
     g.onclick = () => selecionarLote(lote.id);
     g.ondblclick = () => abrirModalEditarLoteAtual();
@@ -358,6 +370,7 @@ function preencherFormularioModal(lote) {
   document.getElementById('input-modal-valorfinal').value = lote.valorFinal || lote.valorBase || 0;
   document.getElementById('input-modal-condicao').value = lote.condicaoPagamento || 'Entrada 30% + 3x Sicredi Safra';
   recalcularPrecosModal();
+  simularParcelamentoSicredi('safra');
 
   // Aba 3: Engenharia & Observações
   document.getElementById('input-modal-carga').value = lote.cargaEletrica || '10 kVA Bifásico';
@@ -373,11 +386,11 @@ function preencherFormularioModal(lote) {
     document.getElementById('input-modal-email').value = lote.comprador.email || '';
     document.getElementById('input-modal-telefone').value = lote.comprador.telefone || '';
   } else {
-    document.getElementById('input-modal-razaosocial').value = '';
-    document.getElementById('input-modal-cnpj').value = '';
-    document.getElementById('input-modal-contato').value = '';
-    document.getElementById('input-modal-email').value = '';
-    document.getElementById('input-modal-telefone').value = '';
+    document.getElementById('input-modal-razaosocial').value = 'UISA Bioenergia S/A';
+    document.getElementById('input-modal-cnpj').value = '04.891.283/0001-00';
+    document.getElementById('input-modal-contato').value = 'Rodrigo Ribeiro Gonçalves';
+    document.getElementById('input-modal-email').value = 'rodrigokytto@gmail.com';
+    document.getElementById('input-modal-telefone').value = '(65) 99881-2200';
   }
 }
 
@@ -403,7 +416,41 @@ function trocarAbaModal(aba) {
   });
 }
 
-// 7. CÁLCULO DINÂMICO DE PREÇOS NO MODAL
+// 7. CONTROLES GEOMÉTRICOS EM TEMPO REAL (NUDGE & SVG PREVIEW)
+function ajustarPosicaoLote(dx, dy, dw, dh) {
+  const xInput = document.getElementById('input-modal-pos-x');
+  const yInput = document.getElementById('input-modal-pos-y');
+  const wInput = document.getElementById('input-modal-pos-w');
+  const hInput = document.getElementById('input-modal-pos-h');
+
+  let x = (parseFloat(xInput.value) || 0) + dx;
+  let y = (parseFloat(yInput.value) || 0) + dy;
+  let w = Math.max(30, (parseFloat(wInput.value) || 0) + dw);
+  let h = Math.max(30, (parseFloat(hInput.value) || 0) + dh);
+
+  xInput.value = Math.max(0, x);
+  yInput.value = Math.max(0, y);
+  wInput.value = w;
+  hInput.value = h;
+
+  atualizarGeometriaTempoReal();
+}
+
+function atualizarGeometriaTempoReal() {
+  const x = parseFloat(document.getElementById('input-modal-pos-x').value) || 50;
+  const y = parseFloat(document.getElementById('input-modal-pos-y').value) || 50;
+  const w = parseFloat(document.getElementById('input-modal-pos-w').value) || 100;
+  const h = parseFloat(document.getElementById('input-modal-pos-h').value) || 70;
+
+  // Atualizar lote atual em memória
+  const lote = lotesMemoria.find(l => l.id === loteSelecionadoId);
+  if (lote) {
+    lote.posicaoPlanta = { x, y, width: w, height: h };
+    renderizarPlantaLotes();
+  }
+}
+
+// 8. CÁLCULO DINÂMICO DE PREÇOS NO MODAL
 function recalcularPrecosModal() {
   const vBase = parseFloat(document.getElementById('input-modal-valorbase').value) || 0;
   const desc = parseFloat(document.getElementById('input-modal-desconto').value) || 0;
@@ -417,9 +464,115 @@ function recalcularPrecosModal() {
   if (labelM2) {
     labelM2.textContent = 'R$ ' + vM2.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + ' / m²';
   }
+
+  simularParcelamentoSicredi();
 }
 
-// 8. SALVAR ALTERAÇÕES (PUT / POST)
+// 9. SIMULADOR DE PARCELAMENTO SICREDI AGRO
+function simularParcelamentoSicredi(tipo = 'safra') {
+  const valorFinal = parseFloat(document.getElementById('input-modal-valorfinal')?.value) || 0;
+  const tbody = document.getElementById('tabela-parcelas-sicredi');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+  let parcelas = [];
+
+  if (tipo === 'avista') {
+    const valorComDesconto = valorFinal * 0.95;
+    parcelas.push({
+      n: '1/1',
+      descricao: 'À Vista Sicredi PIX Instantâneo (5% Off)',
+      vencimento: 'Imediato (15 min)',
+      valor: valorComDesconto
+    });
+    const condInput = document.getElementById('input-modal-condicao');
+    if (condInput) condInput.value = 'À Vista Sicredi PIX (5% Desconto Automático)';
+    const condVenda = document.getElementById('input-modal-condicao-venda');
+    if (condVenda) condVenda.value = 'À Vista Sicredi PIX';
+  } else if (tipo === '3x') {
+    const valorParcela = valorFinal / 3;
+    parcelas.push({ n: '1/3', descricao: 'Entrada / Sinal de Reserva', vencimento: 'Hoje', valor: valorParcela });
+    parcelas.push({ n: '2/3', descricao: '2ª Parcela Boleto Sicredi', vencimento: '15/01/2027', valor: valorParcela });
+    parcelas.push({ n: '3/3', descricao: '3ª Parcela Boleto Sicredi', vencimento: '15/02/2027', valor: valorParcela });
+    const condInput = document.getElementById('input-modal-condicao');
+    if (condInput) condInput.value = '3x Sem Juros Boleto Sicredi (Cooperativa 0748)';
+    const condVenda = document.getElementById('input-modal-condicao-venda');
+    if (condVenda) condVenda.value = '3x Sem Juros Sicredi';
+  } else if (tipo === 'safra') {
+    const entrada = valorFinal * 0.30;
+    const saldo = valorFinal * 0.70;
+    parcelas.push({ n: 'Entrada (30%)', descricao: 'Sinal de Homologação CREA-MT', vencimento: 'Hoje (PIX Sicredi)', valor: entrada });
+    parcelas.push({ n: 'Saldo Safra (70%)', descricao: 'Quitação Pós-Colheita Show Safra', vencimento: '20/03/2027 (Safra)', valor: saldo });
+    const condInput = document.getElementById('input-modal-condicao');
+    if (condInput) condInput.value = 'Plano Safra Sicredi (30% Entrada + 70% na Safra 2027)';
+    const condVenda = document.getElementById('input-modal-condicao-venda');
+    if (condVenda) condVenda.value = 'Plano Safra Sicredi 30/70';
+  } else if (tipo === '6x') {
+    const taxa = 0.0099; // 0.99% a.m.
+    const pmt = (valorFinal * taxa) / (1 - Math.pow(1 + taxa, -6));
+    for (let i = 1; i <= 6; i++) {
+      parcelas.push({
+        n: `${i}/6`,
+        descricao: `Parcela ${i} Sicredi Financiamento Agro`,
+        vencimento: `Dia 10 Mês +${i}`,
+        valor: pmt
+      });
+    }
+    const condInput = document.getElementById('input-modal-condicao');
+    if (condInput) condInput.value = '6x Financiamento Sicredi Agro (0.99% a.m.)';
+    const condVenda = document.getElementById('input-modal-condicao-venda');
+    if (condVenda) condVenda.value = '6x Sicredi Financiamento Agro';
+  }
+
+  parcelas.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.className = 'border-b border-slate-100 text-[11px] hover:bg-slate-50/70';
+    tr.innerHTML = `
+      <td class="py-2 px-2.5 font-bold text-slate-800">${p.n}</td>
+      <td class="py-2 px-2.5 text-slate-600">${p.descricao}</td>
+      <td class="py-2 px-2.5 text-slate-500 font-mono">${p.vencimento}</td>
+      <td class="py-2 px-2.5 text-right font-mono font-bold text-emerald-700">R$ ${p.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// 10. GERADOR DE MEMORIAL DESCRITIVO COM IA TÉCNICA
+function gerarMemorialDescritivoIA() {
+  const lote = lotesMemoria.find(l => l.id === loteSelecionadoId);
+  const num = document.getElementById('input-modal-numero')?.value || (lote?.numero || 'LOTE-01');
+  const metragem = document.getElementById('input-modal-metragem')?.value || (lote?.metragem || 72);
+  const carga = document.getElementById('input-modal-carga')?.value || (lote?.cargaEletrica || '15 kVA');
+  const pedireito = document.getElementById('input-modal-pedireito')?.value || (lote?.peDireito || '4.5m');
+  const setor = document.getElementById('input-modal-setor')?.value || (lote?.setor || 'Pavilhão Central');
+
+  const memorialGerado = 
+`MEMORIAL DESCRITIVO DE ENGENHARIA E NORMAS DE MONTAGEM
+EVENTO: Show Safra MT 2027 · HUB EV · Lucas do Rio Verde / MT
+ESTANDE: ${num} (${metragem} m²) · SETOR: ${setor}
+
+1. INFRAESTRUTURA ELÉTRICA & ENERGIA:
+- Alimentação disponibilizada: ${carga} com quadro elétrico provido de disjuntor diferencial residual (DR 30mA).
+- Aterramento individual obrigatório interligado à malha de terra geral do pavilhão (NBR 5410).
+- Proibida fiação aparente ou emendas sem conectores com isolação antichama classe V-0.
+
+2. GEOMETRIA, PISO & PÉ-DIREITO:
+- Pé-direito máximo permitido: ${pedireito}. Proibida fixação estrutural suspensa nas tesouras do pavilhão sem projeto com ART.
+- Nivelamento sobre tablado modular antichama. Proibida perfuração mecânica direta no piso de concreto usinado do pavilhão.
+- Acessibilidade: Obrigatória rampa com inclinação máxima de 8,33% conforme ABNT NBR 9050.
+
+3. NORMAS DE SEGURANÇA E CREA-MT:
+- Exigência de ART de Execução/Montagem de Estruturas e Instalações Elétricas registrada no CREA-MT.
+- Previsão obrigatória de 1 extintor PQS de 4kg em local visível e desobstruído a cada 50m².
+- Vistoria e homologação final pela equipe técnica Laux One / Hub EV 24h antes da abertura dos portões.`;
+
+  const obsTextarea = document.getElementById('input-modal-observacoes');
+  if (obsTextarea) {
+    obsTextarea.value = memorialGerado;
+  }
+}
+
+// 11. SALVAR ALTERAÇÕES (PUT / POST)
 async function salvarAlteracoesLote() {
   const numero = document.getElementById('input-modal-numero').value;
   const setor = document.getElementById('input-modal-setor').value;
@@ -491,7 +644,7 @@ async function salvarAlteracoesLote() {
   }
 }
 
-// 9. CONCLUIR VENDA COMPLETA ("FAZER TUDO")
+// 12. CONCLUIR VENDA COMPLETA ("FAZER TUDO")
 async function concluirVendaAtrelarTudo() {
   const razaoSocial = document.getElementById('input-modal-razaosocial').value;
   const cnpj = document.getElementById('input-modal-cnpj').value;
@@ -512,7 +665,7 @@ async function concluirVendaAtrelarTudo() {
     cnpj,
     contato: contato || 'Diretoria de Compras',
     email: email || 'comercial@empresa.com.br',
-    telefone: telefone || '(65) 99999-0000',
+    telefone: telefone || '(65) 99881-2200',
     vendedor: vendedor || 'Rodrigo Gonçalves (UISA / LX BR)',
     condicaoPagamento: condicaoPagamento || 'Sicredi Híbrido (3x Cooperativa 0748)',
     acoes: {
@@ -536,10 +689,19 @@ async function concluirVendaAtrelarTudo() {
 
     fecharModalGestaoLote();
 
-    // Preencher Modal de Recibo / Sucesso com os artefatos emitidos
+    // Salvar artefatos no estado da sessão
     const art = data.artefatos || {};
     const fat = data.fatura || {};
     const ven = data.venda || (data.lote && data.lote.venda) || {};
+
+    ultimoFechamentoArtefatos = {
+      lote: data.lote,
+      comprador: { razaoSocial, cnpj, contato, email, telefone },
+      contrato: data.contrato || art.contrato,
+      fatura: fat,
+      ordemServico: data.ordemServico || art.os,
+      vistoria: data.vistoria || art.vistoria
+    };
 
     const recSub = document.getElementById('recibo-venda-subtitulo');
     if (recSub) recSub.textContent = `Lote ${data.lote?.numero} vendido com sucesso para ${razaoSocial}. Todos os artefatos oficiais foram gerados.`;
@@ -569,12 +731,190 @@ async function concluirVendaAtrelarTudo() {
 
     await carregarLotesPlanta();
     selecionarLote(loteSelecionadoId);
+
+    // Atualizar a lista de OS em tempo real caso a aba de infraestrutura esteja visível
+    carregarListaOrdensServico();
   } catch (err) {
     alert('Erro ao concluir venda: ' + err.message);
   }
 }
 
-// 10. RECURSOS AUXILIARES
+// 13. VISUALIZAÇÃO DE ARTEFATOS OFICIAIS ("FAZER TUDO")
+
+// A. Modal Contrato Oficial CTR-2027
+function visualizarContratoOficialModal() {
+  const art = ultimoFechamentoArtefatos;
+  const lote = art.lote || lotesMemoria.find(l => l.id === loteSelecionadoId) || {};
+  const comp = art.comprador || lote.comprador || { razaoSocial: 'UISA Bioenergia S/A', cnpj: '04.891.283/0001-00', contato: 'Rodrigo Ribeiro Gonçalves' };
+  const ctrNum = art.contrato?.numero || lote.venda?.contratoNumero || 'CTR-2027-LX-105';
+  const valor = art.fatura?.valor || lote.valorFinal || 89500;
+
+  const elNum = document.getElementById('doc-ctr-numero');
+  if (elNum) elNum.textContent = ctrNum;
+
+  const elLocataria = document.getElementById('doc-ctr-locataria');
+  if (elLocataria) elLocataria.textContent = `${comp.razaoSocial}, inscrita no CNPJ sob o nº ${comp.cnpj}, representada por ${comp.contato || 'seu diretor'}`;
+
+  const elLote = document.getElementById('doc-ctr-lote');
+  if (elLote) elLote.textContent = `Lote ${lote.numero || 'ILHA-01'}, medindo ${lote.metragem || 150}m² (${lote.dimensoes || '15.0m x 10.0m'}), situado no ${lote.setor || 'Pavilhão Central'} do Parque Show Safra 2027`;
+
+  const elValor = document.getElementById('doc-ctr-valor');
+  if (elValor) elValor.textContent = `R$ ${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+
+  const elHash = document.getElementById('doc-ctr-hash');
+  if (elHash) elHash.textContent = art.contrato?.hashSha256 || 'sha256_e4b892a01f78c2e912bc0018d943ef02';
+
+  document.getElementById('modal-visualizar-contrato').classList.remove('hidden');
+}
+
+function fecharModalContrato() {
+  document.getElementById('modal-visualizar-contrato').classList.add('hidden');
+}
+
+// B. Modal Fatura / Boleto Sicredi PIX
+function visualizarFaturaBoletoSicrediModal() {
+  const art = ultimoFechamentoArtefatos;
+  const lote = art.lote || lotesMemoria.find(l => l.id === loteSelecionadoId) || {};
+  const comp = art.comprador || lote.comprador || { razaoSocial: 'UISA Bioenergia S/A', cnpj: '04.891.283/0001-00' };
+  const fat = art.fatura || {};
+  const valor = fat.valor || lote.valorFinal || 89500;
+
+  const elNum = document.getElementById('doc-fat-numero');
+  if (elNum) elNum.textContent = fat.numero || lote.venda?.faturaNumero || 'FAT-2027-419';
+
+  const elValor = document.getElementById('doc-fat-valor');
+  if (elValor) elValor.textContent = 'R$ ' + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+
+  const elSacado = document.getElementById('doc-fat-sacado');
+  if (elSacado) elSacado.textContent = `${comp.razaoSocial} · CNPJ: ${comp.cnpj}`;
+
+  const elLinha = document.getElementById('doc-fat-linha');
+  if (elLinha) elLinha.textContent = fat.linhaDigitavel || '74891.12345 01000.123456 04891.283012 3 95800008950000';
+
+  const elPix = document.getElementById('doc-fat-pix-texto');
+  if (elPix) elPix.textContent = ultimoPixCopiaECola;
+
+  document.getElementById('modal-visualizar-fatura-sicredi').classList.remove('hidden');
+}
+
+function fecharModalFaturaSicredi() {
+  document.getElementById('modal-visualizar-fatura-sicredi').classList.add('hidden');
+}
+
+// C. Modal Ordem de Serviço (OS)
+function visualizarOrdemServicoModal() {
+  const art = ultimoFechamentoArtefatos;
+  const lote = art.lote || lotesMemoria.find(l => l.id === loteSelecionadoId) || {};
+  const comp = art.comprador || lote.comprador || { razaoSocial: 'UISA Bioenergia S/A' };
+  const osNum = art.ordemServico?.numero || lote.venda?.osNumero || 1045;
+
+  const elNum = document.getElementById('doc-os-numero');
+  if (elNum) elNum.textContent = `OS #${osNum}`;
+
+  const elLote = document.getElementById('doc-os-lote');
+  if (elLote) elLote.textContent = `Estande ${lote.numero || 'ILHA-01'} · ${lote.setor || 'Pavilhão Central'}`;
+
+  const elCliente = document.getElementById('doc-os-cliente');
+  if (elCliente) elCliente.textContent = comp.razaoSocial;
+
+  const elCarga = document.getElementById('doc-os-carga');
+  if (elCarga) elCarga.textContent = `${lote.cargaEletrica || '30 kVA Trifásico'} (Disjuntor DR 30mA)`;
+
+  document.getElementById('modal-visualizar-os').classList.remove('hidden');
+}
+
+function fecharModalOS() {
+  document.getElementById('modal-visualizar-os').classList.add('hidden');
+}
+
+// D. Modal Vistoria Inicial CREA-MT
+function visualizarVistoriaCreaModal() {
+  const art = ultimoFechamentoArtefatos;
+  const lote = art.lote || lotesMemoria.find(l => l.id === loteSelecionadoId) || {};
+  const comp = art.comprador || lote.comprador || { razaoSocial: 'UISA Bioenergia S/A' };
+
+  const elLote = document.getElementById('doc-vis-lote');
+  if (elLote) elLote.textContent = `Lote ${lote.numero || 'ILHA-01'} (${lote.metragem || 150}m²)`;
+
+  const elResp = document.getElementById('doc-vis-resp');
+  if (elResp) elResp.textContent = comp.razaoSocial;
+
+  const elArt = document.getElementById('doc-vis-art');
+  if (elArt) elArt.textContent = lote.artCrea || 'ART CREA-MT nº 2027-08102-HOMOLOGADA';
+
+  document.getElementById('modal-visualizar-vistoria-crea').classList.remove('hidden');
+}
+
+function fecharModalVistoriaCrea() {
+  document.getElementById('modal-visualizar-vistoria-crea').classList.add('hidden');
+}
+
+// 14. SINCRONIZAÇÃO DINÂMICA DA LISTA DE ORDENS DE SERVIÇO (#lista-os)
+async function carregarListaOrdensServico() {
+  const container = document.getElementById('lista-os');
+  if (!container) return;
+
+  try {
+    const res = await fetch('/api/os');
+    if (!res.ok) return;
+    const ordens = await res.json();
+
+    if (!Array.isArray(ordens) || ordens.length === 0) return;
+
+    container.innerHTML = '';
+    ordens.forEach(os => {
+      const item = document.createElement('div');
+      const isNovo = os.status === 'EM_ABERTO' || os.prioridade === 'MAXIMA';
+      item.className = `p-4 rounded-xl border ${isNovo ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-white'} hover:border-slate-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
+
+      let icon = 'fa-bolt';
+      let iconColor = 'text-amber-700 bg-amber-50 border-amber-200';
+      if ((os.tipo || '').toLowerCase().includes('limpeza')) {
+        icon = 'fa-broom';
+        iconColor = 'text-blue-700 bg-blue-50 border-blue-200';
+      } else if ((os.tipo || '').toLowerCase().includes('montagem')) {
+        icon = 'fa-helmet-safety';
+        iconColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+      }
+
+      let statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Em Aberto</span>`;
+      if (os.status === 'CONCLUIDA' || os.status === 'HOMOLOGADO') {
+        statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Concluída</span>`;
+      } else if (os.status === 'EM_ANDAMENTO') {
+        statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Em Execução</span>`;
+      }
+
+      item.innerHTML = `
+        <div class="flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl ${iconColor} border flex items-center justify-center shrink-0">
+            <i class="fa-solid ${icon}"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-slate-900 text-xs">O.S. #${os.id}</span>
+              ${statusBadge}
+              <span class="text-[10px] text-slate-500 font-semibold">${os.lote ? 'Lote ' + os.lote : 'Geral'}</span>
+              ${isNovo ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-600 text-white animate-pulse">NOVA</span>' : ''}
+            </div>
+            <h3 class="text-xs font-bold text-slate-800 mt-1">${os.descricao || os.tipo}</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Técnico: <strong class="text-slate-700">${os.tecnico || 'Equipe Hub EV'}</strong> · Abertura: ${os.abertoEm || '04/12/2026'}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-slate-400 font-mono">${os.slaPrevisto || 'SLA 4h'}</span>
+          <button onclick="visualizarOrdemServicoModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Ver Detalhes
+          </button>
+        </div>
+      `;
+      container.appendChild(item);
+    });
+  } catch (err) {
+    console.warn('Erro ao carregar lista de OS:', err.message);
+  }
+}
+
+// 15. RECURSOS AUXILIARES
 function copiarPixRecibo() {
   navigator.clipboard.writeText(ultimoPixCopiaECola).then(() => {
     alert('Código PIX Sicredi Copia e Cola copiado com sucesso para a área de transferência!');
@@ -640,4 +980,5 @@ function filtrarStatusLotes(status) {
 // Iniciar ao carregar a página
 window.addEventListener('DOMContentLoaded', () => {
   carregarLotesPlanta();
+  carregarListaOrdensServico();
 });
