@@ -128,3 +128,50 @@ Para eliminar qualquer dependência de e-mails do Resend em homologação ou de 
 | **Organizador Pavilhão** | `organizador@lauxbrasil.com.br` | `HubEV@Safra2027` | `ORGANIZADOR` (Planta e Lotes Hub EV) |
 
 *Nota de Segurança:* A senha mestre de contingência `LauxOne@2027#MT` é compatível com qualquer e-mail dos domínios `@uisa.com.br`, `@lauxbrasil.com.br` e `@kytto.com.br`.
+
+---
+
+## 7. Desenvolvimento do Novo Lote ILHA-01 (150 m²) e Módulos de Backend
+
+Conforme solicitado para enriquecimento da planta baixa e das operações comerciais antes do deploy em PRD:
+
+### 7.1 Lote ILHA-01 (150 m² - Estande Master UISA & Grupo Laux)
+- **Dimensões & Fachada:** 15m × 10m (150 m² de área total), 4 frentes abertas (Ilha Completa no Boulevard das Grandes Ilhas e Bioenergia).
+- **Infraestrutura Técnica:** Mezanino com pé-direito de 6,00 metros, carga elétrica trifásica de 30 kVA, lounge VIP climatizado e auditório privativo para 40 pessoas.
+- **Engenharia Legal:** Homologado com ART CREA-MT nº 2026-11409-MT (Engº Rodrigo R. Gonçalves).
+- **Investimento Pavilhão:** R$ 89.500,00 com conciliação bancária vinculada à Cooperativa Sicredi 0748.
+
+### 7.2 Módulos de Backend Desenvolvidos
+- **Cliente Sicredi API v2 (`apps/plataforma/src/lib/sicredi/client.ts`):** Emissão de cobrança híbrida (Boleto com QR Code Pix dinâmico) e validação criptográfica de assinaturas HMAC SHA256.
+- **Endpoint de Webhook (`apps/plataforma/src/app/api/webhook/sicredi/route.ts`):** Rota serverless Next.js App Router para conciliação em tempo real de liquidações Pix e boletos bancários.
+- **Dashboard Executivo Integrado (`apps/plataforma/src/components/dashboard/DashboardExecutivo.tsx`):** Visão executiva consolidada das 3 empresas com faturamento somado de R$ 4.910.000,00 e status operacional em tempo real.
+
+---
+
+## 8. Guia Passo a Passo: Deploy Não-Destrutivo no GCP Cloud Shell
+
+Para aplicar as melhorias no projeto `laux-one-prod` sem risco de perda de dados:
+
+1. **Acessar o Google Cloud Shell** com a conta autorizada do projeto `laux-one-prod`.
+2. **Executar a sequência de comandos idempotentes:**
+```bash
+# 1. Clonar ou atualizar o repositório
+cd ~
+if [ -d "laux-one" ]; then
+  cd laux-one && git fetch origin && git checkout main && git pull origin main
+else
+  git clone https://github.com/rodrigokytto/laux-one.git && cd laux-one
+fi
+
+# 2. Configurar o projeto ativo no gcloud
+gcloud config set project laux-one-prod
+
+# 3. Executar o deploy seguro (não apaga volumes de banco nem instâncias existentes)
+PROJECT_ID=laux-one-prod \
+ADMIN_EMAIL=rodrigo.goncalves@uisa.com.br \
+bash deploy/gcp/deploy.sh
+```
+3. **Segurança de Dados Garantida:**
+   - O script `deploy.sh` utiliza `prisma migrate deploy` (apenas avança migrações sem resetar tabelas).
+   - O Cloud SQL `laux-one-db` mantém o banco de dados preservado com backups automáticos e PITR.
+   - Os arquivos do Cloud Storage montados em `/mnt/arquivos` permanecem intocados.
