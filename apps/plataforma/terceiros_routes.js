@@ -622,6 +622,267 @@ let DECISOES_ACESSO_LOGS = [
 /**
  * Registra todas as rotas de Gestão de Terceiros e Multiportaria no Express app
  */
+
+// 7. MESA DE ANÁLISE DOCUMENTAL (DOCUMENTOS P/ APROVAR)
+let DOCUMENTOS_PARA_APROVAR = [
+  {
+    id: 'DOC-901',
+    fornecedorId: 'forn-01',
+    fornecedorNome: 'EletroAgro MT',
+    trabalhadorNome: 'Lucas Henrique Fagundes',
+    trabalhadorCpf: '801.443.210-55',
+    tipoDocumento: 'ASO_PERIODICO',
+    nomeDocumento: 'Atestado de Saúde Ocupacional (ASO) Periódico com ECG e Audiometria',
+    dataUpload: '04/12/2026 14:15',
+    dataEmissao: '03/12/2026',
+    dataValidade: '03/12/2027',
+    medicoCoordenador: 'Dra. Vanessa Martins (CRM-MT 8421)',
+    clinica: 'MedSeg Ocupacional Lucas do Rio Verde - MT',
+    criticidade: 'ALTA',
+    status: 'PENDENTE_APROVACAO',
+    arquivoUrl: '/docs/aso_lucas_fagundes_2026.pdf',
+    tamanho: '2.4 MB',
+    hashSha256: '9f83a215b810fe123498acbd1204889102481029481024981024981024891024',
+    historico: [
+      { data: '04/12/2026 14:15', acao: 'Upload realizado pelo preposto da EletroAgro MT via Portal do Fornecedor' }
+    ]
+  },
+  {
+    id: 'DOC-902',
+    fornecedorId: 'forn-02',
+    fornecedorNome: 'Cenografia Pantanal',
+    trabalhadorNome: 'Antônio Carlos de Souza',
+    trabalhadorCpf: '311.455.908-11',
+    tipoDocumento: 'NR_35_ALTURA',
+    nomeDocumento: 'Certificado de Treinamento NR-35 Trabalho em Altura (8 Horas)',
+    dataUpload: '04/12/2026 11:20',
+    dataEmissao: '20/11/2026',
+    dataValidade: '20/11/2028',
+    medicoCoordenador: 'Eng. Segurança Carlos Bueno (CREA-MT 19842)',
+    clinica: 'Centro de Capacitação Técnica Pantanal',
+    criticidade: 'ALTA',
+    status: 'PENDENTE_APROVACAO',
+    arquivoUrl: '/docs/nr35_antonio_carlos.pdf',
+    tamanho: '1.9 MB',
+    hashSha256: 'a12904810249810248102498102489102481029481024981024981024891024',
+    historico: [
+      { data: '04/12/2026 11:20', acao: 'Envio documental para homologação de canteiro de obras' }
+    ]
+  },
+  {
+    id: 'DOC-903',
+    fornecedorId: 'forn-01',
+    fornecedorNome: 'EletroAgro MT',
+    trabalhadorNome: 'Empresa (Corporativo)',
+    trabalhadorCpf: '18.423.901/0001-44',
+    tipoDocumento: 'PGR_PCMSO',
+    nomeDocumento: 'Programa de Gerenciamento de Riscos (PGR) com Inventário de Riscos Elétricos',
+    dataUpload: '02/12/2026 09:30',
+    dataEmissao: '01/11/2026',
+    dataValidade: '01/11/2027',
+    medicoCoordenador: 'Dra. Vanessa Martins (CRM-MT 8421)',
+    clinica: 'MedSeg Ocupacional',
+    criticidade: 'CRITICA',
+    status: 'APROVADO',
+    aprovador: 'Rodrigo Gonçalves (Compliance UISA / Laux One)',
+    aprovadoEm: '03/12/2026 10:15',
+    arquivoUrl: '/docs/pgr_eletroagro_2026.pdf',
+    tamanho: '5.2 MB',
+    hashSha256: '77cba8910249810248102498102489102481029481024981024981024891024',
+    historico: [
+      { data: '02/12/2026 09:30', acao: 'Upload do documento' },
+      { data: '03/12/2026 10:15', acao: 'Aprovado com carimbo digital SST UISA' }
+    ]
+  },
+  {
+    id: 'DOC-904',
+    fornecedorId: 'forn-03',
+    fornecedorNome: 'TransAgro Cargas Pesadas',
+    trabalhadorNome: 'Cleber Marcio Rezende',
+    trabalhadorCpf: '712.901.884-20',
+    tipoDocumento: 'LAUDO_MUNCK',
+    nomeDocumento: 'Laudo Pericial de Integridade Estrutural e ART do Guindauto Palfinger 45kNm',
+    dataUpload: '04/12/2026 15:40',
+    dataEmissao: '15/10/2026',
+    dataValidade: '15/10/2027',
+    medicoCoordenador: 'Eng. Mecânico Marcos Frota (CREA-MT 12890)',
+    clinica: 'Inspetora Veicular Pantanal',
+    criticidade: 'ALTA',
+    status: 'PENDENTE_APROVACAO',
+    arquivoUrl: '/docs/laudo_munck_cleber.pdf',
+    tamanho: '3.1 MB',
+    hashSha256: '3819024810249810248102498102489102481029481024981024981024891024',
+    historico: [
+      { data: '04/12/2026 15:40', acao: 'Submissão de laudo para liberação de cancela de docas' }
+    ]
+  },
+  {
+    id: 'DOC-905',
+    fornecedorId: 'forn-04',
+    fornecedorNome: 'ClimaFrio Refrigeração & HVAC',
+    trabalhadorNome: 'Roberto Silva Nogueira',
+    trabalhadorCpf: '419.002.391-72',
+    tipoDocumento: 'NR_10_ELETRICA',
+    nomeDocumento: 'Certificado NR-10 Básico e SEP (Sistema Elétrico de Potência) - 40h',
+    dataUpload: '04/12/2026 16:05',
+    dataEmissao: '10/05/2026',
+    dataValidade: '10/05/2028',
+    medicoCoordenador: 'Instrutor Homologado SENAI-MT',
+    clinica: 'SENAI Lucas do Rio Verde',
+    criticidade: 'ALTA',
+    status: 'PENDENTE_APROVACAO',
+    arquivoUrl: '/docs/nr10_roberto_silva.pdf',
+    tamanho: '1.5 MB',
+    hashSha256: 'bb91024810249810248102498102489102481029481024981024981024891024',
+    historico: [
+      { data: '04/12/2026 16:05', acao: 'Aguardando validação do preposto SST' }
+    ]
+  }
+];
+
+// 8. GESTÃO DE INTEGRAÇÃO DE TERCEIROS (AGENDA, SALAS & CERTIFICADOS)
+let TURMAS_INTEGRACAO = [
+  {
+    id: 'TURMA-2027-01',
+    data: '05/12/2026',
+    horario: '08:00 - 10:00',
+    sala: 'Sala 01 · Auditório Central Show Safra (Fundação Rio Verde)',
+    instrutor: 'Eng. Roberto Albuquerque (Eng. Segurança do Trabalho · CREA-MT 18940)',
+    modalidade: 'PRESENCIAL',
+    capacidadeTotal: 30,
+    vagasDisponiveis: 8,
+    inscritosTotal: 22,
+    status: 'CONFIRMADA',
+    inscritos: [
+      { id: 'terc-001', nome: 'Marcio Santana Ribeiro', empresa: 'EletroAgro MT', presencaConfirmada: true, presencaHora: '08:02' },
+      { id: 'terc-003', nome: 'Antônio Carlos de Souza', empresa: 'Cenografia Pantanal', presencaConfirmada: false, presencaHora: null }
+    ]
+  },
+  {
+    id: 'TURMA-2027-02',
+    data: '05/12/2026',
+    horario: '14:00 - 16:00',
+    sala: 'Sala 02 · Espaço Estande Fácil & Treinamento Modular',
+    instrutor: 'Téc. Mariana Rios (SST Agro Brasil · MTE 3910)',
+    modalidade: 'PRESENCIAL',
+    capacidadeTotal: 25,
+    vagasDisponiveis: 14,
+    inscritosTotal: 11,
+    status: 'CONFIRMADA',
+    inscritos: [
+      { id: 'terc-004', nome: 'Cleber Marcio Rezende', empresa: 'TransAgro Munck', presencaConfirmada: false, presencaHora: null }
+    ]
+  },
+  {
+    id: 'TURMA-2027-EAD-01',
+    data: '06/12/2026',
+    horario: '09:00 - 11:00',
+    sala: 'Sala Virtual EAD · Portal do Fornecedor Laux One (Scorm UISA)',
+    instrutor: 'Plataforma Interativa Scorm (Nossa Gente / UISA Partner)',
+    modalidade: 'EAD_ONLINE',
+    capacidadeTotal: 100,
+    vagasDisponiveis: 63,
+    inscritosTotal: 37,
+    status: 'ABERTA',
+    inscritos: []
+  }
+];
+
+// 9. MATRIZ DE ENCARGOS TRABALHISTAS & LIBERAÇÃO DE MEDIÇÕES (FGTS / INSS / CNDs)
+let ENCARGOS_TRABALHISTAS = [
+  {
+    id: 'ENC-2026-11-01',
+    competencia: '11/2026',
+    fornecedorId: 'forn-01',
+    fornecedorNome: 'EletroAgro MT',
+    cnpj: '18.423.901/0001-44',
+    contratoNumero: 'CTR-2027/0114-LX',
+    totalTrabalhadoresAlocados: 14,
+    guiaFgts: { status: 'ENTREGUE_QUITADO', valor: 'R$ 14.820,40', protocolo: 'GFIP-891024-CAIXA', dataEnvio: '28/11/2026' },
+    guiaInss: { status: 'ENTREGUE_QUITADO', valor: 'R$ 22.450,10', protocolo: 'DARF-DCTFWEB-99120', dataEnvio: '28/11/2026' },
+    folhaPagamento: { status: 'AUDITADA_CONFORME', totalProventos: 'R$ 185.250,00', dataEnvio: '28/11/2026' },
+    cndtTrabalhista: { status: 'REGULAR', validade: '15/06/2027' },
+    cndFederal: { status: 'REGULAR', validade: '20/08/2027' },
+    statusMedicao: 'LIBERADO_PARA_PAGAMENTO',
+    valorMedicaoFatura: 'R$ 88.500,00',
+    aprovadoPor: 'Fiscal de Contratos Laux One',
+    aprovadoEm: '30/11/2026 16:45'
+  },
+  {
+    id: 'ENC-2026-11-02',
+    competencia: '11/2026',
+    fornecedorId: 'forn-02',
+    fornecedorNome: 'Cenografia Pantanal',
+    cnpj: '09.312.876/0001-19',
+    contratoNumero: 'CTR-2027/0118-LX',
+    totalTrabalhadoresAlocados: 8,
+    guiaFgts: { status: 'ENTREGUE_QUITADO', valor: 'R$ 8.910,00', protocolo: 'GFIP-339102-CAIXA', dataEnvio: '29/11/2026' },
+    guiaInss: { status: 'ENTREGUE_QUITADO', valor: 'R$ 13.200,50', protocolo: 'DARF-DCTFWEB-10293', dataEnvio: '29/11/2026' },
+    folhaPagamento: { status: 'AUDITADA_CONFORME', totalProventos: 'R$ 111.370,00', dataEnvio: '29/11/2026' },
+    cndtTrabalhista: { status: 'REGULAR', validade: '20/05/2027' },
+    cndFederal: { status: 'REGULAR', validade: '18/07/2027' },
+    statusMedicao: 'LIBERADO_PARA_PAGAMENTO',
+    valorMedicaoFatura: 'R$ 62.400,00',
+    aprovadoPor: 'Fiscal de Contratos Laux One',
+    aprovadoEm: '30/11/2026 17:10'
+  },
+  {
+    id: 'ENC-2026-11-03',
+    competencia: '11/2026',
+    fornecedorId: 'forn-03',
+    fornecedorNome: 'TransAgro Cargas Pesadas',
+    cnpj: '24.891.022/0001-50',
+    contratoNumero: 'CTR-2027/0122-LX',
+    totalTrabalhadoresAlocados: 6,
+    guiaFgts: { status: 'PENDENTE_ENVIO', valor: 'Pendente', protocolo: '-', dataEnvio: null },
+    guiaInss: { status: 'PENDENTE_ENVIO', valor: 'Pendente', protocolo: '-', dataEnvio: null },
+    folhaPagamento: { status: 'PENDENTE_ENVIO', totalProventos: 'Pendente', dataEnvio: null },
+    cndtTrabalhista: { status: 'REGULAR', validade: '12/04/2027' },
+    cndFederal: { status: 'REGULAR', validade: '10/06/2027' },
+    statusMedicao: 'BLOQUEADO_RETENCAO_SST',
+    valorMedicaoFatura: 'R$ 34.000,00',
+    motivoBloqueio: 'Pendente comprovante de quitação FGTS e Folha de Pagamento analítica da competência 11/2026'
+  }
+];
+
+// 10. CADASTROS ADMINISTRATIVOS CANÔNICOS (CONFORME ESCOPO NOSSA GENTE / AVD)
+let CADASTROS_ADMINISTRATIVOS = {
+  unidadesEventos: [
+    { id: 'EVT-SAFRA-2027', nome: 'Show Safra MT 2027', cidade: 'Lucas do Rio Verde - MT', periodo: '23 a 26 de Março de 2027', status: 'ATIVO', totalEstandes: 420 },
+    { id: 'EVT-AGRI-2027', nome: 'Agrishow 2027', cidade: 'Ribeirão Preto - SP', periodo: '28 de Abril a 02 de Maio de 2027', status: 'PLANEJADO', totalEstandes: 800 },
+    { id: 'EVT-BAHIA-2027', nome: 'Bahia Farm Show 2027', cidade: 'Luís Eduardo Magalhães - BA', periodo: '08 a 12 de Junho de 2027', status: 'PLANEJADO', totalEstandes: 350 }
+  ],
+  tiposDocumentos: [
+    { codigo: 'ASO_PERIODICO', nome: 'Atestado de Saúde Ocupacional (ASO)', periodicidade: '12 Meses', obrigatorioTodos: true, norma: 'NR-07 (PCMSO)' },
+    { codigo: 'NR_06_FICHA_EPI', nome: 'Ficha de Entrega de EPI com CA Vigente', periodicidade: 'Admissão/Troca', obrigatorioTodos: true, norma: 'NR-06' },
+    { codigo: 'NR_10_ELETRICA', nome: 'Certificado NR-10 Segurança em Instalações Elétricas', periodicidade: '24 Meses', obrigatorioFuncoes: ['Eletricista', 'Eletrotécnico', 'Engenheiro Elétrico'], norma: 'NR-10' },
+    { codigo: 'NR_35_ALTURA', nome: 'Certificado NR-35 Trabalho em Altura (> 2 metros)', periodicidade: '24 Meses', obrigatorioFuncoes: ['Montador', 'Cenógrafo', 'Pintor', 'Eletricista'], norma: 'NR-35' },
+    { codigo: 'NR_18_OBRAS', nome: 'Certificado NR-18 Condições de Segurança na Indústria da Construção', periodicidade: 'Admissão', obrigatorioFuncoes: ['Montador', 'Pedreiro', 'Servente'], norma: 'NR-18' },
+    { codigo: 'LAUDO_MUNCK', nome: 'Laudo de Estanqueidade / Carga de Guindauto e Munck com ART', periodicidade: '12 Meses', obrigatorioFuncoes: ['Operador de Munck', 'Caminhoneiro'], norma: 'NR-11 / CREA' },
+    { codigo: 'PGR_PCMSO', nome: 'PGR / PCMSO da Contratada Homologada', periodicidade: '12 Meses', obrigatorioEmpresa: true, norma: 'NR-01 / NR-07' }
+  ],
+  salasTreinamento: [
+    { id: 'SALA-01', nome: 'Auditório Central Show Safra', capacidade: 30, localizacao: 'Pavilhão Administrativo Central', arCondicionado: true, projetor: true },
+    { id: 'SALA-02', nome: 'Espaço Estande Fácil & Treinamento Modular', capacidade: 25, localizacao: 'Arena Técnica Bloco B', arCondicionado: true, bancadasPraticas: true },
+    { id: 'SALA-03', nome: 'Auditório Hub EV & Logística', capacidade: 20, localizacao: 'Doca Norte de Cargas', arCondicionado: true, simuladorMunck: true },
+    { id: 'SALA-EAD', nome: 'Sala Virtual EAD · Scorm LMS', capacidade: 500, localizacao: 'Nuvem GCP (SouthAmerica-East1)', arCondicionado: true, conexaoGigabit: true }
+  ]
+};
+
+// 11. CONFIGURAÇÕES AVANÇADAS DE CREDENCIAIS & CRACHÁS PERSONALIZADOS POR EVENTO
+let CONFIGURACOES_CREDENCIAS_EVENTOS = {
+  eventoAtivo: 'Show Safra MT 2027',
+  perfisCredenciais: [
+    { codigo: 'EXPOSITOR_VIP', nome: 'Expositor VIP / Titular', corTarja: '#8B5CF6', corTarjaSecundaria: '#D97706', textoTarja: 'EXPOSITOR VIP · PAVILHÃO & LOUNGE', zonas: ['ZONA_GERAL', 'ZONA_VIP', 'ESTACIONAMENTO_VIP'], formatoPadrao: 'A6_CORDAO' },
+    { codigo: 'MONTADOR_TECNICO', nome: 'Montador Técnico / Box Truss', corTarja: '#F59E0B', corTarjaSecundaria: '#EA580C', textoTarja: 'MONTAGEM & CENOGRAFIA · NR-35', zonas: ['ZONA_MONTAGEM_CAMPO', 'ZONA_GERAL', 'DOCAS_SUL'], formatoPadrao: 'A6_CORDAO' },
+    { codigo: 'ELETRICISTA_NR10', nome: 'Eletrotécnico / Subestação', corTarja: '#EF4444', corTarjaSecundaria: '#991B1B', textoTarja: 'ZONA INDUSTRIAL · ELETRICIDADE NR-10', zonas: ['ZONA_INDUSTRIAL', 'ZONA_GERAL', 'QGBT_CENTRAL'], formatoPadrao: 'A6_CORDAO' },
+    { codigo: 'LOGISTICA_FROTAS', nome: 'Operador Logístico / Munck', corTarja: '#3B82F6', corTarjaSecundaria: '#1D4ED8', textoTarja: 'LOGÍSTICA & CARGA · DOCAS LIVRES', zonas: ['ZONA_CARGA', 'DOCAS_SUL', 'DOCAS_NORTE'], formatoPadrao: 'PVC_CR80' },
+    { codigo: 'ENGENHARIA_SST', nome: 'Engenharia, SST & Brigada', corTarja: '#059669', corTarjaSecundaria: '#064E3B', textoTarja: 'ACESSO IRRESTRITO 24H · SEGURANÇA', zonas: ['ACESSO_TOTAL_24H'], formatoPadrao: 'PVC_CR80' },
+    { codigo: 'VISITANTE_QUALIFICADO', nome: 'Comprador / Visitante Agro', corTarja: '#10B981', corTarjaSecundaria: '#047857', textoTarja: 'VISITANTE COMERCIAL · PAVILHÃO', zonas: ['ZONA_GERAL'], formatoPadrao: 'ETIQUETA_ADESIVA' },
+    { codigo: 'IMPRENSA_MIDIA', nome: 'Imprensa & Mídia Especializada', corTarja: '#6366F1', corTarjaSecundaria: '#4338CA', textoTarja: 'IMPRENSA OFICIAL · ARENA & ESTÚDIO', zonas: ['ZONA_GERAL', 'SALA_IMPRENSA'], formatoPadrao: 'A6_CORDAO' }
+  ]
+};
+
 function registrarRotasTerceiros(app) {
   // 1. KPIs CONSOLIDADOS DO MÓDULO DE TERCEIROS
   app.get('/api/terceiros/kpis', (req, res) => {
@@ -1132,6 +1393,170 @@ function registrarRotasTerceiros(app) {
     };
     EVENTOS_SINCRONIZACAO_INTERNA.unshift(novoEvento);
     res.status(201).json({ sucesso: true, evento: novoEvento });
+  });
+
+
+  // 10. MESA DE ANÁLISE DOCUMENTAL (DOCUMENTOS P/ APROVAR)
+  app.get('/api/terceiros/documentos-aprovar', (req, res) => {
+    const { status, fornecedorId, criticidade } = req.query;
+    let filtrados = [...DOCUMENTOS_PARA_APROVAR];
+    if (status) filtrados = filtrados.filter(d => d.status === status);
+    if (fornecedorId) filtrados = filtrados.filter(d => d.fornecedorId === fornecedorId);
+    if (criticidade) filtrados = filtrados.filter(d => d.criticidade === criticidade);
+
+    const pendentesCount = DOCUMENTOS_PARA_APROVAR.filter(d => d.status === 'PENDENTE_APROVACAO').length;
+    res.status(200).json({
+      sucesso: true,
+      total: filtrados.length,
+      pendentesCount,
+      documentos: filtrados
+    });
+  });
+
+  // Decisão de Documento: Aprovar / Reprovar / Solicitar Correção
+  app.post('/api/terceiros/documentos-aprovar/:id/decisao', (req, res) => {
+    const { id } = req.params;
+    const { acao, motivo, aprovadorNome } = req.body;
+    const doc = DOCUMENTOS_PARA_APROVAR.find(d => d.id === id);
+
+    if (!doc) {
+      return res.status(404).json({ sucesso: false, mensagem: 'Documento não localizado na fila de análise.' });
+    }
+
+    const agora = new Date().toLocaleString('pt-BR');
+    if (acao === 'APROVAR') {
+      doc.status = 'APROVADO';
+      doc.aprovador = aprovadorNome || 'Rodrigo Gonçalves (Compliance Laux One / UISA)';
+      doc.aprovadoEm = agora;
+      doc.motivoDecisao = 'Documento validado com carimbo digital SST conforme Portaria MTE.';
+      doc.historico.push({ data: agora, acao: `Documento APROVADO por ${doc.aprovador}` });
+    } else if (acao === 'REPROVAR') {
+      doc.status = 'REPROVADO';
+      doc.aprovador = aprovadorNome || 'Compliance SST Laux One';
+      doc.reprovadoEm = agora;
+      doc.motivoDecisao = motivo || 'Documentação não atende aos requisitos mínimos de conformidade SST.';
+      doc.historico.push({ data: agora, acao: `Documento REPROVADO: ${doc.motivoDecisao}` });
+    } else if (acao === 'SOLICITAR_CORRECAO') {
+      doc.status = 'CORRECAO_SOLICITADA';
+      doc.solicitadoEm = agora;
+      doc.motivoDecisao = motivo || 'Necessário envio de nova via legível com assinatura do responsável técnico.';
+      doc.historico.push({ data: agora, acao: `Correção solicitada ao fornecedor: ${doc.motivoDecisao}` });
+    }
+
+    // Publica no barramento de eventos
+    EVENTOS_SINCRONIZACAO_INTERNA.unshift({
+      id: 'EVT-' + Math.floor(1000 + Math.random() * 9000),
+      topico: 'HOMOLOGACAO_DOCUMENTAL_DECISAO',
+      origem: 'MESA_ANALISE_SST',
+      destino: 'PORTAL_FORNECEDOR_E_PORTARIAS',
+      entidade: `${doc.fornecedorNome} · ${doc.nomeDocumento}`,
+      detalhe: `Decisão [${doc.status}] registrada em ${agora}.`,
+      status: 'PROCESSADO_SUCESSO',
+      latenciaMs: 8,
+      timestamp: agora
+    });
+
+    res.status(200).json({ sucesso: true, mensagem: `Decisão de documento [${doc.status}] registrada com sucesso.`, documento: doc });
+  });
+
+  // 11. GESTÃO DE INTEGRAÇÕES & SALAS DE TREINAMENTO
+  app.get('/api/terceiros/integracoes', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      totalTurmas: TURMAS_INTEGRACAO.length,
+      turmas: TURMAS_INTEGRACAO
+    });
+  });
+
+  app.post('/api/terceiros/integracoes/agendar', (req, res) => {
+    const { turmaId, trabalhadorId, trabalhadorNome, fornecedorNome } = req.body;
+    const turma = TURMAS_INTEGRACAO.find(t => t.id === turmaId);
+    if (!turma) {
+      return res.status(404).json({ sucesso: false, mensagem: 'Turma de integração não encontrada.' });
+    }
+    if (turma.vagasDisponiveis <= 0) {
+      return res.status(400).json({ sucesso: false, mensagem: 'Turma sem vagas disponíveis. Selecione outra data.' });
+    }
+
+    turma.vagasDisponiveis -= 1;
+    turma.inscritosTotal += 1;
+    turma.inscritos.push({
+      id: trabalhadorId || 'terc-' + Math.floor(100 + Math.random() * 900),
+      nome: trabalhadorNome || 'Colaborador Inscrito',
+      empresa: fornecedorNome || 'Prestador Terceiro',
+      presencaConfirmada: false,
+      presencaHora: null
+    });
+
+    res.status(200).json({ sucesso: true, mensagem: 'Inscrição na integração confirmada com sucesso.', turma });
+  });
+
+  app.post('/api/terceiros/integracoes/:id/presenca', (req, res) => {
+    const { id } = req.params;
+    const { trabalhadorId, confirmou } = req.body;
+    const turma = TURMAS_INTEGRACAO.find(t => t.id === id);
+    if (!turma) {
+      return res.status(404).json({ sucesso: false, mensagem: 'Turma não encontrada.' });
+    }
+
+    const insc = turma.inscritos.find(i => i.id === trabalhadorId);
+    if (insc) {
+      insc.presencaConfirmada = confirmou !== false;
+      insc.presencaHora = confirmou !== false ? new Date().toLocaleTimeString('pt-BR') : null;
+    }
+
+    res.status(200).json({ sucesso: true, mensagem: 'Presença atualizada com sucesso.', turma });
+  });
+
+  // 12. MATRIZ DE ENCARGOS TRABALHISTAS & LIBERAÇÃO FINANCEIRA
+  app.get('/api/terceiros/encargos', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: ENCARGOS_TRABALHISTAS.length,
+      encargos: ENCARGOS_TRABALHISTAS
+    });
+  });
+
+  app.post('/api/terceiros/encargos/:id/liberar-medicao', (req, res) => {
+    const { id } = req.params;
+    const enc = ENCARGOS_TRABALHISTAS.find(e => e.id === id);
+    if (!enc) {
+      return res.status(404).json({ sucesso: false, mensagem: 'Encargo não encontrado.' });
+    }
+
+    enc.statusMedicao = 'LIBERADO_PARA_PAGAMENTO';
+    enc.aprovadoPor = 'Rodrigo Gonçalves (Diretoria / Laux One)';
+    enc.aprovadoEm = new Date().toLocaleString('pt-BR');
+
+    res.status(200).json({ sucesso: true, mensagem: `Medição [${enc.contratoNumero}] liberada para faturamento financeiro.`, encargo: enc });
+  });
+
+  // 13. CENTRAL DE CADASTROS ADMINISTRATIVOS
+  app.get('/api/terceiros/cadastros', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      cadastros: CADASTROS_ADMINISTRATIVOS
+    });
+  });
+
+  // 14. CONFIGURAÇÕES DE CREDENCIAIS & CRACHÁS PERSONALIZADOS POR EVENTO
+  app.get('/api/terceiros/credenciais/config', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      config: CONFIGURACOES_CREDENCIAS_EVENTOS
+    });
+  });
+
+  app.post('/api/terceiros/credenciais/config', (req, res) => {
+    const { eventoAtivo, novosPerfis } = req.body;
+    if (eventoAtivo) CONFIGURACOES_CREDENCIAS_EVENTOS.eventoAtivo = eventoAtivo;
+    if (novosPerfis && Array.isArray(novosPerfis)) CONFIGURACOES_CREDENCIAS_EVENTOS.perfisCredenciais = novosPerfis;
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: 'Configurações de credenciamento atualizadas com sucesso.',
+      config: CONFIGURACOES_CREDENCIAS_EVENTOS
+    });
   });
 
   // 9. LOTE DE IMPRESSÃO DE CRACHÁS DE TERCEIROS (A6 / PVC CR80 COM TARJAS)

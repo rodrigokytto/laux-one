@@ -1852,32 +1852,52 @@
               </div>
             </div>
 
-            <!-- Botões de Ação Rápida -->
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <div class="flex items-center gap-2">
-                <button onclick="abrirSubAbaTerceiros('trabalhadores')" id="subtab-btn-trabalhadores" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition">
-                  <i class="fa-solid fa-users mr-1.5"></i> Trabalhadores Terceiros
-                </button>
-                <button onclick="abrirSubAbaTerceiros('fornecedores')" id="subtab-btn-fornecedores" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                  <i class="fa-solid fa-building mr-1.5"></i> Fornecedores & Contratos
-                </button>
-                <button onclick="abrirSubAbaTerceiros('homologacao')" id="subtab-btn-homologacao" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                  <i class="fa-solid fa-clipboard-check mr-1.5"></i> Homologação SST (ASO & NRs)
-                </button>
-              </div>
+            <!-- Botões de Ação Rápida & Sub-Abas do Ecossistema Nossa Gente / UISA -->
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/80">
+                  <button onclick="abrirSubAbaTerceiros('trabalhadores')" id="subtab-btn-trabalhadores" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition">
+                    <i class="fa-solid fa-users mr-1.5"></i> Força de Trabalho
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('fornecedores')" id="subtab-btn-fornecedores" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-building mr-1.5"></i> Fornecedores & Contratos
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('homologacao')" id="subtab-btn-homologacao" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-clipboard-check mr-1.5"></i> Auditoria SST
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('documentos')" id="subtab-btn-documentos" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-circle-check text-amber-600"></i> Docs P/ Aprovar
+                    <span id="badge-pendentes-docs" class="px-1.5 py-0.2 rounded-full text-[9px] bg-red-100 text-red-700 font-extrabold">4</span>
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('integracao')" id="subtab-btn-integracao" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-calendar-check text-blue-600 mr-1.5"></i> Integrações & Salas
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('encargos')" id="subtab-btn-encargos" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-file-invoice-dollar text-emerald-600 mr-1.5"></i> Encargos & Medições
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('cadastros')" id="subtab-btn-cadastros" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-gears text-purple-600 mr-1.5"></i> Cadastros SST
+                  </button>
+                  <button onclick="abrirSubAbaTerceiros('onboarding')" id="subtab-btn-onboarding" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-route text-indigo-600 mr-1.5"></i> Portal Onboarding
+                  </button>
+                </div>
 
-              <div class="flex items-center gap-2">
-                <button onclick="abrirModalNovoTerceiro()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-user-plus"></i> Novo Terceiro
-                </button>
-                <button onclick="abrirModalNovoFornecedor()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-plus"></i> Nova Contratada
-                </button>
-                <button onclick="imprimirCrachasLoteTerceiros()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-print"></i> Crachás A4 (Lote)
-                </button>
+                <div class="flex items-center gap-2">
+                  <button onclick="abrirModalNovoTerceiro()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-user-plus"></i> Novo Terceiro
+                  </button>
+                  <button onclick="abrirModalNovoFornecedor()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Nova Contratada
+                  </button>
+                  <button onclick="imprimirCrachasLoteTerceiros()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> Crachás A4 (Lote)
+                  </button>
+                </div>
               </div>
             </div>
+
+
           </div>
 
           <!-- SUB-ABA 1: TRABALHADORES TERCEIROS (WORKFORCE) -->
@@ -1980,7 +2000,207 @@
             </div>
           </div>
 
-        </section>
+        
+          <!-- SUB-ABA 4: DOCUMENTOS P/ APROVAR (MESA DE ANÁLISE SST & CONFORMIDADE) -->
+          <div id="subaba-terceiros-documentos" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900">Mesa de Análise & Homologação Documental (Nossa Gente)</h3>
+                    <p class="text-[11px] text-slate-500">Triagem autônoma de ASO, NRs 06/10/18/35, PGR/PCMSO e Laudos Técnicos com carimbo digital</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <select id="filtro-status-docs-aprovar" onchange="carregarDocumentosAprovar()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-700">
+                    <option value="">Todos os Status</option>
+                    <option value="PENDENTE_APROVACAO" selected>Apenas Pendentes de Análise</option>
+                    <option value="APROVADO">Aprovados</option>
+                    <option value="REPROVADO">Reprovados</option>
+                    <option value="CORRECAO_SOLICITADA">Correção Solicitada</option>
+                  </select>
+                  <button onclick="carregarDocumentosAprovar()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i class="fa-solid fa-rotate"></i> Atualizar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tabela da Mesa de Análise -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/70">
+                      <th class="py-2.5 px-3">Documento & Tipo</th>
+                      <th class="py-2.5 px-3">Colaborador / Empresa</th>
+                      <th class="py-2.5 px-3">Envio & Emissão</th>
+                      <th class="py-2.5 px-3">Validade</th>
+                      <th class="py-2.5 px-3">Criticidade</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 px-3 text-right">Ações de Decisão</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabela-corpo-documentos-aprovar" class="divide-y divide-slate-100 text-slate-700">
+                    <!-- Renderizado dinamicamente via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 5: INTEGRAÇÃO DE TERCEIROS (AGENDA, SALAS & CERTIFICADOS) -->
+          <div id="subaba-terceiros-integracao" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-calendar-check"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900">Agenda de Integração & Treinamento de Parceiros</h3>
+                    <p class="text-[11px] text-slate-500">Gestão de turmas presenciais e EAD com controle de vagas, presença biométrica e emissão de certificados</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button onclick="abrirModalNovaTurmaIntegracao()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-plus"></i> Nova Turma de Integração
+                  </button>
+                  <button onclick="carregarIntegracoes()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                    <i class="fa-solid fa-rotate"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Grid das Turmas de Integração -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="grid-turmas-integracao">
+                <!-- Inserido dinamicamente via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 6: MATRIZ DE ENCARGOS TRABALHISTAS & MEDIÇÃO -->
+          <div id="subaba-terceiros-encargos" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900">Encargos Trabalhistas, FGTS/INSS & Liberação Financeira</h3>
+                    <p class="text-[11px] text-slate-500">Trava automática de pagamento de medição mediante quitação das guias de recolhimento e conformidade eSocial</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <i class="fa-solid fa-lock mr-1"></i> Compliance Financeiro Ativo
+                  </span>
+                </div>
+              </div>
+
+              <!-- Tabela de Encargos Trabalhistas -->
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-400 uppercase tracking-wider bg-slate-50/70">
+                      <th class="py-2.5 px-3">Competência / Contratada</th>
+                      <th class="py-2.5 px-3">Contrato / Alocados</th>
+                      <th class="py-2.5 px-3">Guia FGTS (GRF)</th>
+                      <th class="py-2.5 px-3">INSS / DCTFWeb</th>
+                      <th class="py-2.5 px-3">Folha de Pagamento</th>
+                      <th class="py-2.5 px-3">CNDT Trabalhista</th>
+                      <th class="py-2.5 px-3">Status da Medição</th>
+                      <th class="py-2.5 px-3 text-right">Ação Financeira</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabela-corpo-encargos-trabalhistas" class="divide-y divide-slate-100 text-slate-700">
+                    <!-- Inserido dinamicamente via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 7: CENTRAL DE CADASTROS ADMINISTRATIVOS SST -->
+          <div id="subaba-terceiros-cadastros" class="hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Matriz de NRs por Função -->
+              <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-3">
+                <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+                  <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-list-check"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Matriz de Treinamentos NRs por Função</h4>
+                    <p class="text-[10px] text-slate-500">Regras regulamentadoras de exigência para liberação em catraca</p>
+                  </div>
+                </div>
+                <div class="space-y-2" id="lista-matriz-nrs">
+                  <!-- Inserido via JS -->
+                </div>
+              </div>
+
+              <!-- Salas de Treinamento Homologadas -->
+              <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-3">
+                <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+                  <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Salas de Treinamento & Ambientes Homologados</h4>
+                    <p class="text-[10px] text-slate-500">Infraestrutura credenciada para integração presencial e prática</p>
+                  </div>
+                </div>
+                <div class="space-y-2" id="lista-salas-homologadas">
+                  <!-- Inserido via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-ABA 8: SIMULADOR DE ONBOARDING DO FORNECEDOR (PORTAL DO PREPOSTO) -->
+          <div id="subaba-terceiros-onboarding" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-5">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-base">
+                    <i class="fa-solid fa-route"></i>
+                  </div>
+                  <div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 uppercase">Jornada 100% Digital</span>
+                    <h3 class="text-base font-bold text-slate-900">Portal do Fornecedor · Fluxo de Onboarding Autônomo</h3>
+                    <p class="text-xs text-slate-500">Visualização da jornada do parceiro comercial do envio documental até a liberação de crachá na catraca</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">Empresa Selecionada:</span>
+                  <select id="sel-empresa-onboarding" onchange="atualizarJornadaOnboarding(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 border border-slate-200 text-slate-800">
+                    <option value="forn-01">EletroAgro MT (Passo 5 - Concluído 98%)</option>
+                    <option value="forn-02">Cenografia Pantanal (Passo 4 - Mobilização 94%)</option>
+                    <option value="forn-03">TransAgro Cargas (Passo 3 - Pendência SST 72%)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Passos de Onboarding (Stepper Pure Light & Air) -->
+              <div class="grid grid-cols-1 md:grid-cols-5 gap-3" id="stepper-onboarding-fornecedor">
+                <!-- Renderizado via JS -->
+              </div>
+
+              <!-- Área de Ação do Passo Ativo -->
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3" id="conteudo-passo-onboarding">
+                <!-- Conteúdo detalhado do passo -->
+              </div>
+            </div>
+          </div>
+
+</section>
 
 
         <!-- =================================================================== -->
@@ -7781,8 +8001,14 @@
       }
     }
 
+    let listaDocumentosAprovarCache = [];
+    let docSelecionadoAuditoria = null;
+    let turmasIntegracaoCache = [];
+    let encargosTrabalhistasCache = [];
+
     function abrirSubAbaTerceiros(subaba) {
-      ['trabalhadores', 'fornecedores', 'homologacao'].forEach(s => {
+      const todasSubabas = ['trabalhadores', 'fornecedores', 'homologacao', 'documentos', 'integracao', 'encargos', 'cadastros', 'onboarding'];
+      todasSubabas.forEach(s => {
         const sec = document.getElementById('subaba-terceiros-' + s);
         const btn = document.getElementById('subtab-btn-' + s);
         if (sec) {
@@ -7794,13 +8020,440 @@
         }
         if (btn) {
           if (s === subaba) {
-            btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition";
+            btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition flex items-center gap-1.5";
           } else {
-            btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+            btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5";
           }
         }
       });
+
+      if (subaba === 'documentos') carregarDocumentosAprovar();
+      if (subaba === 'integracao') carregarIntegracoes();
+      if (subaba === 'encargos') carregarEncargos();
+      if (subaba === 'cadastros') carregarCadastros();
+      if (subaba === 'onboarding') atualizarJornadaOnboarding('forn-01');
     }
+
+    // =========================================================================
+    // 1. MESA DE ANÁLISE DOCUMENTAL (DOCUMENTOS P/ APROVAR)
+    // =========================================================================
+    async function carregarDocumentosAprovar() {
+      try {
+        const status = document.getElementById('filtro-status-docs-aprovar') ? document.getElementById('filtro-status-docs-aprovar').value : '';
+        const url = status ? `/api/terceiros/documentos-aprovar?status=${encodeURIComponent(status)}` : '/api/terceiros/documentos-aprovar';
+        const res = await fetch(url);
+        if (res.ok) {
+          const dados = await res.json();
+          listaDocumentosAprovarCache = dados.documentos || [];
+          const b = document.getElementById('badge-pendentes-docs');
+          if (b) b.innerText = dados.pendentesCount || 0;
+          renderizarTabelaDocumentosAprovar(listaDocumentosAprovarCache);
+        }
+      } catch (e) {
+        console.error('Erro ao carregar documentos p/ aprovar:', e);
+      }
+    }
+
+    function renderizarTabelaDocumentosAprovar(docs) {
+      const tbody = document.getElementById('tabela-corpo-documentos-aprovar');
+      if (!tbody) return;
+      if (docs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-slate-400">Nenhum documento aguardando análise com o filtro selecionado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = docs.map(d => {
+        const bgStatus = d.status === 'APROVADO' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                         d.status === 'REPROVADO' ? 'bg-red-50 text-red-700 border-red-200' :
+                         d.status === 'CORRECAO_SOLICITADA' ? 'bg-amber-50 text-amber-800 border-amber-200' :
+                         'bg-blue-50 text-blue-700 border-blue-200 animate-pulse';
+
+        const criticidadeClass = d.criticidade === 'CRITICA' ? 'text-red-600 font-extrabold' :
+                                 d.criticidade === 'ALTA' ? 'text-amber-600 font-bold' : 'text-slate-600';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900">${d.nomeDocumento}</div>
+              <div class="text-[10px] text-slate-400 font-mono">ID: ${d.id} · Tam: ${d.tamanho}</div>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-800">${d.trabalhadorNome}</div>
+              <div class="text-[10px] text-teal-700 font-semibold">${d.fornecedorNome}</div>
+            </td>
+            <td class="py-3 px-3 text-[11px] text-slate-500">
+              <div>Envio: ${d.dataUpload}</div>
+              <div>Emissão: ${d.dataEmissao}</div>
+            </td>
+            <td class="py-3 px-3 text-[11px] font-semibold text-slate-700">${d.dataValidade}</td>
+            <td class="py-3 px-3 text-[10px] uppercase ${criticidadeClass}">${d.criticidade}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${bgStatus}">${d.status.replace('_', ' ')}</span>
+            </td>
+            <td class="py-3 px-3 text-right space-x-1">
+              <button onclick="abrirModalAuditoriaDoc('${d.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                <i class="fa-solid fa-eye mr-1"></i> Auditar
+              </button>
+              <button onclick="decidirDocumentoDireto('${d.id}', 'APROVAR')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+                <i class="fa-solid fa-check"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalAuditoriaDoc(id) {
+      const doc = listaDocumentosAprovarCache.find(d => d.id === id);
+      if (!doc) return;
+      docSelecionadoAuditoria = doc;
+
+      document.getElementById('modal-doc-titulo').innerText = doc.nomeDocumento;
+      document.getElementById('modal-doc-subtitulo').innerText = `ID: ${doc.id} · Tipo: ${doc.tipoDocumento}`;
+      document.getElementById('modal-doc-colaborador').innerText = `${doc.trabalhadorNome} (CPF: ${doc.trabalhadorCpf})`;
+      document.getElementById('modal-doc-fornecedor').innerText = doc.fornecedorNome;
+      document.getElementById('modal-doc-validade').innerText = `${doc.dataEmissao} até ${doc.dataValidade}`;
+      document.getElementById('modal-doc-medico').innerText = doc.medicoCoordenador || 'N/A';
+      document.getElementById('modal-doc-hash').innerText = doc.hashSha256;
+      document.getElementById('modal-doc-nome-arquivo').innerText = doc.arquivoUrl.split('/').pop();
+
+      document.getElementById('modal-auditoria-documento').classList.remove('hidden');
+    }
+
+    function fecharModalAuditoriaDoc() {
+      document.getElementById('modal-auditoria-documento').classList.add('hidden');
+      docSelecionadoAuditoria = null;
+    }
+
+    async function executarDecisaoDocModal(acao) {
+      if (!docSelecionadoAuditoria) return;
+      await decidirDocumentoDireto(docSelecionadoAuditoria.id, acao);
+      fecharModalAuditoriaDoc();
+    }
+
+    async function decidirDocumentoDireto(id, acao) {
+      let motivo = '';
+      if (acao === 'REPROVAR') {
+        motivo = prompt('Justificativa obrigatória para reprovação do documento SST:', 'Documento sem assinatura digital do médico do trabalho.');
+        if (!motivo) return;
+      } else if (acao === 'SOLICITAR_CORRECAO') {
+        motivo = prompt('Descreva a pendência a ser corrigida pelo fornecedor:', 'Necessário enviar página 2 do ASO contendo o parecer de aptidão para trabalho em altura.');
+        if (!motivo) return;
+      }
+
+      try {
+        const res = await fetch(`/api/terceiros/documentos-aprovar/${id}/decisao`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ acao, motivo, aprovadorNome: 'Rodrigo Gonçalves (Compliance Laux One / UISA)' })
+        });
+
+        if (res.ok) {
+          reproduzirBipCatraca('sucesso');
+          alert(`Decisão [${acao}] registrada com sucesso! Barramento sincronizado em 8ms.`);
+          await carregarDocumentosAprovar();
+          await carregarKpisTerceiros();
+        }
+      } catch (e) {
+        alert('Erro ao registrar decisão do documento');
+      }
+    }
+
+    // =========================================================================
+    // 2. INTEGRAÇÃO DE TERCEIROS (AGENDA, SALAS & CERTIFICADOS)
+    // =========================================================================
+    async function carregarIntegracoes() {
+      try {
+        const res = await fetch('/api/terceiros/integracoes');
+        if (res.ok) {
+          const dados = await res.json();
+          turmasIntegracaoCache = dados.turmas || [];
+          renderizarGridTurmasIntegracao(turmasIntegracaoCache);
+        }
+      } catch (e) {
+        console.error('Erro ao carregar integracoes:', e);
+      }
+    }
+
+    function renderizarGridTurmasIntegracao(turmas) {
+      const grid = document.getElementById('grid-turmas-integracao');
+      if (!grid) return;
+      grid.innerHTML = turmas.map(t => {
+        const perc = Math.round((t.inscritosTotal / t.capacidadeTotal) * 100);
+        const corBarra = perc >= 90 ? 'bg-red-500' : perc >= 70 ? 'bg-amber-500' : 'bg-teal-500';
+
+        const listaInscritosHtml = t.inscritos && t.inscritos.length > 0 ? t.inscritos.map(i => {
+          return `
+            <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-0">
+              <span class="font-bold text-slate-800">${i.nome} <span class="text-[9px] text-slate-400">(${i.empresa})</span></span>
+              <span class="px-1.5 py-0.2 rounded text-[9px] font-bold ${i.presencaConfirmada ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                ${i.presencaConfirmada ? '✓ Presente (' + i.presencaHora + ')' : 'Pendente'}
+              </span>
+            </div>
+          `;
+        }).join('') : '<div class="text-[11px] text-slate-400 py-1">Nenhum colaborador pré-inscrito nesta turma.</div>';
+
+        return `
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3 shadow-2xs">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${t.modalidade === 'PRESENCIAL' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">
+                ${t.modalidade}
+              </span>
+              <span class="text-xs font-bold text-slate-700">${t.data} · ${t.horario}</span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-900">${t.sala}</div>
+              <div class="text-[11px] text-slate-500">Instrutor: ${t.instrutor}</div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-600">
+                <span>Ocupação de Vagas</span>
+                <span class="font-bold">${t.inscritosTotal} / ${t.capacidadeTotal} (${t.vagasDisponiveis} livres)</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div class="${corBarra} h-2 rounded-full transition-all" style="width: ${perc}%"></div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200 space-y-1.5">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Inscritos para Homologação:</div>
+              <div class="max-h-24 overflow-y-auto space-y-1 bg-white p-2 rounded-xl border border-slate-200">
+                ${listaInscritosHtml}
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-2">
+              <button onclick="inscreverColaboradorTurma('${t.id}')" class="w-full px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition">
+                <i class="fa-solid fa-user-plus mr-1"></i> Inscrever Terceiro
+              </button>
+              <button onclick="confirmarPresencaEmLote('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-700 transition" title="Confirmar Presença e Emitir Certificado">
+                <i class="fa-solid fa-award"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalNovaTurmaIntegracao() {
+      const data = prompt('Data da Nova Turma de Integração (DD/MM/AAAA):', '07/12/2026');
+      if (data) {
+        alert('Turma agendada com sucesso para ' + data + ' no Auditório Central com 30 vagas disponíveis!');
+      }
+    }
+
+    async function inscreverColaboradorTurma(turmaId) {
+      const nome = prompt('Nome do colaborador terceiro a inscrever:', 'Lucas Henrique Fagundes');
+      if (!nome) return;
+
+      try {
+        const res = await fetch('/api/terceiros/integracoes/agendar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ turmaId, trabalhadorNome: nome, fornecedorNome: 'EletroAgro MT' })
+        });
+        if (res.ok) {
+          alert('Inscrição confirmada com sucesso!');
+          await carregarIntegracoes();
+        }
+      } catch (e) {
+        alert('Erro ao inscrever colaborador');
+      }
+    }
+
+        function confirmarPresencaEmLote(turmaId) {
+      reproduzirBipCatraca('sucesso');
+      alert('Presenca confirmada e Certificado de Integracao emitido com validade de 12 meses conforme NR-01.');
+    }
+
+    // =========================================================================
+    // 3. MATRIZ DE ENCARGOS TRABALHISTAS & LIBERAÇÃO FINANCEIRA
+    // =========================================================================
+    async function carregarEncargos() {
+      try {
+        const res = await fetch('/api/terceiros/encargos');
+        if (res.ok) {
+          const dados = await res.json();
+          encargosTrabalhistasCache = dados.encargos || [];
+          renderizarTabelaEncargos(encargosTrabalhistasCache);
+        }
+      } catch (e) {
+        console.error('Erro ao carregar encargos:', e);
+      }
+    }
+
+    function renderizarTabelaEncargos(encargos) {
+      const tbody = document.getElementById('tabela-corpo-encargos-trabalhistas');
+      if (!tbody) return;
+
+      tbody.innerHTML = encargos.map(e => {
+        const statusMedClass = e.statusMedicao === 'LIBERADO_PARA_PAGAMENTO' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200 animate-pulse';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900">${e.fornecedorNome}</div>
+              <div class="text-[10px] text-slate-400">CNPJ: ${e.cnpj} · Comp: ${e.competencia}</div>
+            </td>
+            <td class="py-3 px-3 text-xs">
+              <div class="font-bold text-slate-800">${e.contratoNumero}</div>
+              <div class="text-[10px] text-slate-500">${e.totalTrabalhadoresAlocados} colaboradores ativos</div>
+            </td>
+            <td class="py-3 px-3 text-[11px]">
+              <span class="font-semibold ${e.guiaFgts.status === 'ENTREGUE_QUITADO' ? 'text-emerald-700' : 'text-red-600'}">
+                ${e.guiaFgts.status === 'ENTREGUE_QUITADO' ? '✓ ' + e.guiaFgts.valor : '✗ Pendente'}
+              </span>
+              <div class="text-[9px] text-slate-400 font-mono">${e.guiaFgts.protocolo}</div>
+            </td>
+            <td class="py-3 px-3 text-[11px]">
+              <span class="font-semibold ${e.guiaInss.status === 'ENTREGUE_QUITADO' ? 'text-emerald-700' : 'text-red-600'}">
+                ${e.guiaInss.status === 'ENTREGUE_QUITADO' ? '✓ ' + e.guiaInss.valor : '✗ Pendente'}
+              </span>
+              <div class="text-[9px] text-slate-400 font-mono">${e.guiaInss.protocolo}</div>
+            </td>
+            <td class="py-3 px-3 text-[11px]">
+              <span class="font-semibold ${e.folhaPagamento.status === 'AUDITADA_CONFORME' ? 'text-emerald-700' : 'text-red-600'}">
+                ${e.folhaPagamento.status === 'AUDITADA_CONFORME' ? '✓ Auditada' : '✗ Não enviada'}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-[11px]">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800">
+                ${e.cndtTrabalhista.validade}
+              </span>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusMedClass}">
+                ${e.statusMedicao === 'LIBERADO_PARA_PAGAMENTO' ? 'LIBERADA (' + e.valorMedicaoFatura + ')' : 'TRAVADA'}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right">
+              ${e.statusMedicao === 'LIBERADO_PARA_PAGAMENTO' ? 
+                '<span class="text-[10px] text-emerald-600 font-bold">✓ Medição Paga</span>' :
+                `<button onclick="liberarMedicaoEncargo('${e.id}')" class="px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">Liberar Medição</button>`
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function liberarMedicaoEncargo(id) {
+      try {
+        const res = await fetch(`/api/terceiros/encargos/${id}/liberar-medicao`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (res.ok) {
+          reproduzirBipCatraca('sucesso');
+          alert('💰 Medição de contrato liberada para processamento financeiro com sucesso!');
+          await carregarEncargos();
+        }
+      } catch (e) {
+        alert('Erro ao liberar medição');
+      }
+    }
+
+    // =========================================================================
+    // 4. CENTRAL DE CADASTROS ADMINISTRATIVOS SST
+    // =========================================================================
+    async function carregarCadastros() {
+      try {
+        const res = await fetch('/api/terceiros/cadastros');
+        if (res.ok) {
+          const dados = await res.json();
+          renderizarCadastros(dados.cadastros);
+        }
+      } catch (e) {
+        console.error('Erro ao carregar cadastros:', e);
+      }
+    }
+
+    function renderizarCadastros(cad) {
+      if (!cad) return;
+
+      const nrsContainer = document.getElementById('lista-matriz-nrs');
+      if (nrsContainer && cad.tiposDocumentos) {
+        nrsContainer.innerHTML = cad.tiposDocumentos.map(d => {
+          return `
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold text-slate-800">${d.nome}</span>
+                <div class="text-[10px] text-slate-500 font-mono">Norma: ${d.norma} · Periodicidade: ${d.periodicidade}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${d.obrigatorioTodos ? 'bg-red-50 text-red-700' : 'bg-purple-50 text-purple-700'}">
+                ${d.obrigatorioTodos ? 'Obrigatório Geral' : 'Por Função'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const salasContainer = document.getElementById('lista-salas-homologadas');
+      if (salasContainer && cad.salasTreinamento) {
+        salasContainer.innerHTML = cad.salasTreinamento.map(s => {
+          return `
+            <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold text-slate-800">${s.nome}</span>
+                <div class="text-[10px] text-slate-500">${s.localizacao} · Capacidade: ${s.capacidade} alunos</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700">Homologada</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. SIMULADOR DE ONBOARDING DO FORNECEDOR (PORTAL DO PREPOSTO)
+    // =========================================================================
+    function atualizarJornadaOnboarding(fornId) {
+      const stepper = document.getElementById('stepper-onboarding-fornecedor');
+      const conteudo = document.getElementById('conteudo-passo-onboarding');
+      if (!stepper || !conteudo) return;
+
+      const passos = [
+        { num: 1, tit: '1. Dados & CNDs', desc: 'Receita, Trabalhista e FGTS', status: 'CONCLUIDO' },
+        { num: 2, tit: '2. Contrato & Seguro', desc: 'Apólice RC e Termos', status: 'CONCLUIDO' },
+        { num: 3, tit: '3. PGR & PCMSO', desc: 'Auditoria de Riscos', status: fornId === 'forn-03' ? 'PENDENTE' : 'CONCLUIDO' },
+        { num: 4, tit: '4. Mobilização Equipe', desc: 'Upload de ASO e NRs', status: fornId === 'forn-01' ? 'CONCLUIDO' : 'EM_ANDAMENTO' },
+        { num: 5, tit: '5. Integração & Crachás', desc: 'Treinamento e Liberação', status: fornId === 'forn-01' ? 'CONCLUIDO' : 'AGUARDANDO' }
+      ];
+
+      stepper.innerHTML = passos.map(p => {
+        const bgBadge = p.status === 'CONCLUIDO' ? 'bg-emerald-600 text-white' :
+                        p.status === 'EM_ANDAMENTO' ? 'bg-blue-600 text-white animate-pulse' :
+                        p.status === 'PENDENTE' ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-600';
+
+        return `
+          <div class="p-3 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="w-6 h-6 rounded-full ${bgBadge} flex items-center justify-center text-xs font-bold">${p.num}</span>
+              <span class="text-[9px] font-bold uppercase text-slate-400">${p.status}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900">${p.tit}</div>
+            <div class="text-[10px] text-slate-500">${p.desc}</div>
+          </div>
+        `;
+      }).join('');
+
+      conteudo.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h4 class="text-xs font-bold text-slate-900">Status Geral do Credenciamento do Fornecedor</h4>
+            <p class="text-[11px] text-slate-500">
+              O fornecedor completou as etapas regulamentares e possui <strong>trabalhadores ativos liberados com biometria facial</strong> para o Show Safra MT 2027.
+            </p>
+          </div>
+          <button onclick="alert('Enviando link de acesso seguro via WhatsApp para o preposto da contratada...')" class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 text-white hover:bg-teal-700 transition flex items-center gap-1.5 whitespace-nowrap shadow-xs">
+            <i class="fa-solid fa-paper-plane"></i> Reenviar Convite ao Preposto
+          </button>
+        </div>
+      `;
+    }
+
 
     async function carregarTrabalhadoresTerceiros() {
       try {
@@ -11410,7 +12063,6 @@
   <script src="/js/planta-gestao-venda.js"></script>
 
   <!-- ========================================================================= -->
-
 <!-- ========================================================================= -->
   <!-- MODAL PERICIAL DE EVIDÊNCIA FACIAL AUDITÁVEL (ULTRA FORENSIC INSPECTION)  -->
   <!-- ========================================================================= -->
@@ -11814,56 +12466,64 @@
           </div>
         </div>
         <button onclick="fecharModalLaudoSeguranca()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+<!-- MODAL: AUDITORIA & DECISÃO DE DOCUMENTO SST (MESA DE ANÁLISE)              -->
+  <!-- ========================================================================= -->
+  <div id="modal-auditoria-documento" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-base">
+            <i class="fa-solid fa-file-shield"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900" id="modal-doc-titulo">Auditoria Documental de SST</h3>
+            <p class="text-xs text-slate-500" id="modal-doc-subtitulo">Atestado de Saúde Ocupacional · Portaria MTE</p>
+          </div>
+        </div>
+        <button onclick="fecharModalAuditoriaDoc()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-700 flex-1 bg-white custom-scroll">
-        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-500">Parque Tecnológico / Pavilhão:</span>
-            <strong class="text-slate-900 font-bold">Show Safra MT 2027 (Lucas do Rio Verde - MT)</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Empresa Responsável pelo Monitoramento:</span>
-            <strong class="text-slate-900">UISA Bioenergia S/A & Grupo Laux Brasil</strong>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Câmeras Conectadas e Ativas:</span>
-            <span class="text-emerald-700 font-bold font-mono">8 / 8 Câmeras RTSP/WebRTC (100% Online)</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Faces Processadas Hoje:</span>
-            <span class="text-slate-900 font-bold font-mono">14.820 reconhecimentos (Assertividade 99.8%)</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500">Conformidade com a Portaria 671 MTE:</span>
-            <span class="text-blue-700 font-bold font-mono">REP-P PontoClick 100% Homologado</span>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-          <span class="font-bold text-emerald-950 flex items-center gap-1.5 text-xs">
-            <i class="fa-solid fa-circle-check text-emerald-600"></i> Parecer Conclusivo do SESMT e CREA-MT:
-          </span>
-          <p class="text-emerald-900 leading-relaxed text-[11px]">
-            O sistema de videomonitoramento atende integralmente aos padrões de segurança patrimonial, controle de acesso biométrico de autoridades e diretrizes de SST da NR-10, NR-12, NR-18 e NR-35. Os registros possuem validade jurídica conforme Lei 14.063/2020 e carimbo de tempo ICP-Brasil.
-          </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+        <div><span class="text-slate-400 font-semibold block text-[10px] uppercase">Colaborador / Terceiro:</span><span id="modal-doc-colaborador" class="font-bold text-slate-800">-</span></div>
+        <div><span class="text-slate-400 font-semibold block text-[10px] uppercase">Empresa Prestadora:</span><span id="modal-doc-fornecedor" class="font-bold text-slate-800">-</span></div>
+        <div><span class="text-slate-400 font-semibold block text-[10px] uppercase">Emissão / Validade:</span><span id="modal-doc-validade" class="font-bold text-slate-800">-</span></div>
+        <div><span class="text-slate-400 font-semibold block text-[10px] uppercase">Responsável Técnico / CREA:</span><span id="modal-doc-medico" class="font-bold text-slate-800">-</span></div>
+        <div class="sm:col-span-2 pt-2 border-t border-slate-200/60">
+          <span class="text-slate-400 font-semibold block text-[10px] uppercase">Hash Criptográfico SHA-256 (Evidence Store):</span>
+          <span id="modal-doc-hash" class="font-mono text-[10px] text-slate-600 break-all select-all">-</span>
         </div>
       </div>
 
-      <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
-        <button onclick="exibirToastNOC('Laudo Pericial Exportado em PDF', 'sucesso')" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
-          <i class="fa-solid fa-file-pdf"></i> Exportar Laudo Oficial PDF
-        </button>
-        <button onclick="fecharModalLaudoSeguranca()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition">
-          Fechar Laudo
-        </button>
+      <!-- Preview Simulado do PDF -->
+      <div class="h-44 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-100 flex flex-col items-center justify-center p-4 text-center space-y-2">
+        <i class="fa-solid fa-file-pdf text-4xl text-red-500"></i>
+        <div class="text-xs font-bold text-slate-800" id="modal-doc-nome-arquivo">documento.pdf</div>
+        <div class="text-[10px] text-slate-500">Documento digitalizado em alta resolução com assinatura digital ICP-Brasil A1</div>
+        <a id="modal-doc-link-download" href="javascript:void(0)" onclick="alert('Iniciando download seguro do documento auditado...')" class="text-xs font-bold text-teal-700 hover:text-teal-800 underline">
+          <i class="fa-solid fa-download mr-1"></i> Baixar Documento Original
+        </a>
       </div>
 
+      <!-- Ações de Homologação da Mesa -->
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+        <button onclick="executarDecisaoDocModal('REPROVAR')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-ban"></i> Reprovar Documento
+        </button>
+        <button onclick="executarDecisaoDocModal('SOLICITAR_CORRECAO')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-pen-to-square"></i> Solicitar Correção
+        </button>
+        <button onclick="executarDecisaoDocModal('APROVAR')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-check-double"></i> Homologar & Carimbar Digitalmente
+        </button>
+      </div>
     </div>
   </div>
 
-  <script src="/js/cameras-facial-advanced.js"></script>
 </body>
 </html>
