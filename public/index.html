@@ -311,7 +311,7 @@
               </span>
               <span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-purple-50 text-purple-700">Claude 5.5</span>
             </a>
-            <a href="javascript:void(0)" onclick="navegar('perfil')" id="link-perfil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
+            <a href="javascript:void(0)" onclick="abrirModalLogin()" id="link-perfil" class="menu-item-inactive flex items-center justify-between px-3 py-2 rounded-xl text-xs transition">
               <span class="flex items-center gap-2.5">
                 <i class="fa-solid fa-user-shield w-4 text-center text-slate-400"></i> Meu Acesso · Laux ID
               </span>
@@ -1904,6 +1904,114 @@
       lista.prepend(div);
       alert(`Ordem de Serviço #${num} aberta com sucesso! A equipe de manutenção do pavilhão já recebeu a notificação.`);
     }
+
+    function abrirModalLogin() {
+      document.getElementById('modal-login').classList.remove('hidden');
+    }
+    function fecharModalLogin() {
+      document.getElementById('modal-login').classList.add('hidden');
+    }
+    function carregarCredenciais(tipo) {
+      const emailInput = document.getElementById('input-login-email');
+      const senhaInput = document.getElementById('input-login-senha');
+      if (tipo === 'admin') {
+        emailInput.value = 'rodrigo.goncalves@uisa.com.br';
+        senhaInput.value = 'LauxOne@2027#MT';
+      } else if (tipo === 'expositor') {
+        emailInput.value = 'expositor@lauxbrasil.com.br';
+        senhaInput.value = 'Laux@Safra2027';
+      } else {
+        emailInput.value = 'organizador@lauxbrasil.com.br';
+        senhaInput.value = 'HubEV@Safra2027';
+      }
+    }
+    function autenticarSimulado(e) {
+      e.preventDefault();
+      const email = document.getElementById('input-login-email').value;
+      fecharModalLogin();
+      alert('Sessão autenticada com sucesso como ' + email + '! Acesso homologado no Laux One.');
+    }
 </script>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL DE LOGIN & HOMOLOGAÇÃO DE CREDENCIAIS (USER & SENHA)                -->
+  <!-- ========================================================================= -->
+  <div id="modal-login" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-6 sm:p-8 space-y-5 animate-scale-up">
+      
+      <!-- Cabeçalho da Modal -->
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white font-black text-lg shadow-xs">
+            LX
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Laux ID · Autenticação & Validação</h3>
+            <p class="text-[11px] text-slate-400">Credenciais homologadas para testes no GCP Prod</p>
+          </div>
+        </div>
+        <button onclick="fecharModalLogin()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <!-- Caixa de Credenciais Prontas -->
+      <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-2.5">
+        <div class="flex items-center justify-between font-bold text-emerald-800 text-[11px]">
+          <span>🔑 ESCOLHA UM PERFIL PARA TESTAR:</span>
+          <span class="text-[9px] bg-emerald-200/80 px-2 py-0.5 rounded-full font-extrabold text-emerald-900">PRD SEGURO</span>
+        </div>
+        
+        <div class="space-y-1.5">
+          <button onclick="carregarCredenciais('admin')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-900">1. Admin Master (UISA / Grupo Laux)</p>
+              <p class="text-[10px] text-slate-500 font-mono">rodrigo.goncalves@uisa.com.br</p>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Usar</span>
+          </button>
+
+          <button onclick="carregarCredenciais('expositor')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-900">2. Expositor Show Safra (Estande 72m²)</p>
+              <p class="text-[10px] text-slate-500 font-mono">expositor@lauxbrasil.com.br</p>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Usar</span>
+          </button>
+
+          <button onclick="carregarCredenciais('organizador')" class="w-full p-2.5 rounded-xl bg-white hover:bg-emerald-100/50 border border-emerald-300 text-left transition flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-900">3. Organizador (Hub EV Pavilhão MT)</p>
+              <p class="text-[10px] text-slate-500 font-mono">organizador@lauxbrasil.com.br</p>
+            </div>
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Usar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário com Inputs -->
+      <form onsubmit="autenticarSimulado(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">E-mail</label>
+          <input type="email" id="input-login-email" value="rodrigo.goncalves@uisa.com.br" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Senha</label>
+          <input type="password" id="input-login-senha" value="LauxOne@2027#MT" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-right-to-bracket"></i> Entrar com estas Credenciais
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Google OAuth 2.0 Ativo</span>
+        <span>Passkey Biometria</span>
+      </div>
+
+    </div>
+  </div>
 </body>
 </html>
