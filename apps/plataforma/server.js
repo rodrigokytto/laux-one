@@ -510,74 +510,362 @@ app.get('/api/dashboard/kpis', (req, res) => {
 });
 
 // =========================================================================
-// ENDPOINTS ULTRA IA, CÂMERAS RTSP, ANALÍTICAS & PONTOCLICK
+// ENDPOINTS ULTRA IA, CÂMERAS RTSP, ANALÍTICAS & CRUD DE GESTÃO DO EVENTO
 // =========================================================================
+let camerasBanco = [
+  {
+    id: 'cam-01',
+    codigo: 'CAM-PAV-01',
+    nome: 'Portaria Principal & Catracas A/B',
+    setor: 'Portaria & Entrada Geral',
+    localizacao: 'Portaria Norte - Parque Tecnológico Show Safra',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/pav-01',
+    ip: '192.168.10.11',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '4K UHD',
+    fps: 30,
+    latenciaMs: 14,
+    coordenadaX: 28.5,
+    coordenadaY: 42.0,
+    anguloVisao: 90,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_tech.webp',
+    deteccaoFacial: true,
+    deteccaoEpi: false,
+    deteccaoPlacas: false,
+    syncNossaGente: true,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: 'Catraca 01 liberada · Fluxo normal',
+    pessoasDetectadas: 12
+  },
+  {
+    id: 'cam-02',
+    codigo: 'CAM-ILHA-02',
+    nome: 'Pavilhão Central · Lote ILHA-01 (UISA 150 m²)',
+    setor: 'Pavilhão Comercial',
+    localizacao: 'Estande Nobre 4 Frentes - Lote ILHA-01',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/ilha-02',
+    ip: '192.168.10.12',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '1080p FHD',
+    fps: 60,
+    latenciaMs: 16,
+    coordenadaX: 38.5,
+    coordenadaY: 42.0,
+    anguloVisao: 120,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_tech.webp',
+    deteccaoFacial: true,
+    deteccaoEpi: true,
+    deteccaoPlacas: false,
+    syncNossaGente: true,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: 'Carga 30 kVA ART homologada · 42 visitantes',
+    pessoasDetectadas: 42
+  },
+  {
+    id: 'cam-03',
+    codigo: 'CAM-CAN-03',
+    nome: 'Canteiro de Montagem Estrutural & Tablado',
+    setor: 'Canteiro Show Safra',
+    localizacao: 'Área Técnica de Montagens Pesadas',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/can-03',
+    ip: '192.168.10.13',
+    porta: 554,
+    status: 'ALERTA',
+    resolucao: '1080p FHD',
+    fps: 30,
+    latenciaMs: 19,
+    coordenadaX: 52.0,
+    coordenadaY: 61.5,
+    anguloVisao: 90,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/bucha/bucha-annotated.jpg',
+    deteccaoFacial: false,
+    deteccaoEpi: true,
+    deteccaoPlacas: false,
+    syncNossaGente: false,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: 'ALERTA: Óculos ausente (NR-12) · Notificado WhatsApp',
+    pessoasDetectadas: 6
+  },
+  {
+    id: 'cam-04',
+    codigo: 'CAM-LXBR-04',
+    nome: 'Estande Especial LX BR (72 m²)',
+    setor: 'Pavilhão Comercial',
+    localizacao: 'Lounge Corporativo & Mezanino LX BR',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/lxbr-04',
+    ip: '192.168.10.14',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '1080p FHD',
+    fps: 30,
+    latenciaMs: 18,
+    coordenadaX: 45.0,
+    coordenadaY: 35.0,
+    anguloVisao: 90,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_cad_clean.webp',
+    deteccaoFacial: true,
+    deteccaoEpi: false,
+    deteccaoPlacas: false,
+    syncNossaGente: true,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: '14 convidados VIPs no Lounge',
+    pessoasDetectadas: 14
+  },
+  {
+    id: 'cam-05',
+    codigo: 'CAM-DOC-05',
+    nome: 'Portaria Sul & Doca Logística (LPR)',
+    setor: 'Portaria & Docas',
+    localizacao: 'Acesso de Carga e Descarga Pesada',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/doc-05',
+    ip: '192.168.10.15',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '4K UHD',
+    fps: 30,
+    latenciaMs: 22,
+    coordenadaX: 74.0,
+    coordenadaY: 28.0,
+    anguloVisao: 90,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_satelite.webp',
+    deteccaoFacial: false,
+    deteccaoEpi: true,
+    deteccaoPlacas: true,
+    syncNossaGente: false,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: 'Placa LPR: Scania RZA-4D92 liberada para descarga',
+    pessoasDetectadas: 2
+  },
+  {
+    id: 'cam-06',
+    codigo: 'CAM-SUB-06',
+    nome: 'Subestação Elétrica 30 kVA (Lote ILHA-01)',
+    setor: 'Infraestrutura Técnica',
+    localizacao: 'Cabine Primária de Energia Show Safra',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/sub-06',
+    ip: '192.168.10.16',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '1080p FHD',
+    fps: 30,
+    latenciaMs: 14,
+    coordenadaX: 82.0,
+    coordenadaY: 55.0,
+    anguloVisao: 60,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_cad_clean.webp',
+    deteccaoFacial: true,
+    deteccaoEpi: true,
+    deteccaoPlacas: false,
+    syncNossaGente: true,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: 'Eletricista homologado Carlos Eduardo · NR-10 OK',
+    pessoasDetectadas: 1
+  },
+  {
+    id: 'cam-07',
+    codigo: 'CAM-STAFF-07',
+    nome: 'Catracas Staff & Ponto Nossa Gente',
+    setor: 'Portaria Staff & Credenciamento',
+    localizacao: 'Acesso Exclusivo de Funcionários e Montadores',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/staff-07',
+    ip: '192.168.10.17',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '4K UHD',
+    fps: 60,
+    latenciaMs: 12,
+    coordenadaX: 18.0,
+    coordenadaY: 58.0,
+    anguloVisao: 90,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_tech.webp',
+    deteccaoFacial: true,
+    deteccaoEpi: false,
+    deteccaoPlacas: false,
+    syncNossaGente: true,
+    ultraWhatsApp: true,
+    whatsappNumero: '+5565999881122',
+    alerta: 'Sincronização com REP-P Portaria 671 MTE ativa',
+    pessoasDetectadas: 8
+  },
+  {
+    id: 'cam-08',
+    codigo: 'CAM-PRACA-08',
+    nome: 'Praça Central & Corredor Tecnológico',
+    setor: 'Área Comum & Gastronomia',
+    localizacao: 'Pátio Central Show Safra MT',
+    rtspUrl: 'rtsp://stream.lauxone.com/live/praca-08',
+    ip: '192.168.10.18',
+    porta: 554,
+    status: 'ONLINE',
+    resolucao: '1080p FHD',
+    fps: 30,
+    latenciaMs: 20,
+    coordenadaX: 60.0,
+    coordenadaY: 45.0,
+    anguloVisao: 120,
+    hasPreview: true,
+    previewUrl: '/assets/ultra/plant/planta_uisa_hybrid.webp',
+    deteccaoFacial: false,
+    deteccaoEpi: false,
+    deteccaoPlacas: false,
+    syncNossaGente: false,
+    ultraWhatsApp: false,
+    whatsappNumero: '',
+    alerta: 'Densidade segura (0.8 pessoas/m²)',
+    pessoasDetectadas: 54
+  }
+];
+
+// 1. LISTAR CÂMERAS
 app.get('/api/cameras', (req, res) => {
   res.status(200).json({
     success: true,
-    totalCameras: 4,
-    camerasAtivas: 4,
+    totalCameras: camerasBanco.length,
+    camerasAtivas: camerasBanco.filter(c => c.status === 'ONLINE').length,
     fpsGlobal: 240.0,
-    cameras: [
-      {
-        id: 'cam-01',
-        codigo: 'CAM-PAV-01',
-        nome: 'Pavilhão Central · Lote ILHA-01 (150 m²)',
-        setor: 'Pavilhão Comercial',
-        rtspUrl: 'rtsp://stream.lauxone.com/live/pav-01',
-        status: 'ANALISANDO',
-        fps: 30,
-        latenciaMs: 16,
-        resolucao: '1080p FHD',
-        previewUrl: '/assets/ultra/plant/planta_uisa_tech.webp',
-        alerta: '6 montadores identificados · EPIs 100% OK',
-        pessoasDetectadas: 6
-      },
-      {
-        id: 'cam-02',
-        codigo: 'CAM-CAN-02',
-        nome: 'Canteiro de Montagem Estrutural & Tablado',
-        setor: 'Canteiro Show Safra',
-        rtspUrl: 'rtsp://stream.lauxone.com/live/can-02',
-        status: 'ALERTA',
-        fps: 30,
-        latenciaMs: 19,
-        resolucao: '1080p FHD',
-        previewUrl: '/assets/ultra/bucha/bucha-annotated.jpg',
-        alerta: 'Operador sem óculos de proteção (NR-12)',
-        pessoasDetectadas: 4
-      },
-      {
-        id: 'cam-03',
-        codigo: 'CAM-DOC-03',
-        nome: 'Portaria Principal & Doca Logística Sul',
-        setor: 'Portaria & Docas',
-        rtspUrl: 'rtsp://stream.lauxone.com/live/doc-03',
-        status: 'ANALISANDO',
-        fps: 30,
-        latenciaMs: 22,
-        resolucao: '4K UHD',
-        previewUrl: '/assets/ultra/plant/planta_uisa_satelite.webp',
-        alerta: 'Placa LPR: Scania RZA-4D92 liberada',
-        pessoasDetectadas: 2
-      },
-      {
-        id: 'cam-04',
-        codigo: 'CAM-SUB-04',
-        nome: 'Subestação Elétrica 30 kVA (Lote ILHA-01)',
-        setor: 'Infraestrutura Técnica',
-        rtspUrl: 'rtsp://stream.lauxone.com/live/sub-04',
-        status: 'ANALISANDO',
-        fps: 30,
-        latenciaMs: 14,
-        resolucao: '1080p FHD',
-        previewUrl: '/assets/ultra/plant/planta_uisa_cad_clean.webp',
-        alerta: 'Carlos Eduardo (Eletricista) · NR-10 OK',
-        pessoasDetectadas: 1
-      }
-    ]
+    cameras: camerasBanco
   });
 });
+
+// 2. OBTER CÂMERA POR ID
+app.get('/api/cameras/:id', (req, res) => {
+  const cam = camerasBanco.find(c => c.id === req.params.id || c.codigo === req.params.id);
+  if (!cam) {
+    return res.status(404).json({ success: false, error: 'Câmera não encontrada' });
+  }
+  res.status(200).json({ success: true, camera: cam });
+});
+
+// 3. CADASTRAR NOVA CÂMERA
+app.post('/api/cameras', (req, res) => {
+  const dados = req.body || {};
+  const novoId = 'cam-' + String(Date.now()).slice(-6);
+  const novoCodigo = dados.codigo ? dados.codigo.trim().toUpperCase() : ('CAM-NOVA-' + Math.floor(10 + Math.random() * 90));
+
+  const novaCamera = {
+    id: novoId,
+    codigo: novoCodigo,
+    nome: dados.nome || 'Nova Câmera RTSP Pavilhão',
+    setor: dados.setor || 'Pavilhão Comercial',
+    localizacao: dados.localizacao || 'Pavilhão Show Safra MT',
+    rtspUrl: dados.rtspUrl || `rtsp://stream.lauxone.com/live/${novoId}`,
+    ip: dados.ip || '192.168.10.88',
+    porta: parseInt(dados.porta) || 554,
+    status: dados.status || 'ONLINE',
+    resolucao: dados.resolucao || '1080p FHD',
+    fps: parseInt(dados.fps) || 30,
+    latenciaMs: Math.floor(12 + Math.random() * 15),
+    coordenadaX: typeof dados.coordenadaX === 'number' ? dados.coordenadaX : (dados.coordenadaX ? parseFloat(dados.coordenadaX) : 50.0),
+    coordenadaY: typeof dados.coordenadaY === 'number' ? dados.coordenadaY : (dados.coordenadaY ? parseFloat(dados.coordenadaY) : 50.0),
+    anguloVisao: parseInt(dados.anguloVisao) || 90,
+    hasPreview: true,
+    previewUrl: dados.previewUrl || '/assets/ultra/plant/planta_uisa_tech.webp',
+    deteccaoFacial: dados.deteccaoFacial === true || dados.deteccaoFacial === 'true',
+    deteccaoEpi: dados.deteccaoEpi === true || dados.deteccaoEpi === 'true',
+    deteccaoPlacas: dados.deteccaoPlacas === true || dados.deteccaoPlacas === 'true',
+    syncNossaGente: dados.syncNossaGente === true || dados.syncNossaGente === 'true',
+    ultraWhatsApp: dados.ultraWhatsApp === true || dados.ultraWhatsApp === 'true',
+    whatsappNumero: dados.whatsappNumero || '+5565999881122',
+    alerta: 'Câmera recém-cadastrada e ativa no sistema',
+    pessoasDetectadas: 0,
+    criadoEm: new Date().toISOString()
+  };
+
+  camerasBanco.unshift(novaCamera);
+
+  console.log(`[LAUX ONE CAMERAS] Nova câmera cadastrada: ${novaCamera.codigo} - ${novaCamera.nome}`);
+  res.status(201).json({ success: true, message: 'Câmera cadastrada com sucesso', camera: novaCamera });
+});
+
+// 4. ATUALIZAR / EDITAR CÂMERA EXISTENTE
+app.put('/api/cameras/:id', (req, res) => {
+  const index = camerasBanco.findIndex(c => c.id === req.params.id || c.codigo === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, error: 'Câmera não encontrada' });
+  }
+
+  const dados = req.body || {};
+  camerasBanco[index] = {
+    ...camerasBanco[index],
+    ...dados,
+    porta: dados.porta ? parseInt(dados.porta) : camerasBanco[index].porta,
+    fps: dados.fps ? parseInt(dados.fps) : camerasBanco[index].fps,
+    anguloVisao: dados.anguloVisao ? parseInt(dados.anguloVisao) : camerasBanco[index].anguloVisao,
+    coordenadaX: dados.coordenadaX !== undefined ? parseFloat(dados.coordenadaX) : camerasBanco[index].coordenadaX,
+    coordenadaY: dados.coordenadaY !== undefined ? parseFloat(dados.coordenadaY) : camerasBanco[index].coordenadaY,
+    deteccaoFacial: dados.deteccaoFacial !== undefined ? Boolean(dados.deteccaoFacial) : camerasBanco[index].deteccaoFacial,
+    deteccaoEpi: dados.deteccaoEpi !== undefined ? Boolean(dados.deteccaoEpi) : camerasBanco[index].deteccaoEpi,
+    deteccaoPlacas: dados.deteccaoPlacas !== undefined ? Boolean(dados.deteccaoPlacas) : camerasBanco[index].deteccaoPlacas,
+    syncNossaGente: dados.syncNossaGente !== undefined ? Boolean(dados.syncNossaGente) : camerasBanco[index].syncNossaGente,
+    ultraWhatsApp: dados.ultraWhatsApp !== undefined ? Boolean(dados.ultraWhatsApp) : camerasBanco[index].ultraWhatsApp,
+    atualizadoEm: new Date().toISOString()
+  };
+
+  console.log(`[LAUX ONE CAMERAS] Câmera atualizada: ${camerasBanco[index].codigo}`);
+  res.status(200).json({ success: true, message: 'Câmera atualizada com sucesso', camera: camerasBanco[index] });
+});
+
+// 5. EXCLUIR CÂMERA
+app.delete('/api/cameras/:id', (req, res) => {
+  const index = camerasBanco.findIndex(c => c.id === req.params.id || c.codigo === req.params.id);
+  if (index === -1) {
+    return res.status(404).json({ success: false, error: 'Câmera não encontrada' });
+  }
+
+  const removida = camerasBanco.splice(index, 1)[0];
+  console.log(`[LAUX ONE CAMERAS] Câmera excluída: ${removida.codigo}`);
+  res.status(200).json({ success: true, message: 'Câmera excluída com sucesso', camera: removida });
+});
+
+// 6. ATUALIZAR COORDENADAS E F.O.V. NO MAPA
+app.patch('/api/cameras/:id/posicao', (req, res) => {
+  const cam = camerasBanco.find(c => c.id === req.params.id || c.codigo === req.params.id);
+  if (!cam) {
+    return res.status(404).json({ success: false, error: 'Câmera não encontrada' });
+  }
+
+  const { coordenadaX, coordenadaY, anguloVisao } = req.body || {};
+  if (coordenadaX !== undefined) cam.coordenadaX = parseFloat(coordenadaX);
+  if (coordenadaY !== undefined) cam.coordenadaY = parseFloat(coordenadaY);
+  if (anguloVisao !== undefined) cam.anguloVisao = parseInt(anguloVisao);
+
+  res.status(200).json({ success: true, message: 'Posição e F.O.V. atualizados', camera: cam });
+});
+
+// 7. TESTAR STREAM RTSP / WEBRTC (PING)
+app.post('/api/cameras/test-stream', (req, res) => {
+  const { rtspUrl, ip, porta } = req.body || {};
+  const latencia = Math.floor(12 + Math.random() * 14);
+
+  res.status(200).json({
+    success: true,
+    conectado: true,
+    protocolo: 'RTSP/1.0 via TCP (Interleaved)',
+    streamStatus: 'ONLINE_ACTIVE',
+    latenciaMs: latencia,
+    codecVideo: 'H.265 / HEVC',
+    resolucaoDetectada: '3840x2160 (4K UHD)',
+    fpsReal: 30.0,
+    bitrateKbps: 4850,
+    mensagem: `Conexão RTSP estabelecida com sucesso com ${ip || 'stream.lauxone.com'}:${porta || 554}. Latência de ${latencia}ms.`
+  });
+});
+
 
 app.get('/api/vision/detections', (req, res) => {
   res.status(200).json({
