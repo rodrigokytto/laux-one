@@ -111,10 +111,11 @@
         visibility: hidden !important;
       }
       #area-impressao-cracha, #area-impressao-cracha *,
-      #area-impressao-lote-a4, #area-impressao-lote-a4 * {
+      #area-impressao-lote-a4, #area-impressao-lote-a4 *,
+      #preview-cracha-conteudo, #preview-cracha-conteudo * {
         visibility: visible !important;
       }
-      #area-impressao-cracha, #area-impressao-lote-a4 {
+      #area-impressao-cracha, #area-impressao-lote-a4, #preview-cracha-conteudo {
         position: fixed !important;
         left: 0 !important;
         top: 0 !important;
@@ -1978,6 +1979,12 @@
                   <button onclick="alternarCenarioTerceiros('homologacao')" class="text-teal-700 font-bold hover:underline text-[11px] mt-1 block">
                     Abrir Fila de Homologação →
                   </button>
+                  <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5 shadow-2xs">
+                    <i class="fa-solid fa-file-pdf"></i> Dossiê SST (PDF)
+                  </a>
+                  <a href="/api/terceiros/exportar-csv" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv"></i> Planilha (CSV)
+                  </a>
                 </div>
               </div>
             </div>
@@ -2141,9 +2148,17 @@
                     <p class="text-[11px] text-slate-500">Validação com IA em dois estágios (OCR de Alta Resolução + Conferência de Requisitos NRs/ASO)</p>
                   </div>
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                  <i class="fa-solid fa-brain mr-1"></i> Motor IA Ativo
-                </span>
+                <div class="flex items-center gap-2">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                    <i class="fa-solid fa-brain mr-1"></i> Motor IA Ativo
+                  </span>
+                  <a href="/api/terceiros/relatorio-sst-pdf" target="_blank" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-pdf"></i> Dossiê Oficial PDF
+                  </a>
+                  <a href="/api/terceiros/exportar-csv" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-csv"></i> Exportar CSV
+                  </a>
+                </div>
               </div>
 
               <!-- Lista de Homologação Documental -->

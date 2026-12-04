@@ -1,3 +1,4 @@
+const { gerarDossieSSTPDF, gerarCSVTerceiros } = require('./terceiros_relatorio_service');
 /**
  * =========================================================================
  * MÓDULO ENTERPRISE: GESTÃO DE TERCEIROS, FORNECEDORES & MULTIPORTARIA
@@ -2746,6 +2747,34 @@ function registrarRotasTerceiros(app) {
 
     FORNECEDORES_CONTRATADAS.unshift(novo);
     res.status(201).json({ sucesso: true, mensagem: `Fornecedor ${novo.nomeFantasia} cadastrado e homologado com sucesso!`, fornecedor: novo });
+  });
+
+  // =========================================================================
+  // 16. DOSSIÊ EXECUTIVO DE AUDITORIA SST (PDF & CSV)
+  // =========================================================================
+
+  app.get('/api/terceiros/relatorio-sst-pdf', (req, res) => {
+    try {
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'inline; filename="dossie-auditoria-sst-show-safra-2027.pdf"');
+      const kpis = { taxaConformidade: 95, totalAlertas: 1 };
+      gerarDossieSSTPDF(TRABALHADORES_TERCEIROS, FORNECEDORES_TERCEIROS, kpis, 'Show Safra MT 2027', res);
+    } catch (err) {
+      console.error('Erro ao gerar Dossiê SST PDF:', err);
+      res.status(500).json({ sucesso: false, erro: err.message });
+    }
+  });
+
+  app.get('/api/terceiros/exportar-csv', (req, res) => {
+    try {
+      const csv = gerarCSVTerceiros(TRABALHADORES_TERCEIROS, FORNECEDORES_TERCEIROS);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="trabalhadores-terceiros-sst-show-safra-2027.csv"');
+      res.status(200).send('\uFEFF' + csv);
+    } catch (err) {
+      console.error('Erro ao exportar CSV:', err);
+      res.status(500).json({ sucesso: false, erro: err.message });
+    }
   });
 }
 
