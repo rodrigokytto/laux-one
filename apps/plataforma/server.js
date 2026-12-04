@@ -1,3 +1,4 @@
+const { gerarLaudoPericialPDF } = require('./laudo_pdf_service');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -3037,6 +3038,227 @@ app.post('/api/jornada-faces/registrar-passagem', (req, res) => {
   });
 });
 
+
+
+
+// ==============================================================================
+// GATILHOS DE ALERTA EM TEMPO REAL (PERMANÊNCIA PROLONGADA & ÁREAS RESTRITAS)
+// ==============================================================================
+let gatilhosAlertaConfig = [
+  {
+    id: 'gatilho-permanencia-estande',
+    nome: 'Permanência Prolongada em Estande Comercial',
+    tipo: 'PERMANENCIA_PROLONGADA',
+    setorAlvo: 'Pavilhão Comercial (Estande UISA & LX BR)',
+    cameraCodigo: 'CAM-ILHA-02',
+    tempoLimiteMinutos: 90,
+    nivel: 'ALERTA_OPERACIONAL',
+    cor: 'amber',
+    icone: 'fa-clock',
+    ativo: true,
+    acao: 'DISPARAR_NOTIFICACAO_WHATSAPP',
+    destinatario: '+55 65 99988-1200 (Coordenador Comercial Show Safra)',
+    mensagemTemplate: 'ALERTA LAUX ONE: Colaborador/Visitante {nome} ({cargo}) ultrapassou {tempo} min de permanência no {setor}. Notificado para suporte e atendimento.',
+    historicoDisparos: [
+      {
+        id: 'disp-01',
+        timestamp: '24/03/2027 às 12:40:40 BRT',
+        pessoaNome: 'Rodrigo Ribeiro Gonçalves',
+        camera: 'CAM-ILHA-02 (Pavilhão Central - Lote ILHA-01)',
+        setor: 'Pavilhão Comercial (Estande UISA)',
+        tempoPermanencia: '145 min (Limite: 90 min)',
+        motivo: 'Tempo limite de permanência no estande excedido em 55 minutos',
+        status: 'DESPACHADO WHATSAPP',
+        nivel: 'warning',
+        hash: 'b2c3d4e5f6a10718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e'
+      }
+    ]
+  },
+  {
+    id: 'gatilho-acesso-restrito-subestacao',
+    nome: 'Acesso Não Autorizado a Área Restrita de Alta Tensão (NR-10)',
+    tipo: 'ACESSO_NAO_AUTORIZADO',
+    setorAlvo: 'Infraestrutura Técnica (Subestação 30 kVA)',
+    cameraCodigo: 'CAM-SUB-06',
+    tempoLimiteMinutos: 0,
+    nivel: 'CRITICO_SEGURANCA',
+    cor: 'rose',
+    icone: 'fa-triangle-exclamation',
+    ativo: true,
+    acao: 'ACIONAR_SIRENE_E_BRIGADA',
+    destinatario: '+55 65 99911-3000 (Brigada de Emergência & Segurança Patrimonial)',
+    mensagemTemplate: 'URGENTE LAUX ONE: Intrusão/Acesso Restrito detectado na {camera}. Indivíduo {nome} (Matrícula {matricula}) sem certificação NR-10 ativa na área de risco elétrico.',
+    historicoDisparos: [
+      {
+        id: 'disp-02',
+        timestamp: '24/03/2027 às 14:20:18 BRT',
+        pessoaNome: 'Rodrigo Ribeiro Gonçalves',
+        camera: 'CAM-SUB-06 (Subestação Elétrica 30 kVA)',
+        setor: 'Infraestrutura Técnica (Cabine Primária)',
+        motivo: 'Acesso à Cabine Primária sem credencial NR-10 no crachá ativo',
+        status: 'BRIGADA ACIONADA',
+        nivel: 'danger',
+        hash: 'c3d4e5f6a1b20718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e'
+      }
+    ]
+  },
+  {
+    id: 'gatilho-canteiro-nr18',
+    nome: 'Operador em Canteiro de Obras sem EPI Homologado (NR-18/NR-35)',
+    tipo: 'INFRACAO_EPI_CANTEIRO',
+    setorAlvo: 'Canteiro Show Safra (Montagem e Tablado)',
+    cameraCodigo: 'CAM-CAN-03',
+    tempoLimiteMinutos: 0,
+    nivel: 'ALTO_RISCO',
+    cor: 'amber',
+    icone: 'fa-helmet-safety',
+    ativo: true,
+    acao: 'NOTIFICAR_TECNICO_SEGURANCA',
+    destinatario: '+55 65 99933-4500 (SESMT / Téc. Segurança do Trabalho)',
+    mensagemTemplate: 'ALERTA SESMT: Câmera CAM-CAN-03 identificou operador sem capacete/óculos no setor de estrutura pesada.',
+    historicoDisparos: []
+  }
+];
+
+// Listar todos os gatilhos configurados e histórico
+app.get('/api/jornada-faces/gatilhos-alerta', (req, res) => {
+  res.status(200).json({
+    success: true,
+    evento: 'Show Safra MT 2027',
+    gatilhos: gatilhosAlertaConfig
+  });
+});
+
+// Alternar status ativo/inativo do gatilho
+app.post('/api/jornada-faces/gatilhos-alerta/toggle', (req, res) => {
+  const { id, ativo } = req.body || {};
+  const g = gatilhosAlertaConfig.find(item => item.id === id);
+  if (!g) return res.status(404).json({ success: false, error: 'Gatilho não encontrado' });
+  g.ativo = typeof ativo === 'boolean' ? ativo : !g.ativo;
+  res.status(200).json({ success: true, gatilho: g });
+});
+
+// Simular disparo de alerta em tempo real (para testes e validação visual imediata)
+app.post('/api/jornada-faces/simular-alerta', (req, res) => {
+  const { tipo, pessoaId } = req.body || {};
+  let p = pessoasRastreadasBanco.find(item => item.id === pessoaId) || pessoasRastreadasBanco[0];
+  const agora = new Date();
+  const timestampStr = agora.toLocaleTimeString('pt-BR');
+
+  let alertaGerado = null;
+
+  if (tipo === 'permanencia') {
+    const gatilho = gatilhosAlertaConfig.find(g => g.tipo === 'PERMANENCIA_PROLONGADA');
+    alertaGerado = {
+      id: `alerta-${Date.now()}`,
+      tipo: 'PERMANENCIA_PROLONGADA',
+      titulo: 'Permanência Prolongada em Estande Comercial',
+      pessoaNome: p.nome,
+      pessoaCargo: p.cargo,
+      camera: 'CAM-ILHA-02 (Pavilhão Central - Lote ILHA-01)',
+      setor: 'Pavilhão Comercial (Estande UISA & LX BR)',
+      tempoDwell: '145 minutos',
+      limiteMinutos: 90,
+      severidade: 'WARNING',
+      cor: 'amber',
+      icone: 'fa-clock',
+      mensagem: `O colaborador ${p.nome} permanece há 145 min no Estande ILHA-01 (limite configurado: 90 min). Alerta de atendimento comercial disparado.`,
+      timestamp: `24/03/2027 às ${timestampStr} BRT`,
+      despachoWhatsApp: {
+        status: 'ENVIADO',
+        destinatario: '+55 65 99988-1200 (Coordenador Comercial)',
+        tempoResposta: '1.2s'
+      }
+    };
+    if (gatilho) {
+      gatilho.historicoDisparos.unshift({
+        id: alertaGerado.id,
+        timestamp: alertaGerado.timestamp,
+        pessoaNome: p.nome,
+        camera: alertaGerado.camera,
+        setor: alertaGerado.setor,
+        tempoPermanencia: '145 min (Limite: 90 min)',
+        motivo: 'Permanência prolongada no Estande ILHA-01',
+        status: 'DESPACHADO WHATSAPP',
+        nivel: 'warning',
+        hash: 'b2c3d4e5f6a10718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e'
+      });
+    }
+  } else {
+    const gatilho = gatilhosAlertaConfig.find(g => g.tipo === 'ACESSO_NAO_AUTORIZADO');
+    alertaGerado = {
+      id: `alerta-${Date.now()}`,
+      tipo: 'ACESSO_NAO_AUTORIZADO',
+      titulo: 'URGENTE: Acesso Não Autorizado a Área Crítica (NR-10)',
+      pessoaNome: p.nome,
+      pessoaCargo: p.cargo,
+      matricula: p.matricula,
+      camera: 'CAM-SUB-06 (Subestação Elétrica 30 kVA)',
+      setor: 'Infraestrutura Técnica (Cabine Primária)',
+      severidade: 'CRITICAL',
+      cor: 'rose',
+      icone: 'fa-triangle-exclamation',
+      mensagem: `Intrusão/Acesso Não Autorizado detectado! ${p.nome} sem certificação NR-10 ingressou na Subestação 30 kVA. Sirene local acionada e Brigada despachada.`,
+      timestamp: `24/03/2027 às ${timestampStr} BRT`,
+      despachoWhatsApp: {
+        status: 'URGENTE_ENVIADO',
+        destinatario: '+55 65 99911-3000 (Brigada de Emergência & Segurança)',
+        tempoResposta: '0.8s'
+      }
+    };
+    if (gatilho) {
+      gatilho.historicoDisparos.unshift({
+        id: alertaGerado.id,
+        timestamp: alertaGerado.timestamp,
+        pessoaNome: p.nome,
+        camera: alertaGerado.camera,
+        setor: alertaGerado.setor,
+        motivo: 'Acesso à Subestação sem certificação NR-10 ativa',
+        status: 'BRIGADA ACIONADA',
+        nivel: 'danger',
+        hash: 'c3d4e5f6a1b20718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e'
+      });
+    }
+  }
+
+  // Emissão no barramento de eventos interno
+  if (typeof eventBus !== 'undefined') {
+    eventBus.emit('internal:security_alert', alertaGerado);
+  }
+
+  res.status(200).json({
+    success: true,
+    alerta: alertaGerado
+  });
+});
+
+// ==============================================================================
+// GERAÇÃO E DOWNLOAD DO LAUDO PERICIAL FORENSE EM FORMATO PDF
+// ==============================================================================
+app.get('/api/jornada-faces/laudo-pdf/:pessoaId/:checkpointIdx?', (req, res) => {
+  const pessoaId = req.params.pessoaId || 'usr-rodrigo';
+  const checkpointIdx = parseInt(req.params.checkpointIdx) || 0;
+  
+  let p = pessoasRastreadasBanco.find(item => item.id === pessoaId || item.matricula === pessoaId);
+  if (!p) p = pessoasRastreadasBanco[0];
+
+  const cp = p.trajetoria && p.trajetoria[checkpointIdx] ? p.trajetoria[checkpointIdx] : (p.trajetoria[0] || {});
+  const nomeSanitizado = p.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]/g, '_');
+  const filename = `Laudo_Pericial_Forense_${nomeSanitizado}_Ponto0${cp.ordem || 1}_${cp.cameraCodigo || 'CAM'}.pdf`;
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-cache');
+
+  try {
+    gerarLaudoPericialPDF(p, checkpointIdx, res);
+  } catch (err) {
+    console.error('Erro ao gerar laudo PDF:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ success: false, error: 'Erro interno ao gerar laudo pericial PDF' });
+    }
+  }
+});
 
 
 app.get('/api/vision/detections', (req, res) => {
