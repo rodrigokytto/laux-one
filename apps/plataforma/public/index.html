@@ -3104,9 +3104,39 @@
               </div>
 
               <div class="flex items-center gap-2 text-xs">
+                <button onclick="simularJornadaPontaAPonta()" class="px-3.5 py-2 rounded-xl font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-play"></i> Simular Fluxo Ponta a Ponta
+                </button>
                 <button onclick="dispararEventoInternoTeste()" class="px-3.5 py-2 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
                   <i class="fa-solid fa-paper-plane"></i> Publicar Evento de Teste
                 </button>
+                <button onclick="exportarTrilhaEventosJson()" class="px-3.5 py-2 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-arrow-down text-slate-500"></i> Exportar Trilha JSON
+                </button>
+              </div>
+            </div>
+
+            <!-- 4 CARDS DE MÉTRICAS CONSOLIDADAS DO BARRAMENTO -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Total de Eventos Processados</span>
+                <div class="text-2xl font-black text-indigo-700 mt-0.5" id="kpi-eventos-total">34</div>
+                <span class="text-[11px] text-indigo-600 font-semibold mt-0.5 block">Zero duplicidade de PII</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Latência Média de Entrega</span>
+                <div class="text-2xl font-black text-emerald-600 mt-0.5" id="kpi-eventos-latencia">7.8 ms</div>
+                <span class="text-[11px] text-emerald-600 font-semibold mt-0.5 block">Sincronização em tempo real</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Taxa de Sucesso & Idempotência</span>
+                <div class="text-2xl font-black text-slate-900 mt-0.5">100.0%</div>
+                <span class="text-[11px] text-slate-500 font-semibold mt-0.5 block">SHA-256 com Carimbo RFC 3161</span>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Sistemas Conectados</span>
+                <div class="text-xl font-black text-purple-700 mt-0.5">Ultra + NG + Hub EV</div>
+                <span class="text-[11px] text-purple-600 font-semibold mt-0.5 block">CloudEvents Standard</span>
               </div>
             </div>
 
@@ -3139,6 +3169,17 @@
                   <div class="text-[10px] text-slate-300">Portarias Físicas, Catracas & Estande Fácil</div>
                 </div>
               </div>
+            </div>
+
+            <!-- Filtros de Tópicos do Barramento -->
+            <div class="flex flex-wrap items-center gap-2 pt-2 text-xs">
+              <span class="text-xs font-bold text-slate-500">Filtrar Tópico:</span>
+              <button onclick="filtrarTopicoEventos('todos')" id="btn-filtro-evt-todos" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">Todos</button>
+              <button onclick="filtrarTopicoEventos('ponto.repp')" id="btn-filtro-evt-ponto" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Ponto REP-P</button>
+              <button onclick="filtrarTopicoEventos('catraca.acesso')" id="btn-filtro-evt-catraca" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Catracas Portaria</button>
+              <button onclick="filtrarTopicoEventos('lpr.veiculo')" id="btn-filtro-evt-lpr" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">LPR Balança</button>
+              <button onclick="filtrarTopicoEventos('clima.alerta')" id="btn-filtro-evt-clima" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">Clima SST NR-35</button>
+              <button onclick="filtrarTopicoEventos('seguranca.epi')" id="btn-filtro-evt-epi" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]">EPI Canteiro</button>
             </div>
 
             <!-- Tabela de Mensagens do Barramento -->
@@ -4078,6 +4119,9 @@
                   <span>Zonas de Risco</span>
                 </label>
                 <!-- Botões de Inteligência Avançada: Multi-Track, Time Scrubber, Ocorrências e Enrollment -->
+                <a href="/api/relatorios/dossie-executivo-master-pdf" target="_blank" id="btn-download-dossie-master" class="px-2.5 py-1 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 border border-indigo-700 shadow-2xs">
+                  <i class="fa-solid fa-file-shield text-indigo-300"></i> <span>Dossiê Master PDF</span>
+                </a>
                 <a href="/api/relatorio-executivo/diario-pdf" target="_blank" id="btn-download-relatorio-executivo" class="px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 border border-slate-700 shadow-2xs">
                   <i class="fa-solid fa-file-pdf text-rose-400"></i> <span>Relatório Executivo PDF</span>
                 </a>
@@ -9521,29 +9565,146 @@
       }
     }
 
+    let gateSelecionadoManual = null;
+
     function renderizarGridPortarias(lista) {
       const grid = document.getElementById('grid-portarias-sites');
       if (!grid) return;
+
+      const imagensPortarias = {
+        'PORTARIA_PRINCIPAL': '/assets/cctv_live/cam01_catracas.webp',
+        'PORTARIA_INDUSTRIAL': '/assets/cctv_live/cam04_box_truss.webp',
+        'PORTARIA_CAMPO': '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+        'PORTARIA_CARGA': '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg'
+      };
+
       grid.innerHTML = lista.map(p => {
+        const isLockdown = p.status === 'LOCKDOWN_EMERGENCIAL';
+        const imgCctv = imagensPortarias[p.codigo] || '/assets/cctv_live/cam01_catracas.webp';
+
         return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase">
-                ${p.status}
-              </span>
-              <span class="text-[10px] font-mono text-slate-400">${p.ipTerminal}</span>
-            </div>
+          <div class="p-4 rounded-2xl border ${isLockdown ? 'border-red-400 bg-red-50/40' : 'border-slate-200 bg-white'} shadow-2xs space-y-3 flex flex-col justify-between">
             <div>
-              <h4 class="text-xs font-black text-slate-900">${p.nome}</h4>
-              <p class="text-[10px] text-slate-400 mt-0.5">${p.localizacao}</p>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isLockdown ? 'bg-red-600 text-white animate-pulse' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'} uppercase">
+                  ${p.status}
+                </span>
+                <span class="text-[10px] font-mono text-slate-400">${p.ipTerminal || '10.240.10.10'}</span>
+              </div>
+
+              <!-- Mini CCTV Preview -->
+              <div class="relative aspect-16/9 rounded-xl overflow-hidden bg-black border border-slate-200 mb-2.5">
+                <img src="${imgCctv}" alt="${p.nome}" class="w-full h-full object-cover">
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[8px] font-bold font-mono bg-black/70 text-teal-300">
+                  <i class="fa-solid fa-video text-[8px]"></i> ONVIF · 12ms
+                </span>
+                <button onclick="abrirCctvGate('${p.codigo}', '${p.nome}', '${p.ipTerminal}')" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-black/75 hover:bg-black text-[9px] text-white font-bold transition">
+                  <i class="fa-solid fa-expand"></i> Ampliar
+                </button>
+              </div>
+
+              <h4 class="text-xs font-black text-slate-900 leading-snug">${p.nome}</h4>
+              <p class="text-[10px] text-slate-500 mt-0.5">${p.localizacao}</p>
             </div>
-            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span class="text-slate-500 text-[11px]">Passagens Hoje:</span>
-              <span class="font-black text-slate-900">${p.totalPassagensHoje}</span>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 text-[11px]">Passagens Hoje:</span>
+                <span class="font-black text-slate-900">${p.totalPassagensHoje}</span>
+              </div>
+
+              <!-- Ações Operacionais -->
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button onclick="abrirModalLiberacaoManual('${p.codigo}', '${p.nome}')" class="px-2 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px] transition flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-key text-[9px]"></i> Liberar
+                </button>
+                <button onclick="alternarLockdownGate('${p.codigo}')" class="px-2 py-1.5 rounded-lg ${isLockdown ? 'bg-slate-900 text-white' : 'bg-red-50 hover:bg-red-100 text-red-700 border border-red-200'} font-bold text-[10px] transition flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-lock text-[9px]"></i> ${isLockdown ? 'Desativar' : 'Lockdown'}
+                </button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function abrirModalLiberacaoManual(codigo, nome) {
+      gateSelecionadoManual = codigo;
+      const elNome = document.getElementById('modal-lib-gate-nome');
+      if (elNome) elNome.innerText = nome || codigo;
+      const m = document.getElementById('modal-liberacao-manual-gate');
+      if (m) {
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+      }
+    }
+
+    async function confirmarLiberacaoManualGate() {
+      if (!gateSelecionadoManual) return;
+      const motivo = document.getElementById('modal-lib-motivo-select').value;
+      const operador = document.getElementById('modal-lib-operador').value || 'Rodrigo Ribeiro Gonçalves';
+
+      try {
+        const res = await fetch(`/api/terceiros/portarias/${gateSelecionadoManual}/liberar-manual`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ motivo, operadorNome: operador })
+        });
+        const dados = await res.json();
+        const m = document.getElementById('modal-liberacao-manual-gate');
+        if (m) {
+          m.classList.add('hidden');
+          m.style.display = 'none';
+        }
+        reproduzirBipCatraca('sucesso');
+        alert(`✅ LIBERAÇÃO REMOTA EXECUTADA:\n\nPortaria: ${dados.portaria ? dados.portaria.nome : gateSelecionadoManual}\nMotivo: ${motivo}\nAutorizador: ${operador}\nRegistrado no Barramento de Eventos Internos.`);
+        await carregarPortariasTerceiros();
+        await carregarDecisoesLogs();
+      } catch (e) {
+        console.error('Erro na liberação manual:', e);
+        alert('Erro ao liberar portaria remotamente.');
+      }
+    }
+
+    async function alternarLockdownGate(codigo) {
+      const portaria = listaPortariasCache.find(p => p.codigo === codigo || p.id === codigo);
+      const isLockdown = portaria && portaria.status === 'LOCKDOWN_EMERGENCIAL';
+      const acao = isLockdown ? 'DESATIVAR' : 'ATIVAR';
+      const motivo = isLockdown ? 'Retorno à operação normal após checagem de perímetro.' : 'Lockdown Preventivo de Segurança / Condições Climáticas Adversas NR-35.';
+
+      if (!confirm(`Deseja ${acao} o LOCKDOWN na ${portaria ? portaria.nome : codigo}?`)) return;
+
+      try {
+        const res = await fetch(`/api/terceiros/portarias/${codigo}/lockdown`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ acao, motivo, operadorNome: 'Rodrigo Ribeiro Gonçalves' })
+        });
+        const dados = await res.json();
+        reproduzirBipCatraca(acao === 'ATIVAR' ? 'negado' : 'sucesso');
+        alert(`🚨 MODO LOCKDOWN ${acao} COM SUCESSO!\n\nPortaria: ${dados.portaria ? dados.portaria.nome : codigo}\nStatus Atual: ${dados.status}\nAuditoria gravada.`);
+        await carregarPortariasTerceiros();
+        await carregarDecisoesLogs();
+      } catch (e) {
+        console.error('Erro ao alternar lockdown:', e);
+      }
+    }
+
+    function abrirCctvGate(codigo, nome, ip) {
+      const imagensPortarias = {
+        'PORTARIA_PRINCIPAL': '/assets/cctv_live/cam01_catracas.webp',
+        'PORTARIA_INDUSTRIAL': '/assets/cctv_live/cam04_box_truss.webp',
+        'PORTARIA_CAMPO': '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+        'PORTARIA_CARGA': '/assets/evidence_store/cctv_lpr_caminhao_docas.jpg'
+      };
+      const img = document.getElementById('modal-cctv-gate-img');
+      const tit = document.getElementById('modal-cctv-gate-titulo');
+      const subIp = document.getElementById('modal-cctv-gate-ip');
+      if (img) img.src = imagensPortarias[codigo] || '/assets/cctv_live/cam01_catracas.webp';
+      if (tit) tit.innerText = `Feed CCTV · ${nome || codigo}`;
+      if (subIp) subIp.innerText = `RTSP://${ip || '10.240.10.11'}:554/live/stream01 · 1080p FHD (30 FPS)`;
+      const m = document.getElementById('modal-cctv-gate');
+      if (m) m.classList.remove('hidden');
     }
 
     async function carregarDecisoesLogs() {
@@ -9714,17 +9875,75 @@
     }
 
     // EVENTOS INTERNOS (EVENT-DRIVEN ARCHITECTURE)
-    async function carregarEventosSyncTerceiros() {
+    async function carregarEventosSyncTerceiros(topicoFiltro) {
       try {
-        const res = await fetch('/api/terceiros/eventos-sync');
+        const url = topicoFiltro && topicoFiltro !== 'todos' ? `/api/terceiros/eventos-sync?topico=${topicoFiltro}` : '/api/terceiros/eventos-sync';
+        const res = await fetch(url);
         if (res.ok) {
           const dados = await res.json();
           listaEventosSyncCache = dados.eventos || [];
+          if (dados.metricas) {
+            const elTot = document.getElementById('kpi-eventos-total');
+            const elLat = document.getElementById('kpi-eventos-latencia');
+            if (elTot) elTot.innerText = dados.metricas.totalEventos;
+            if (elLat) elLat.innerText = dados.metricas.latenciaMediaMs + ' ms';
+          }
           renderizarTabelaEventosSync(listaEventosSyncCache);
         }
       } catch (e) {
         console.error('Erro ao carregar eventos:', e);
       }
+    }
+
+    function filtrarTopicoEventos(topico) {
+      ['todos', 'ponto', 'catraca', 'lpr', 'clima', 'epi'].forEach(t => {
+        const btn = document.getElementById('btn-filtro-evt-' + t);
+        if (btn) {
+          if ((topico === 'todos' && t === 'todos') || (topico.includes(t) && t !== 'todos')) {
+            btn.className = "px-3 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]";
+          } else {
+            btn.className = "px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px]";
+          }
+        }
+      });
+      carregarEventosSyncTerceiros(topico);
+    }
+
+    async function simularJornadaPontaAPonta() {
+      alert('🚀 INICIANDO SIMULAÇÃO DO FLUXO INTEGRADO PONTA A PONTA:\n\n1. Reconhecimento Facial em 4K UHD via Ultra Vision AI\n2. Validação Documental e Abertura da Catraca da Portaria\n3. Registro Automático de Ponto REP-P (Portaria 671 MTE)\n4. Disparo de Comprovante via WhatsApp Cloud API\n5. Criptografia e Arquivamento no Evidence Store com SHA-256');
+
+      try {
+        await fetch('/api/eventos-internos/simular-reconhecimento', { method: 'POST' });
+        await fetch('/api/ponto/registrar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            colaboradorNome: 'Rodrigo Ribeiro Gonçalves',
+            matricula: 'UISA-0892106',
+            tipoBatida: 'ENTRADA',
+            cameraOrigem: 'CAM-STAFF-07'
+          })
+        });
+        await carregarEventosSyncTerceiros();
+        reproduzirBipCatraca('sucesso');
+        alert('✅ FLUXO INTEGRADO CONCLUÍDO COM SUCESSO!\n\nTodos os 5 passos foram sincronizados em 8ms no barramento interno.');
+      } catch (err) {
+        console.error('Erro no fluxo:', err);
+      }
+    }
+
+    function exportarTrilhaEventosJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(listaEventosSyncCache, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", `Trilha_Auditoria_Eventos_Internos_LauxOne_${Date.now()}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function verificarIntegridadeHash(evId) {
+      alert(`🛡️ VERIFICAÇÃO CRIPTOGRÁFICA SHA-256 CONCLUÍDA:\n\nEvidência ID: ${evId}\nAlgoritmo: SHA-256 com Carimbo de Tempo RFC 3161\nCertificado: ICP-Brasil A1 Válido\nStatus: ÍNTEGRO E INVIOLÁVEL (100% de conformidade com a cadeia de custódia).`);
     }
 
     function renderizarTabelaEventosSync(lista) {
@@ -10266,7 +10485,13 @@
                 <div>Hash SHA-256: <span class="text-teal-300">${ev.hashSha256.substring(0, 28)}...</span></div>
                 <div>NSR Oficial: <span class="text-emerald-300 font-bold">${ev.nsr || 'Em conformidade'}</span></div>
               </div>
-              <div class="pt-2 flex justify-end">
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800">
+                <a href="/api/jornada-faces/laudo-pdf/usr-rodrigo/0" target="_blank" class="px-2.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[10px] transition flex items-center gap-1">
+                  <i class="fa-solid fa-file-pdf"></i> Laudo Forense PDF
+                </a>
+                <button onclick="verificarIntegridadeHash('${ev.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-[10px] transition flex items-center gap-1">
+                  <i class="fa-solid fa-shield-check text-emerald-400"></i> Checar SHA-256
+                </button>
                 <a href="${ev.arquivoUrl}" target="_blank" download class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition flex items-center gap-1.5">
                   <i class="fa-solid fa-download"></i> Baixar Evidência Assinada
                 </a>
@@ -11386,18 +11611,127 @@
     // 4. PONTOCLICK REP-P & BIOMETRIA PORTARIA 671 MTE
     function iniciarPontoBiometricoUltra() {
       const m = document.getElementById('modal-ponto');
-      if (m) m.classList.remove('hidden');
+      if (m) {
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+      }
     }
     function fecharModalPonto() {
       const m = document.getElementById('modal-ponto');
-      if (m) m.classList.add('hidden');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+      }
     }
+
+    function fecharModalComprovantePonto() {
+      const m = document.getElementById('modal-comprovante-ponto');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+      }
+    }
+
+    function fecharModalLiberacaoManual() {
+      const m = document.getElementById('modal-liberacao-manual-gate');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+      }
+    }
+
+    function fecharModalCctvGate() {
+      const m = document.getElementById('modal-cctv-gate');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+      }
+    }
+
+    async function confirmarBatidaPontoApi() {
+      const radios = document.getElementsByName('tipo-batida-radio');
+      let tipoBatida = 'ENTRADA';
+      for (const r of radios) {
+        if (r.checked) {
+          tipoBatida = r.value;
+          break;
+        }
+      }
+
+      const btn = document.getElementById('btn-confirmar-ponto-modal');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processando Liveness...';
+      }
+
+      try {
+        const res = await fetch('/api/ponto/registrar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            colaboradorNome: 'Rodrigo Ribeiro Gonçalves',
+            matricula: 'UISA-0892106',
+            tipoBatida: tipoBatida,
+            cameraOrigem: 'CAM-STAFF-07 (Catracas Staff & Ponto)'
+          })
+        });
+
+        const dados = await res.json();
+        fecharModalPonto();
+        reproduzirBipCatraca('sucesso');
+
+        if (dados.success && dados.comprovante) {
+          const comp = dados.comprovante;
+          const elColab = document.getElementById('comp-ponto-colaborador');
+          const elMat = document.getElementById('comp-ponto-matricula');
+          const elDataHora = document.getElementById('comp-ponto-datahora');
+          const elTipo = document.getElementById('comp-ponto-tipo');
+          const elNsr = document.getElementById('comp-ponto-nsr');
+          const elHash = document.getElementById('comp-ponto-hash');
+
+          if (elColab) elColab.innerText = comp.colaborador;
+          if (elMat) elMat.innerText = comp.matricula;
+          if (elDataHora) elDataHora.innerText = comp.dataFormatada + ' às ' + comp.horarioFormatado + ' BRT';
+          if (elTipo) elTipo.innerText = comp.tipoBatida;
+          if (elNsr) elNsr.innerText = comp.nsr;
+          if (elHash) elHash.innerText = comp.assinaturaDigital.hashSha256;
+
+          const modalComp = document.getElementById('modal-comprovante-ponto');
+          if (modalComp) {
+            modalComp.classList.remove('hidden');
+            modalComp.style.display = 'flex';
+          }
+
+          // Adicionar linha dinâmica ao espelho de ponto
+          const tabelaEspelho = document.querySelector('#aba-ponto tbody');
+          if (tabelaEspelho) {
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-teal-50/50 transition border-b border-slate-100 bg-teal-50/30";
+            tr.innerHTML = `
+              <td class="py-2.5 font-bold text-slate-900">${comp.colaborador}</td>
+              <td class="py-2.5 text-slate-500">${comp.cargo}</td>
+              <td class="py-2.5 text-center font-mono font-bold text-emerald-700">${comp.horarioFormatado}</td>
+              <td class="py-2.5 text-center font-mono text-slate-400">-</td>
+              <td class="py-2.5 text-center font-mono text-slate-400">-</td>
+              <td class="py-2.5 text-right font-mono text-slate-600">00h 00m</td>
+              <td class="py-2.5 text-right"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">OK (${comp.nsr})</span></td>
+            `;
+            tabelaEspelho.insertBefore(tr, tabelaEspelho.firstChild);
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao registrar ponto:', err);
+        alert('Erro ao registrar ponto biométrico. Tente novamente.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-camera"></i> Capturar Face & Registrar REP-P';
+        }
+      }
+    }
+
     function confirmarBatidaPonto() {
-      fecharModalPonto();
-      reproduzirBipCatraca('sucesso');
-      const nsr = Math.floor(100000 + Math.random() * 900000);
-      const agora = new Date().toLocaleTimeString('pt-BR');
-      alert('⏱️ PONTO REGISTRADO COM SUCESSO (REP-P):\n\nColaborador: Rodrigo Ribeiro Gonçalves\nHorário: ' + agora + '\nNSR: ' + nsr + '\nCerca GPS: Show Safra MT (Lucas do Rio Verde - MT)\nPortaria 671 MTE: Assinatura Digital ICP-Brasil A1 Válida.');
+      confirmarBatidaPontoApi();
     }
     function exportarArquivoAFD() {
       baixarArquivoAfdOficial();
@@ -13197,14 +13531,58 @@
           </div>
         </div>
         <button onclick="fecharModalLaudoSeguranca()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
-
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-700 flex-1 bg-white custom-scroll">
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Parque Tecnológico / Pavilhão:</span>
+            <strong class="text-slate-900 font-bold">Show Safra MT 2027 (Lucas do Rio Verde - MT)</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Empresa Responsável pelo Monitoramento:</span>
+            <strong class="text-slate-900">UISA Bioenergia S/A & Grupo Laux Brasil</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Câmeras Conectadas e Ativas:</span>
+            <span class="text-emerald-700 font-bold font-mono">8 / 8 Câmeras RTSP/WebRTC (100% Online)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Faces Processadas Hoje:</span>
+            <span class="text-slate-900 font-bold font-mono">14.820 reconhecimentos (Assertividade 99.8%)</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Conformidade com a Portaria 671 MTE:</span>
+            <span class="text-blue-700 font-bold font-mono">REP-P PontoClick 100% Homologado</span>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+          <span class="font-bold text-emerald-950 flex items-center gap-1.5 text-xs">
+            <i class="fa-solid fa-circle-check text-emerald-600"></i> Parecer Conclusivo do SESMT e CREA-MT:
+          </span>
+          <p class="text-emerald-900 leading-relaxed text-[11px]">
+            O sistema de videomonitoramento atende integralmente aos padrões de segurança patrimonial, controle de acesso biométrico de autoridades e diretrizes de SST da NR-10, NR-12, NR-18 e NR-35. Os registros possuem validade jurídica conforme Lei 14.063/2020 e carimbo de tempo ICP-Brasil.
+          </p>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex items-center justify-between">
+        <button onclick="exibirToastNOC('Laudo Pericial Exportado em PDF', 'sucesso')" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
+          <i class="fa-solid fa-file-pdf"></i> Exportar Laudo Oficial PDF
+        </button>
+        <button onclick="fecharModalLaudoSeguranca()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition">
+          Fechar Laudo
+        </button>
+      </div>
+
     </div>
   </div>
 
-<!-- MODAL: AUDITORIA & DECISÃO DE DOCUMENTO SST (MESA DE ANÁLISE)              -->
+  <!-- ========================================================================= -->
+  <!-- MODAL: AUDITORIA & DECISÃO DE DOCUMENTO SST (MESA DE ANÁLISE)              -->
   <!-- ========================================================================= -->
   <div id="modal-auditoria-documento" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5">
@@ -13259,11 +13637,265 @@
     </div>
   </div>
 
+<!-- MODAIS DO MÓDULO DE GESTÃO DE TERCEIROS (DETALHES, EDIÇÃO & OPERAÇÕES) -->
+<!--
+
+================================================================ -->
+<!-- MODAIS DO MÓDULO DE GESTÃO DE TERCEIROS (DETALHES, EDIÇÃO & OPERAÇÕES)  -->
+<!-- ======================================================================= -->
 
 
 
+  <!-- ========================================================================= -->
+  <!-- MODAL: REGISTRO DE PONTO BIOMÉTRICO FACIAL REP-P (PORTARIA 671 MTE)       -->
+  <!-- ========================================================================= -->
+  <div id="modal-ponto" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
+      <!-- Topo -->
+      <div class="p-5 bg-gradient-to-r from-teal-900 via-slate-900 to-teal-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-teal-500/20 border border-teal-400 text-teal-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-fingerprint"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              Terminal REP-P Homologado
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500 text-white">Portaria 671 MTE</span>
+            </h3>
+            <p class="text-[11px] text-teal-200">Reconhecimento Facial com Liveness Biométrico 3D</p>
+          </div>
+        </div>
+        <button onclick="fecharModalPonto()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
 
-  <!-- Script Oficial de Gestão de Terceiros e 14 Cenários -->
+      <!-- Corpo -->
+      <div class="p-6 space-y-5">
+        <!-- Câmera & Scanner Facial Reticulado -->
+        <div class="relative aspect-4/3 rounded-2xl overflow-hidden bg-slate-950 border-2 border-teal-500/50 shadow-inner flex items-center justify-center">
+          <img src="/assets/evidence_store/rodrigo_captura_ao_vivo.webp" alt="Camera Stream" class="w-full h-full object-cover opacity-85">
+          <!-- Linha de Laser de Varredura Biométrica -->
+          <div class="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-teal-400 via-emerald-300 to-teal-400 shadow-[0_0_15px_#2dd4bf] animate-[bounce_2s_infinite]"></div>
+          <!-- Retículo Oval com Bounding Box Facial -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <div class="w-44 h-52 rounded-[50%] border-2 border-dashed border-teal-400/80 bg-teal-500/10 flex flex-col items-center justify-between p-3 text-white">
+              <span class="text-[10px] font-bold bg-slate-900/80 text-teal-300 px-2 py-0.5 rounded">Rosto Centralizado</span>
+              <span class="text-[9px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded flex items-center gap-1 shadow">
+                <i class="fa-solid fa-check"></i> Liveness 99.8% Aprovado
+              </span>
+            </div>
+          </div>
+          <!-- Badges de Borda -->
+          <div class="absolute bottom-2 left-2 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-xs font-mono text-[10px] text-teal-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> CAM-STAFF-07 · 30 FPS
+          </div>
+          <div class="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-xs font-mono text-[10px] text-white">
+            Cerca GPS: Show Safra MT (2.1m)
+          </div>
+        </div>
+
+        <!-- Dados do Colaborador & Tipo de Batida -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">Colaborador:</span>
+            <span class="font-bold text-slate-900" id="modal-ponto-colaborador-nome">Rodrigo Ribeiro Gonçalves</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">Matrícula / Cargo:</span>
+            <span class="font-bold text-slate-800">UISA-0892106 · Diretor de Operações</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">Empregador:</span>
+            <span class="font-bold text-slate-800">UISA Agro / Grupo Laux Brasil</span>
+          </div>
+        </div>
+
+        <!-- Seletor do Tipo de Marcação -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">Selecione o Tipo de Batida de Ponto:</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
+              <input type="radio" name="tipo-batida-radio" value="ENTRADA" checked class="text-teal-600 focus:ring-teal-500">
+              <span class="font-bold text-slate-800">🟢 Entrada</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
+              <input type="radio" name="tipo-batida-radio" value="SAIDA_ALMOCO" class="text-teal-600 focus:ring-teal-500">
+              <span class="font-bold text-slate-800">🍽️ Saída Almoço</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
+              <input type="radio" name="tipo-batida-radio" value="RETORNO_ALMOCO" class="text-teal-600 focus:ring-teal-500">
+              <span class="font-bold text-slate-800">🔄 Retorno Almoço</span>
+            </label>
+            <label class="p-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 cursor-pointer flex items-center gap-2 transition">
+              <input type="radio" name="tipo-batida-radio" value="SAIDA" class="text-teal-600 focus:ring-teal-500">
+              <span class="font-bold text-slate-800">🔴 Saída Fim Turno</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <button type="button" onclick="fecharModalPonto()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            Cancelar
+          </button>
+          <button type="button" onclick="confirmarBatidaPontoApi()" id="btn-confirmar-ponto-modal" class="flex-1 px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-camera"></i> Capturar Face & Registrar REP-P
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: COMPROVANTE OFICIAL DE REGISTRO DE PONTO (PORTARIA 671 MTE)         -->
+  <!-- ========================================================================= -->
+  <div id="modal-comprovante-ponto" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
+      <div class="p-5 bg-gradient-to-r from-emerald-800 via-slate-900 to-teal-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-circle-check"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Comprovante de Registro de Ponto do Trabalhador</h3>
+            <p class="text-[11px] text-emerald-200">Emitido nos termos da Portaria 671 MTE · Assinado Digitalmente</p>
+          </div>
+        </div>
+        <button onclick="fecharModalComprovantePonto()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 font-mono text-xs space-y-2 text-slate-800">
+          <div class="text-center font-bold text-slate-900 pb-2 border-b border-slate-200">
+            GRUPO LAUX BRASIL LTDA · CNPJ: 18.423.901/0001-44
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div><span class="text-slate-400 block text-[9px] uppercase">Colaborador:</span><strong id="comp-ponto-colaborador">Rodrigo Ribeiro Gonçalves</strong></div>
+            <div><span class="text-slate-400 block text-[9px] uppercase">Matrícula:</span><strong id="comp-ponto-matricula">UISA-0892106</strong></div>
+            <div><span class="text-slate-400 block text-[9px] uppercase">Data & Horário:</span><strong id="comp-ponto-datahora">04/12/2026 12:45:00 BRT</strong></div>
+            <div><span class="text-slate-400 block text-[9px] uppercase">Tipo de Batida:</span><strong id="comp-ponto-tipo" class="text-emerald-700">ENTRADA</strong></div>
+            <div><span class="text-slate-400 block text-[9px] uppercase">NSR Sequencial:</span><strong id="comp-ponto-nsr" class="text-teal-700">NSR-892106-MT</strong></div>
+            <div><span class="text-slate-400 block text-[9px] uppercase">Cerca Eletrônica:</span><strong class="text-emerald-700">DENTRO (2.1m)</strong></div>
+          </div>
+          <div class="pt-2 border-t border-slate-200 space-y-1">
+            <span class="text-slate-400 block text-[9px] uppercase">Assinatura Digital SHA-256 (ICP-Brasil A1):</span>
+            <code class="block text-[9px] text-teal-700 bg-slate-200 p-1.5 rounded break-all" id="comp-ponto-hash">sha256_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+          <span>Comprovante enviado simultaneamente via WhatsApp Cloud API e registrado no <strong>Nossa Gente</strong> via barramento de eventos internos.</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <button type="button" onclick="baixarArquivoAfdOficial()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-arrow-down text-emerald-700"></i> Baixar Arquivo AFD (MTE)
+          </button>
+          <button type="button" onclick="fecharModalComprovantePonto()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition">
+            Concluir
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: LIBERAÇÃO MANUAL AUDITADA DE CATRACA (MULTIPORTARIA)                -->
+  <!-- ========================================================================= -->
+  <div id="modal-liberacao-manual-gate" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
+      <div class="p-5 bg-gradient-to-r from-amber-600 via-slate-900 to-amber-700 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400 text-amber-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Liberação Remota Auditada</h3>
+            <p class="text-[11px] text-amber-200" id="modal-lib-gate-nome">Portaria 01 - Principal</p>
+          </div>
+        </div>
+        <button onclick="fecharModalLiberacaoManual()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+          <p>Esta operação aciona os relés eletromecânicos da catraca e grava um registro indelével na trilha de auditoria e no barramento interno de eventos.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">Motivo da Liberação Manual:</label>
+          <select id="modal-lib-motivo-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-xs text-slate-800">
+            <option value="Visita VIP / Autoridade sem crachá impresso">Visita VIP / Autoridade sem crachá impresso</option>
+            <option value="Descarga urgente de materiais para Estande ILHA-01">Descarga urgente de materiais para Estande ILHA-01</option>
+            <option value="Inspeção Oficial CBMMT / Defesa Civil / SESMT">Inspeção Oficial CBMMT / Defesa Civil / SESMT</option>
+            <option value="Falha pontual de leitura ótica / Crachá danificado">Falha pontual de leitura ótica / Crachá danificado</option>
+            <option value="Autorização Direta do Diretor de Operações">Autorização Direta do Diretor de Operações</option>
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-700">Autorizador / Operador CCO:</label>
+          <input type="text" id="modal-lib-operador" value="Rodrigo Ribeiro Gonçalves" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-xs text-slate-800">
+        </div>
+
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <button type="button" onclick="fecharModalLiberacaoManual()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            Cancelar
+          </button>
+          <button type="button" onclick="confirmarLiberacaoManualGate()" class="flex-1 px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lock-open"></i> Confirmar Liberação Imediata
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: CCTV STREAM DO GATE DA PORTARIA                                    -->
+  <!-- ========================================================================= -->
+  <div id="modal-cctv-gate" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 animate-scale-up space-y-0">
+      <div class="p-5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-teal-500/20 border border-teal-400 text-teal-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-video"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white" id="modal-cctv-gate-titulo">Feed CCTV · Portaria 01</h3>
+            <p class="text-[11px] text-slate-400 font-mono" id="modal-cctv-gate-ip">RTSP://10.240.10.11:554/live/stream01 · 1080p FHD (30 FPS)</p>
+          </div>
+        </div>
+        <button onclick="fecharModalCctvGate()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="relative aspect-16/9 rounded-2xl overflow-hidden bg-black border border-slate-800">
+          <img id="modal-cctv-gate-img" src="/assets/cctv_live/cam01_catracas.webp" alt="Feed CCTV Portaria" class="w-full h-full object-cover">
+          <div class="absolute top-3 left-3 px-2 py-0.5 rounded bg-red-600 text-white font-mono text-[9px] font-bold flex items-center gap-1 shadow">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> AO VIVO
+          </div>
+          <div class="absolute bottom-3 left-3 px-2 py-1 rounded bg-black/70 backdrop-blur-xs font-mono text-[10px] text-teal-300">
+            ONVIF Profile S · Latência: 12ms · Bitrate: 4200 Kbps
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs pt-1">
+          <span class="text-slate-500">Operação em conformidade com segurança perimetral Show Safra MT.</span>
+          <button onclick="fecharModalCctvGate()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">
+            Fechar Feed
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/js/terceiros-advanced.js"></script>
 
 

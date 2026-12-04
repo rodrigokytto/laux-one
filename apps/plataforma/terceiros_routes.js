@@ -16,6 +16,8 @@ const { gerarDossieSSTPDF, gerarCSVTerceiros } = require('./terceiros_relatorio_
  * =========================================================================
  */
 
+const { emitirEventoInterno, obterHistoricoEventos, obterMetricasBarramento } = require('./eventos_service');
+
 // 1. FORNECEDORES E PRESTADORES HOMOLOGADOS
 let FORNECEDORES_TERCEIROS = [
   {
@@ -2192,25 +2194,129 @@ function registrarRotasTerceiros(app) {
   // 14. EVENTOS DE SINCRONIZAÇÃO INTERNA (BARRAMENTO)
   // =========================================================================
   app.get('/api/terceiros/eventos-sync', (req, res) => {
+    const { topico, origem, limite } = req.query;
+    const eventosCanonicos = obterHistoricoEventos({ topico, origem, limite: limite || 100 });
+    const metricas = obterMetricasBarramento();
     res.status(200).json({
       sucesso: true,
-      total: BARRAMENTO_EVENTOS_SYNC.length,
-      eventos: BARRAMENTO_EVENTOS_SYNC
+total: eventosCanonicos.length,
+      metricas,
+      eventos: eventosCanonicos
+    });
+  });
+
+  // 8.1 CONTROLE OPERACIONAL DE PORTARIAS: LIBERAÇÃO MANUAL AUDITADA
+  app.post('/api/terceiros/portarias/:codigo/liberar-manual', (req, res) => {
+    const { codigo } = req.params;
+    const { motivo, operadorNome, catracaNome } = req.body || {};
+    const portaria = PORTARIAS_OPERACIONAIS.find(p => p.codigo === codigo || p.id === codigo) || PORTARIAS_OPERACIONAIS[0];
+    portaria.totalPassagensHoje = (portaria.totalPassagensHoje || 0) + 1;
+
+    const logManual = {
+      id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+      horario: new Date().toLocaleString('pt-BR'),
+      trabalhadorNome: 'Liberação Remota Auditada',
+      fornecedorNome: 'Comando Central de Segurança Laux One',
+      cargo: operadorNome || 'Rodrigo Ribeiro Gonçalves',
+      portaria: portaria.nome,
+      dispositivo: catracaNome || portaria.catracas[0]?.nome || 'Catraca Principal',
+      direcao: 'ENTRADA',
+      decisao: 'LIBERADO',
+      motivo: `LIBERAÇÃO MANUAL AUDITADA: ${motivo || 'Autorização CCO / Sala de Operações'}`,
+      tarjaZona: '#10B981',
+      tempoRespostaMs: 14,
+      antiPassbackEstado: 'IGNORADO_MANUAL'
+    };
+    DECISOES_ACESSO_LOGS.unshift(logManual);
+
+    emitirEventoInterno({
+      topico: 'catraca.liberacao_manual',
+      origem: portaria.codigo,
+      destino: 'ULTRA_VISION_IA',
+      entidade: `${portaria.nome} (${logManual.dispositivo})`,
+      detalhe: logManual.motivo,
+      payload: { operador: operadorNome, motivo, portaria: portaria.nome }
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: `Catraca liberada remotamente na ${portaria.nome}. Auditoria registrada.`,
+      portaria,
+      log: logManual
+    });
+  });
+
+  // 8.2 CONTROLE OPERACIONAL DE PORTARIAS: LOCKDOWN EMERGENCIAL
+  app.post('/api/terceiros/portarias/:codigo/lockdown', (req, res) => {
+    const { codigo } = req.params;
+    const { acao, motivo, operadorNome } = req.body || {};
+    const portaria = PORTARIAS_OPERACIONAIS.find(p => p.codigo === codigo || p.id === codigo) || PORTARIAS_OPERACIONAIS[0];
+    const ativar = acao === 'ATIVAR' || portaria.status !== 'LOCKDOWN_EMERGENCIAL';
+    portaria.status = ativar ? 'LOCKDOWN_EMERGENCIAL' : 'ATIVA';
+
+    const logLockdown = {
+      id: 'DEC-' + Math.floor(8000 + Math.random() * 1000),
+      horario: new Date().toLocaleString('pt-BR'),
+      trabalhadorNome: `ALERTA DE SEGURANÇA: ${portaria.status}`,
+      fornecedorNome: 'CCO Laux One / Brigada Show Safra',
+      cargo: operadorNome || 'Diretoria de Operações',
+      portaria: portaria.nome,
+      dispositivo: 'Todas as Catracas & Cancelas',
+      direcao: 'BLOQUEIO_TOTAL',
+      decisao: ativar ? 'BLOQUEADO' : 'LIBERADO',
+      motivo: ativar ? `LOCKDOWN EMERGENCIAL ATIVADO: ${motivo || 'Protocolo de Segurança / SST Ativado'}` : 'Lockdown Desativado. Portaria restabelecida ao modo normal.',
+      tarjaZona: ativar ? '#EF4444' : '#10B981',
+      tempoRespostaMs: 8,
+      antiPassbackEstado: 'TRAVADO'
+    };
+    DECISOES_ACESSO_LOGS.unshift(logLockdown);
+
+    emitirEventoInterno({
+      topico: 'catraca.lockdown',
+      origem: 'CCO_SEGURANCA',
+      destino: portaria.codigo,
+      entidade: portaria.nome,
+      detalhe: logLockdown.motivo,
+      payload: { status: portaria.status, operador: operadorNome, motivo }
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: `Status da ${portaria.nome} alterado para ${portaria.status}.`,
+      portaria,
+      status: portaria.status,
+      log: logLockdown
     });
   });
 
   app.post('/api/terceiros/eventos-sync/publicar', (req, res) => {
-    const { evento, conteudo, origem } = req.body;
-    const novo = {
-      id: 'evt-sync-' + String(BARRAMENTO_EVENTOS_SYNC.length + 1).padStart(2, '0'),
-      horario: new Date().toLocaleString('pt-BR'),
-      origem: origem || 'SISTEMA_CORPORATIVO_RH',
-      evento: evento || 'EVENTO_TESTE_BARRAMENTO',
-      conteudo: conteudo || 'Evento de teste publicado via painel de governança corporativa.',
+    const { topico, origem, destino, entidade, detalhe, payload, evento, conteudo } = req.body || {};
+    const topicoFinal = topico || evento || 'EVENTO_GENERICO_SINCRONIZACAO';
+    const detalheFinal = detalhe || conteudo || 'Sincronização por evento interno executada com sucesso.';
+    const origemFinal = origem || 'NOSSA_GENTE_UISA';
+
+    const novoEvento = emitirEventoInterno({
+      topico: topicoFinal,
+      origem: origemFinal,
+      destino: destino || 'LAUX_ONE_CLOUD',
+      entidade: entidade || 'Sistema Corporativo',
+      detalhe: detalheFinal,
+      payload: payload || {}
+    });
+
+    const novoLegado = {
+      id: novoEvento.id,
+      horario: novoEvento.dataHoraFormatada || new Date().toLocaleString('pt-BR'),
+      origem: origemFinal,
+      evento: topicoFinal,
+      conteudo: detalheFinal,
       status: 'SINCRONIZADO'
     };
-    BARRAMENTO_EVENTOS_SYNC.unshift(novo);
-    res.status(201).json({ sucesso: true, evento: novo });
+    if (typeof BARRAMENTO_EVENTOS_SYNC !== 'undefined') {
+      BARRAMENTO_EVENTOS_SYNC.unshift(novoLegado);
+    }
+
+    res.status(201).json({ sucesso: true, evento: novoEvento, eventoLegado: novoLegado });
   });
 
   // =========================================================================

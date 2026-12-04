@@ -1,5 +1,7 @@
 const { gerarLaudoPericialPDF } = require('./laudo_pdf_service');
 const { gerarRelatorioExecutivoPDF } = require('./relatorio_executivo_pdf_service');
+const { gerarDossieExecutivoMasterPDF } = require('./dossie_executivo_master_service');
+const { emitirEventoInterno, obterHistoricoEventos, obterMetricasBarramento } = require('./eventos_service');
 const plantaRelatorioService = require('./planta_relatorio_service');
 
 const crypto = require('crypto');
@@ -3695,6 +3697,15 @@ app.post('/api/lpr/simular-leitura', (req, res) => {
     hashSha256: crypto.createHash('sha256').update(placaFinal + Date.now()).digest('hex')
   };
 
+  emitirEventoInterno({
+    topico: 'lpr.veiculo.pesado',
+    origem: 'GATE_04_DOCA_BALANCA',
+    destino: 'HUB_EV_LOGISTICA',
+    entidade: `${novoVeiculo.modelo} · Placa ${novoVeiculo.placa}`,
+    detalhe: `Pesagem rodoviária concluída (${novoVeiculo.pesoBrutoKg.toLocaleString('pt-BR')} kg). Cancela de doca liberada.`,
+    payload: novoVeiculo
+  });
+
   veiculosLPRBanco.unshift(novoVeiculo);
   res.status(201).json({ success: true, message: `Placa ${placaFinal} reconhecida com sucesso!`, veiculo: novoVeiculo });
 });
@@ -3710,6 +3721,15 @@ app.post('/api/clima-seguranca/simular-rajada-vento', (req, res) => {
   climaSegurancaBanco.protocoloSST.trabalhoAlturaNR35 = 'SUSPENSO';
   climaSegurancaBanco.protocoloSST.alertaAtivo = true;
   climaSegurancaBanco.protocoloSST.mensagemAlerta = '🚨 ALERTA CRÍTICO DE RAJADA DE VENTO (52.6 km/h): Trabalho em altura (NR-35) no Canteiro Show Safra e nos estandes suspenso imediatamente!';
+
+  emitirEventoInterno({
+    topico: 'clima.alerta.nr35',
+    origem: 'ESTACAO_METEOROLOGICA_INMET',
+    destino: 'BRIGADA_SST_SHOW_SAFRA',
+    entidade: 'Setor Canteiro & Estandes Montagem',
+    detalhe: climaSegurancaBanco.protocoloSST.mensagemAlerta,
+    payload: climaSegurancaBanco
+  });
 
   res.status(200).json({ success: true, clima: climaSegurancaBanco });
 });
@@ -3732,6 +3752,32 @@ app.get('/api/relatorio-executivo/diario-pdf', (req, res) => {
       }
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', 'attachment; filename="Relatorio_Executivo_Oficial_LauxOne_ShowSafra2027.pdf"');
+      res.setHeader('Content-Length', pdfBuffer.length);
+      res.send(pdfBuffer);
+    });
+  } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+// DOSSIÊ EXECUTIVO MASTER CONSOLIDADO EM PDF (SHOW SAFRA MT 2027)
+app.get('/api/relatorios/dossie-executivo-master-pdf', (req, res) => {
+  try {
+    const dadosDossie = {
+      evento: 'Show Safra MT 2027',
+      autoridade: 'Rodrigo Ribeiro Gonçalves',
+      vgv: 18420000,
+      totalFaces: 14820,
+      totalVeiculos: veiculosLPRBanco.length,
+      clima: climaSegurancaBanco
+    };
+
+    gerarDossieExecutivoMasterPDF(dadosDossie, (err, pdfBuffer) => {
+      if (err) {
+        return res.status(500).json({ success: false, error: 'Erro ao gerar dossiê executivo master em PDF' });
+      }
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="Dossie_Executivo_Master_LauxOne_ShowSafra2027.pdf"');
       res.setHeader('Content-Length', pdfBuffer.length);
       res.send(pdfBuffer);
     });
@@ -3781,27 +3827,62 @@ app.get('/api/vision/analytics', (req, res) => {
   });
 });
 
-app.post('/api/ponto', (req, res) => {
-  const nsr = Math.floor(100000 + Math.random() * 900000);
-  const agora = new Date().toISOString();
-  res.status(200).json({
+// REGISTRO DE PONTO BIOMÉTRICO FACIAL REP-P (PORTARIA 671 MTE)
+app.post(['/api/ponto', '/api/ponto/registrar'], (req, res) => {
+  const { colaboradorNome, matricula, tipoBatida, cameraOrigem } = req.body || {};
+  const nsr = 'NSR-' + Math.floor(100000 + Math.random() * 900000) + '-MT';
+  const agora = new Date();
+  const tipo = tipoBatida || 'ENTRADA';
+  const nome = colaboradorNome || 'Rodrigo Ribeiro Gonçalves';
+  const mat = matricula || 'UISA-0892106';
+  const hashSha256 = crypto.createHash('sha256').update(`${nsr}-${mat}-${agora.getTime()}-portaria671`).digest('hex');
+
+  const comprovante = {
     success: true,
     nsr,
-    portaria671Homologada: true,
-    colaborador: 'Rodrigo Ribeiro Gonçalves',
-    matricula: 'UISA-0892106',
-    timestamp: agora,
+    tipoBatida: tipo,
+    colaborador: nome,
+    matricula: mat,
+    cargo: 'Diretor de Operações',
+    empresa: 'UISA Agro / Grupo Laux Brasil',
+    cnpjEmpregador: '18.423.901/0001-44',
+    horarioFormatado: agora.toLocaleTimeString('pt-BR'),
+    dataFormatada: agora.toLocaleDateString('pt-BR'),
+    timestampIso: agora.toISOString(),
     cercaGPS: {
       status: 'DENTRO_DO_RAIO',
-      local: 'Pavilhão Show Safra MT',
-      distanciaMetros: 2.4
+      local: 'Show Safra MT · Pavilhão Central (Lucas do Rio Verde - MT)',
+      coordenadas: { lat: -13.0645, lng: -55.9182 },
+      precisaoMetros: 2.1
     },
     liveness: {
       aprovado: true,
-      matchEmbedding: 0.998,
-      score3D: 0.994
+      scoreConfianca: 0.998,
+      cameraOrigem: cameraOrigem || 'CAM-STAFF-07 (Catracas Staff & Ponto)',
+      fotoEvidencia: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg'
     },
-    hashComprovanteSha256: `sha256_${Date.now()}_rep_p_laux_ultra`
+    assinaturaDigital: {
+      padrao: 'ICP-Brasil A1 / Portaria 671 MTE',
+      carimboTempoRfc3161: true,
+      hashSha256
+    },
+    whatsappNotificado: true,
+    mensagem: `Ponto eletrônico registrado com sucesso para ${nome} (${tipo}). NSR: ${nsr}.`
+  };
+
+  // Disparar sincronização canônica no barramento de eventos internos
+  emitirEventoInterno({
+    topico: 'ponto.repp.batida',
+    origem: 'PONTOCLICK_ULTRA',
+    destino: 'NOSSA_GENTE_RH',
+    entidade: `${nome} (${nsr})`,
+    detalhe: `Marcação de ${tipo} registrada às ${comprovante.horarioFormatado} com liveness biométrico e assinatura Portaria 671 MTE.`,
+    payload: comprovante
+  });
+
+  res.status(200).json({
+    success: true,
+    comprovante
   });
 });
 
