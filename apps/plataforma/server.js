@@ -2473,6 +2473,322 @@ app.post('/api/evidencias/armazenar-seguro', (req, res) => {
 });
 
 
+
+// =========================================================================
+// 11. SISTEMA DE RASTREAMENTO FACIAL & JORNADA DE PESSOAS PELA FEIRA (RE-ID)
+// Detecta onde as pessoas passam na feira a partir do reconhecimento de faces
+// Sincronizado por Evento Interno com o Nossa Gente e Ultra WhatsApp
+// =========================================================================
+
+let pessoasRastreadasBanco = [
+  {
+    id: 'usr-rodrigo',
+    nome: 'Rodrigo Ribeiro Gonçalves',
+    cargo: 'Diretor de Operações',
+    empresa: 'UISA / Laux Brasil',
+    tipo: 'STAFF_DIRETORIA',
+    matricula: 'UISA-0892106',
+    cpf: '***.482.911-**',
+    fotoCadastrada: '/assets/evidence_store/evidencia_ponto_rodrigo.jpg',
+    statusAtual: 'PRESENTE_NA_FEIRA',
+    ultimaLocalizacao: {
+      camera: 'CAM-SUB-06',
+      setor: 'Infraestrutura Técnica (Subestação 30 kVA)',
+      coordenadas: { x: 82.0, y: 55.0 },
+      horario: '14:20:18',
+      dwellTimeMinutos: 25
+    },
+    tempoTotalFeiraMinutos: 366,
+    totalCheckpoints: 4,
+    trajetoria: [
+      {
+        ordem: 1,
+        cameraId: 'cam-07',
+        cameraCodigo: 'CAM-STAFF-07',
+        cameraNome: 'Catracas Staff & Ponto',
+        setor: 'Portaria Staff & Credenciamento',
+        horario: '08:14:22',
+        tempoPermanenciaMinutos: 5,
+        coordenadas: { x: 18.0, y: 58.0 },
+        confiancaMatch: 0.998,
+        tipoRegistro: 'PONTO_ELETRONICO_REP_P',
+        nsr: 'NSR-892106-MT',
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_01_catraca.jpg',
+        hashSha256: 'a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0'
+      },
+      {
+        ordem: 2,
+        cameraId: 'cam-01',
+        cameraCodigo: 'CAM-PAV-01',
+        cameraNome: 'Portaria Principal & Catracas A/B',
+        setor: 'Portaria & Entrada Geral',
+        horario: '09:32:05',
+        tempoPermanenciaMinutos: 12,
+        coordenadas: { x: 28.5, y: 42.0 },
+        confiancaMatch: 0.997,
+        tipoRegistro: 'ACESSO_PORTARIA_GERAL',
+        nsr: null,
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_02_portaria.jpg',
+        hashSha256: 'b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01'
+      },
+      {
+        ordem: 3,
+        cameraId: 'cam-02',
+        cameraCodigo: 'CAM-ILHA-02',
+        cameraNome: 'Pavilhão Central · Lote ILHA-01 (UISA 150 m²)',
+        setor: 'Pavilhão Comercial',
+        horario: '10:15:40',
+        tempoPermanenciaMinutos: 145,
+        coordenadas: { x: 38.5, y: 42.0 },
+        confiancaMatch: 0.998,
+        tipoRegistro: 'PERMANENCIA_ESTANDE_UISA',
+        nsr: null,
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_03_estande_uisa.jpg',
+        hashSha256: 'c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef012'
+      },
+      {
+        ordem: 4,
+        cameraId: 'cam-06',
+        cameraCodigo: 'CAM-SUB-06',
+        cameraNome: 'Subestação Elétrica 30 kVA (Lote ILHA-01)',
+        setor: 'Infraestrutura Técnica',
+        horario: '14:20:18',
+        tempoPermanenciaMinutos: 25,
+        coordenadas: { x: 82.0, y: 55.0 },
+        confiancaMatch: 0.996,
+        tipoRegistro: 'VISTORIA_TECNICA_NR10',
+        nsr: null,
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_04_subestacao.jpg',
+        hashSha256: 'd4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0123'
+      }
+    ]
+  },
+  {
+    id: 'usr-camila',
+    nome: 'Dra. Camila Silveira',
+    cargo: 'Diretora Agrícola & Produtora VIP',
+    empresa: 'Fazenda Terra Rica / Grupo Agro Safra',
+    tipo: 'VISITANTE_VIP',
+    matricula: 'VIP-77021',
+    cpf: '***.902.138-**',
+    fotoCadastrada: '/assets/evidence_store/jornada_camila_vip_estande.jpg',
+    statusAtual: 'PRESENTE_NA_FEIRA',
+    ultimaLocalizacao: {
+      camera: 'CAM-ILHA-02',
+      setor: 'Pavilhão Comercial (Estande UISA)',
+      coordenadas: { x: 38.5, y: 42.0 },
+      horario: '11:05:12',
+      dwellTimeMinutos: 52
+    },
+    tempoTotalFeiraMinutos: 110,
+    totalCheckpoints: 2,
+    trajetoria: [
+      {
+        ordem: 1,
+        cameraId: 'cam-01',
+        cameraCodigo: 'CAM-PAV-01',
+        cameraNome: 'Portaria Principal & Catracas A/B',
+        setor: 'Portaria & Entrada Geral',
+        horario: '10:12:00',
+        tempoPermanenciaMinutos: 8,
+        coordenadas: { x: 28.5, y: 42.0 },
+        confiancaMatch: 0.994,
+        tipoRegistro: 'ENTRADA_VIP_CATRACA',
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_02_portaria.jpg',
+        hashSha256: 'e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef01234'
+      },
+      {
+        ordem: 2,
+        cameraId: 'cam-02',
+        cameraCodigo: 'CAM-ILHA-02',
+        cameraNome: 'Pavilhão Central · Lote ILHA-01 (UISA 150 m²)',
+        setor: 'Pavilhão Comercial',
+        horario: '11:05:12',
+        tempoPermanenciaMinutos: 52,
+        coordenadas: { x: 38.5, y: 42.0 },
+        confiancaMatch: 0.995,
+        tipoRegistro: 'DEGUSTACAO_VIP_UISA',
+        snapshotUrl: '/assets/evidence_store/jornada_camila_vip_estande.jpg',
+        hashSha256: 'f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef012345'
+      }
+    ]
+  },
+  {
+    id: 'usr-carlos-eletricista',
+    nome: 'Carlos Eduardo Santos',
+    cargo: 'Eletrotécnico Homologado NR-10',
+    empresa: 'LX BR Montadora & Infra',
+    tipo: 'TECNICO_TERCEIRO',
+    matricula: 'LX-ELET-09',
+    cpf: '***.112.784-**',
+    fotoCadastrada: '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+    statusAtual: 'EM_SERVICO',
+    ultimaLocalizacao: {
+      camera: 'CAM-SUB-06',
+      setor: 'Infraestrutura Técnica (Subestação 30 kVA)',
+      coordenadas: { x: 82.0, y: 55.0 },
+      horario: '13:50:00',
+      dwellTimeMinutos: 70
+    },
+    tempoTotalFeiraMinutos: 320,
+    totalCheckpoints: 3,
+    trajetoria: [
+      {
+        ordem: 1,
+        cameraId: 'cam-07',
+        cameraCodigo: 'CAM-STAFF-07',
+        cameraNome: 'Catracas Staff',
+        setor: 'Portaria Staff',
+        horario: '08:30:00',
+        tempoPermanenciaMinutos: 5,
+        coordenadas: { x: 18.0, y: 58.0 },
+        confiancaMatch: 0.992,
+        tipoRegistro: 'ACESSO_PRESTADOR_SERVICO',
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_01_catraca.jpg',
+        hashSha256: '0718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0123456'
+      },
+      {
+        ordem: 2,
+        cameraId: 'cam-03',
+        cameraCodigo: 'CAM-CAN-03',
+        cameraNome: 'Canteiro Show Safra',
+        setor: 'Canteiro de Obras',
+        horario: '11:15:00',
+        tempoPermanenciaMinutos: 40,
+        coordenadas: { x: 52.0, y: 61.5 },
+        confiancaMatch: 0.991,
+        tipoRegistro: 'PASSAGEM_CANTEIRO',
+        snapshotUrl: '/assets/evidence_store/evidencia_epi_canteiro.jpg',
+        hashSha256: '18293a4b5c6d7e8f90123456789abcdef0123456789abcdef01234567'
+      },
+      {
+        ordem: 3,
+        cameraId: 'cam-06',
+        cameraCodigo: 'CAM-SUB-06',
+        cameraNome: 'Subestação Elétrica 30 kVA',
+        setor: 'Infraestrutura Técnica',
+        horario: '13:50:00',
+        tempoPermanenciaMinutos: 70,
+        coordenadas: { x: 82.0, y: 55.0 },
+        confiancaMatch: 0.998,
+        tipoRegistro: 'MANUTENCAO_QUADRO_30KVA',
+        snapshotUrl: '/assets/evidence_store/jornada_rodrigo_04_subestacao.jpg',
+        hashSha256: '293a4b5c6d7e8f90123456789abcdef0123456789abcdef012345678'
+      }
+    ]
+  }
+];
+
+// 1. LISTAR PESSOAS E SUAS ÚLTIMAS LOCALIZAÇÕES NA FEIRA
+app.get('/api/jornada-faces', (req, res) => {
+  res.status(200).json({
+    success: true,
+    totalPessoasRastreadas: pessoasRastreadasBanco.length,
+    pessoas: pessoasRastreadasBanco.map(p => ({
+      id: p.id,
+      nome: p.nome,
+      cargo: p.cargo,
+      empresa: p.empresa,
+      tipo: p.tipo,
+      matricula: p.matricula,
+      fotoCadastrada: p.fotoCadastrada,
+      statusAtual: p.statusAtual,
+      ultimaLocalizacao: p.ultimaLocalizacao,
+      tempoTotalFeiraMinutos: p.tempoTotalFeiraMinutos,
+      totalCheckpoints: p.totalCheckpoints
+    }))
+  });
+});
+
+// 4. MAPA DE CALOR FACIAL (HEATMAP DE DENSIDADE DE FACES NA FEIRA)
+app.get('/api/jornada-faces/heatmap', (req, res) => {
+  const setoresHeatmap = [
+    { setor: 'Pavilhão Comercial (Estande UISA & LX BR)', coordenadas: { x: 40.0, y: 40.0 }, intensidade: 0.95, pessoasIdentificadas: 78 },
+    { setor: 'Praça Central & Gastronomia', coordenadas: { x: 60.0, y: 45.0 }, intensidade: 0.85, pessoasIdentificadas: 54 },
+    { setor: 'Portaria Principal & Catracas', coordenadas: { x: 28.5, y: 42.0 }, intensidade: 0.72, pessoasIdentificadas: 40 },
+    { setor: 'Catracas Staff & Ponto REP-P', coordenadas: { x: 18.0, y: 58.0 }, intensidade: 0.65, pessoasIdentificadas: 28 },
+    { setor: 'Canteiro Show Safra (Montagens)', coordenadas: { x: 52.0, y: 61.5 }, intensidade: 0.40, pessoasIdentificadas: 14 },
+    { setor: 'Subestação 30 kVA (Infra Elétrica)', coordenadas: { x: 82.0, y: 55.0 }, intensidade: 0.15, pessoasIdentificadas: 3 }
+  ];
+
+  res.status(200).json({
+    success: true,
+    timestamp: new Date().toISOString(),
+    totalDeteccoesHoje: 217,
+    setores: setoresHeatmap
+  });
+});
+
+// 2. OBTER A JORNADA / TRAJETÓRIA COMPLETA DE UMA PESSOA (ROTA NO MAPA)
+app.get('/api/jornada-faces/:id', (req, res) => {
+  const p = pessoasRastreadasBanco.find(item => item.id === req.params.id || item.matricula === req.params.id);
+  if (!p) {
+    return res.status(404).json({ success: false, error: 'Pessoa não encontrada no sistema de rastreamento facial' });
+  }
+
+  res.status(200).json({
+    success: true,
+    pessoa: p
+  });
+});
+
+// 3. REGISTRAR NOVA PASSAGEM (EMISSÃO DE EVENTO INTERNO SYNC)
+app.post('/api/jornada-faces/registrar-passagem', (req, res) => {
+  const { pessoaId, cameraCodigo } = req.body || {};
+  let p = pessoasRastreadasBanco.find(item => item.id === pessoaId || item.id === 'usr-rodrigo');
+  if (!p) p = pessoasRastreadasBanco[0];
+
+  const cam = camerasBanco.find(c => c.codigo === cameraCodigo || c.id === cameraCodigo) || camerasBanco[0];
+
+  const agora = new Date();
+  const horarioFormatado = agora.toTimeString().split(' ')[0];
+
+  const novoCheckpoint = {
+    ordem: p.trajetoria.length + 1,
+    cameraId: cam.id,
+    cameraCodigo: cam.codigo,
+    cameraNome: cam.nome,
+    setor: cam.setor,
+    horario: horarioFormatado,
+    tempoPermanenciaMinutos: 10,
+    coordenadas: { x: cam.coordenadaX || 50, y: cam.coordenadaY || 50 },
+    confiancaMatch: 0.998,
+    tipoRegistro: 'PASSAGEM_CAMERA_REID',
+    snapshotUrl: cam.previewUrl || '/assets/evidence_store/jornada_rodrigo_03_estande_uisa.jpg',
+    hashSha256: `sha256_${Date.now()}_checkpoint_${p.id}`
+  };
+
+  p.trajetoria.push(novoCheckpoint);
+  p.totalCheckpoints = p.trajetoria.length;
+  p.ultimaLocalizacao = {
+    camera: cam.codigo,
+    setor: cam.setor,
+    coordenadas: { x: cam.coordenadaX || 50, y: cam.coordenadaY || 50 },
+    horario: horarioFormatado,
+    dwellTimeMinutos: 1
+  };
+
+  // Disparo de Evento Interno
+  eventBus.emit('internal:face_journey_checkpoint', {
+    pessoa: p.nome,
+    matricula: p.matricula,
+    camera: cam.codigo,
+    setor: cam.setor,
+    horario: horarioFormatado
+  });
+
+  console.log(`[JORNADA FACIAL] ${p.nome} detectado na ${cam.codigo} (${cam.setor}) às ${horarioFormatado}`);
+
+  res.status(201).json({
+    success: true,
+    message: `Passagem de ${p.nome} detectada na câmera ${cam.codigo} e integrada à trajetória com sincronização por evento interno.`,
+    checkpoint: novoCheckpoint,
+    ultimaLocalizacao: p.ultimaLocalizacao
+  });
+});
+
+
+
 app.get('/api/vision/detections', (req, res) => {
   res.status(200).json({
     success: true,

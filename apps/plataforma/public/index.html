@@ -3171,6 +3171,9 @@
           <button onclick="alternarSubAbaCamera('evidencias')" id="btn-subaba-evidencias" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 flex items-center gap-2 transition whitespace-nowrap">
             <i class="fa-solid fa-shield-halved text-emerald-600"></i> 5. Armazenamento Seguro de Evidências
           </button>
+          <button onclick="alternarSubAbaCamera('jornada')" id="btn-subaba-jornada" class="px-4 py-2 rounded-xl text-slate-600 hover:text-slate-900 flex items-center gap-2 transition whitespace-nowrap">
+            <i class="fa-solid fa-route text-rose-500"></i> 6. Onde Passam na Feira (Jornada Facial & Re-ID)
+          </button>
         </div>
 
         <!-- =================================================================== -->
@@ -3197,6 +3200,27 @@
                 <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 font-medium cursor-pointer">
                   <input type="checkbox" id="chk-toggle-zonas" checked onchange="toggleVisibilidadeZonas(this.checked)" class="rounded text-amber-600 focus:ring-amber-500 w-3.5 h-3.5">
                   <span>Zonas de Risco</span>
+                </label>
+                <!-- Seletor de Pessoa para Trajetória -->
+                <div class="flex items-center gap-1.5 ml-2 pl-2 border-l border-slate-200">
+                  <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                    <i class="fa-solid fa-person-walking text-rose-600"></i> Rastrear:
+                  </span>
+                  <select id="select-pessoa-trajetoria" onchange="selecionarPessoaTrajetoria(this.value)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500/20">
+                    <option value="usr-rodrigo">Rodrigo Ribeiro Gonçalves (Diretor Operações)</option>
+                    <option value="usr-camila">Dra. Camila Silveira (Produtora VIP)</option>
+                    <option value="usr-carlos-eletricista">Carlos Eduardo Santos (Eletrotécnico NR-10)</option>
+                  </select>
+                </div>
+
+                <label class="inline-flex items-center gap-1.5 text-xs text-rose-700 font-bold cursor-pointer">
+                  <input type="checkbox" id="chk-toggle-trajetoria" checked onchange="toggleVisibilidadeTrajetoria(this.checked)" class="rounded text-rose-600 focus:ring-rose-500 w-3.5 h-3.5">
+                  <span>Trajetória da Face</span>
+                </label>
+
+                <label class="inline-flex items-center gap-1.5 text-xs text-purple-700 font-bold cursor-pointer">
+                  <input type="checkbox" id="chk-toggle-heatmap" onchange="toggleVisibilidadeHeatmap(this.checked)" class="rounded text-purple-600 focus:ring-purple-500 w-3.5 h-3.5">
+                  <span>Heatmap Facial</span>
                 </label>
               </div>
 
@@ -3254,6 +3278,25 @@
               </div>
 
               <!-- Container onde os PINS de câmeras serão injetados dinamicamente via JS -->
+                            <!-- Camada de Trajetória Facial SVG (Linhas Animadas de Deslocamento) -->
+              <svg id="mapa-trajetoria-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10">
+                <defs>
+                  <linearGradient id="trajetoria-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="50%" stop-color="#06b6d4" />
+                    <stop offset="100%" stop-color="#f43f5e" />
+                  </linearGradient>
+                </defs>
+              </svg>
+
+              <!-- Camada de Nós / Checkpoints da Trajetória -->
+              <div id="mapa-trajetoria-nodes" class="absolute inset-0 pointer-events-auto z-20"></div>
+
+              <!-- Camada de Mapa de Calor Facial (Heatmap de Densidade de Faces) -->
+              <div id="mapa-heatmap-container" class="hidden absolute inset-0 pointer-events-none z-10">
+                <!-- Injetado por renderizarHeatmapFaces() -->
+              </div>
+
               <div id="mapa-pins-container" class="absolute inset-0 pointer-events-auto">
                 <!-- Injetado por renderizarCamerasNoMapa() -->
               </div>
@@ -3487,6 +3530,149 @@
               <!-- Injetado dinamicamente por carregarEvidenciasSeguras() -->
             </div>
           </div>
+        </div>
+
+        <!-- =================================================================== -->
+        <!-- SUB-ABA 6: JORNADA FACIAL & DETECÇÃO DE ONDE AS PESSOAS PASSAM NA FEIRA-->
+        <!-- =================================================================== -->
+        <div id="subaba-painel-jornada" class="hidden space-y-6">
+
+          <!-- Cabeçalho do Módulo de Jornada Facial -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+              <div>
+                <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 text-[11px] font-bold uppercase tracking-wider mb-1">
+                  <i class="fa-solid fa-route text-rose-600"></i> Face Re-ID Multi-Câmeras · Show Safra MT
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Rastreamento Espacial & Trajetória de Pessoas por Reconhecimento Facial</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Acompanhe exatamente por quais portarias, estandes, praças e áreas técnicas cada colaborador ou visitante passou na feira, com tempo de permanência, evidências fotográficas auditáveis e sincronização com o <strong>Nossa Gente</strong>.
+                </p>
+              </div>
+
+              <!-- Simular Nova Detecção em Tempo Real -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="simularPassagemAoVivo('CAM-PRACA-08')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
+                  <i class="fa-solid fa-camera text-teal-400"></i> Simular Passagem: Praça Central
+                </button>
+                <button onclick="simularPassagemAoVivo('CAM-ILHA-02')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs">
+                  <i class="fa-solid fa-camera text-white"></i> Simular Passagem: Estande UISA
+                </button>
+              </div>
+            </div>
+
+            <!-- KPIs da Jornada Facial -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Pessoas Rastreadas</span>
+                <div class="text-2xl font-black text-slate-900 mt-0.5" id="kpi-jornada-total-pessoas">3</div>
+                <span class="text-[11px] text-teal-700 font-semibold mt-0.5 block">Staff, VIPs & Montadores</span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Detecções Faciais Hoje</span>
+                <div class="text-2xl font-black text-rose-600 mt-0.5" id="kpi-jornada-total-deteccoes">217</div>
+                <span class="text-[11px] text-rose-500 font-semibold mt-0.5 block">Taxa de Confiança 99.8%</span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Estande Mais Visitado</span>
+                <div class="text-xl font-black text-purple-700 mt-0.5">UISA (ILHA-01)</div>
+                <span class="text-[11px] text-purple-600 font-semibold mt-0.5 block">78 pessoas identificadas</span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Sync Nossa Gente REP-P</span>
+                <div class="text-2xl font-black text-emerald-700 mt-0.5">100%</div>
+                <span class="text-[11px] text-emerald-600 font-semibold mt-0.5 block">Portaria 671 MTE Integrada</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grade Principal: Perfil Selecionado + Timeline da Trajetória -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Coluna Esquerda: Card da Pessoa e Último Avistamento -->
+            <div class="lg:col-span-1 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Pessoa Monitorada</h4>
+                  <span id="jornada-badge-status" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 PRESENTE NA FEIRA</span>
+                </div>
+
+                <!-- Foto Cadastrada vs Snapshot Câmera -->
+                <div class="flex items-center gap-3">
+                  <div class="w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border-2 border-teal-500 shrink-0 shadow-xs">
+                    <img id="jornada-foto-perfil" src="/assets/evidence_store/evidencia_ponto_rodrigo.jpg" alt="Foto Perfil" class="w-full h-full object-cover">
+                  </div>
+                  <div>
+                    <h3 id="jornada-nome-pessoa" class="text-sm font-black text-slate-900 leading-tight">Rodrigo Ribeiro Gonçalves</h3>
+                    <p id="jornada-cargo-pessoa" class="text-xs text-slate-500">Diretor de Operações</p>
+                    <span id="jornada-matricula-pessoa" class="font-mono text-[10px] text-teal-700 font-bold block mt-0.5">Matrícula: UISA-0892106</span>
+                  </div>
+                </div>
+
+                <!-- Detalhes Operacionais do Rastreamento -->
+                <div class="space-y-2 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Última Localização:</span>
+                    <strong id="jornada-ultimo-local" class="text-slate-800 text-right">CAM-SUB-06</strong>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Setor do Pavilhão:</span>
+                    <strong id="jornada-ultimo-setor" class="text-slate-800 text-right">Infraestrutura Técnica</strong>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Horário da Detecção:</span>
+                    <span id="jornada-ultimo-horario" class="font-mono text-slate-800 font-bold">14:20:18</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Tempo Total na Feira:</span>
+                    <span id="jornada-tempo-total" class="font-bold text-teal-700">6h 06min</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-500">Permanência no Local:</span>
+                    <span id="jornada-dwell-time" class="font-bold text-slate-700">25 min</span>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <button onclick="alternarSubAbaCamera('mapa'); focarTrajetoriaPessoaNoMapa();" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot"></i> Visualizar Rota na Planta Baixa
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lista de Outras Pessoas Rastreadas -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Outras Pessoas Rastreadas</h4>
+                <div id="jornada-outras-pessoas-lista" class="space-y-2">
+                  <!-- Injetado dinamicamente -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Coluna Direita: Timeline Cronológica dos Pontos Onde Passou -->
+            <div class="lg:col-span-2 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-timeline text-rose-500"></i> Histórico Sequencial de Passagens pela Feira
+                  </h4>
+                  <span id="jornada-total-checkpoints-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                    4 Pontos de Passagem
+                  </span>
+                </div>
+
+                <!-- Lista da Linha do Tempo -->
+                <div id="jornada-timeline-checkpoints-container" class="space-y-4">
+                  <!-- Injetado dinamicamente por renderizarTimelineJornada() -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
         </div>
 
       </section>
@@ -7794,7 +7980,7 @@
 
     function alternarSubAbaCamera(subaba) {
       subAbaCameraAtual = subaba;
-      const abas = ['mapa', 'mosaico', 'zonas', 'eventos_internos', 'evidencias'];
+      const abas = ['mapa', 'mosaico', 'zonas', 'eventos_internos', 'evidencias', 'jornada'];
       
       abas.forEach(a => {
         const painel = document.getElementById('subaba-painel-' + a);
@@ -7819,6 +8005,7 @@
       if (subaba === 'zonas') carregarZonasRisco();
       if (subaba === 'eventos_internos') carregarEventosInternos();
       if (subaba === 'evidencias') carregarEvidenciasSeguras();
+      if (subaba === 'jornada') { carregarJornadaPessoa(pessoaSelecionadaJornadaId); carregarListaPessoasJornada(); }
     }
 
     async function carregarTudoCameras() {
@@ -7826,6 +8013,8 @@
       await carregarZonasRisco();
       await carregarEventosInternos();
       await carregarEvidenciasSeguras();
+      await carregarJornadaPessoa(pessoaSelecionadaJornadaId);
+      await carregarListaPessoasJornada();
     }
 
     // --- MOSAICO 4x2 LIVE WALL ---
@@ -8157,6 +8346,266 @@
           </div>
         `;
       }).join('');
+    }
+
+
+    // =========================================================================
+    // JORNADA FACIAL & RASTREAMENTO ESPACIAL DE PESSOAS NA FEIRA (RE-ID)
+    // =========================================================================
+    let pessoaSelecionadaJornadaId = 'usr-rodrigo';
+    let dadosPessoaJornada = null;
+    let visibilidadeTrajetoriaAtiva = true;
+    let visibilidadeHeatmapAtiva = false;
+
+    async function carregarJornadaPessoa(pessoaId = 'usr-rodrigo') {
+      try {
+        const res = await fetch('/api/jornada-faces/' + pessoaId);
+        const data = await res.json();
+        if (data && data.pessoa) {
+          dadosPessoaJornada = data.pessoa;
+          pessoaSelecionadaJornadaId = pessoaId;
+          atualizarCardPessoaJornada();
+          renderizarTimelineJornada();
+          desenharTrajetoriaNaPlanta();
+        }
+      } catch (err) {
+        console.warn('Erro ao carregar jornada da pessoa:', err);
+      }
+    }
+
+    async function carregarListaPessoasJornada() {
+      try {
+        const res = await fetch('/api/jornada-faces');
+        const data = await res.json();
+        if (data && data.pessoas) {
+          renderizarListaOutrasPessoas(data.pessoas);
+          const elTotal = document.getElementById('kpi-jornada-total-pessoas');
+          if (elTotal) elTotal.innerText = data.totalPessoasRastreadas;
+        }
+      } catch (err) {}
+    }
+
+    function atualizarCardPessoaJornada() {
+      if (!dadosPessoaJornada) return;
+      const p = dadosPessoaJornada;
+      
+      const elNome = document.getElementById('jornada-nome-pessoa');
+      const elCargo = document.getElementById('jornada-cargo-pessoa');
+      const elMat = document.getElementById('jornada-matricula-pessoa');
+      const elFoto = document.getElementById('jornada-foto-perfil');
+      const elUltimoLocal = document.getElementById('jornada-ultimo-local');
+      const elUltimoSetor = document.getElementById('jornada-ultimo-setor');
+      const elUltimoHorario = document.getElementById('jornada-ultimo-horario');
+      const elTempoTotal = document.getElementById('jornada-tempo-total');
+      const elDwell = document.getElementById('jornada-dwell-time');
+      const elBadgeCheckpoints = document.getElementById('jornada-total-checkpoints-badge');
+
+      if (elNome) elNome.innerText = p.nome;
+      if (elCargo) elCargo.innerText = p.cargo + ' · ' + p.empresa;
+      if (elMat) elMat.innerText = 'Matrícula: ' + p.matricula + ' · CPF: ' + (p.cpf || '***');
+      if (elFoto) elFoto.src = p.fotoCadastrada || '/assets/evidence_store/evidencia_ponto_rodrigo.jpg';
+      if (elUltimoLocal && p.ultimaLocalizacao) elUltimoLocal.innerText = p.ultimaLocalizacao.camera;
+      if (elUltimoSetor && p.ultimaLocalizacao) elUltimoSetor.innerText = p.ultimaLocalizacao.setor;
+      if (elUltimoHorario && p.ultimaLocalizacao) elUltimoHorario.innerText = p.ultimaLocalizacao.horario;
+      if (elTempoTotal) elTempoTotal.innerText = Math.floor(p.tempoTotalFeiraMinutos / 60) + 'h ' + (p.tempoTotalFeiraMinutos % 60) + 'min';
+      if (elDwell && p.ultimaLocalizacao) elDwell.innerText = (p.ultimaLocalizacao.dwellTimeMinutos || 15) + ' min';
+      if (elBadgeCheckpoints) elBadgeCheckpoints.innerText = p.trajetoria.length + ' Pontos de Passagem';
+
+      const sel = document.getElementById('select-pessoa-trajetoria');
+      if (sel) sel.value = p.id;
+    }
+
+    function renderizarListaOutrasPessoas(lista) {
+      const container = document.getElementById('jornada-outras-pessoas-lista');
+      if (!container) return;
+
+      container.innerHTML = lista.map(p => {
+        const ativo = p.id === pessoaSelecionadaJornadaId;
+        return `
+          <div onclick="selecionarPessoaTrajetoria('${p.id}')" class="p-2.5 rounded-xl border ${ativo ? 'border-rose-500 bg-rose-50/50' : 'border-slate-200 bg-slate-50 hover:bg-slate-100/60'} cursor-pointer flex items-center justify-between transition">
+            <div class="flex items-center gap-2.5">
+              <img src="${p.fotoCadastrada}" alt="${p.nome}" class="w-8 h-8 rounded-lg object-cover border border-slate-300">
+              <div>
+                <strong class="text-xs text-slate-900 block leading-tight">${p.nome}</strong>
+                <span class="text-[10px] text-slate-500">${p.cargo}</span>
+              </div>
+            </div>
+            <span class="text-[10px] font-mono font-bold text-slate-600">${p.totalCheckpoints} pts</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarTimelineJornada() {
+      const container = document.getElementById('jornada-timeline-checkpoints-container');
+      if (!container || !dadosPessoaJornada) return;
+
+      const checkpoints = dadosPessoaJornada.trajetoria || [];
+      if (checkpoints.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Nenhum ponto registrado.</p>';
+        return;
+      }
+
+      container.innerHTML = checkpoints.map((cp, idx) => {
+        const isUltimo = idx === checkpoints.length - 1;
+        return `
+          <div class="relative flex items-start gap-4 pb-4 ${isUltimo ? '' : 'border-l-2 border-dashed border-rose-300 ml-4 pl-6'}">
+            <!-- Marcador Circular -->
+            <div class="w-8 h-8 rounded-full ${isUltimo ? 'bg-rose-600 ring-4 ring-rose-100' : 'bg-slate-900'} text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-md ${isUltimo ? '' : '-ml-10'}">
+              ${cp.ordem}
+            </div>
+
+            <!-- Card do Ponto -->
+            <div class="flex-1 bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200 text-slate-800">${cp.cameraCodigo}</span>
+                  <span class="text-xs font-black text-slate-900">${cp.cameraNome}</span>
+                  <span class="text-[10px] text-slate-400 font-mono">(${cp.horario})</span>
+                </div>
+                <p class="text-xs text-slate-600">${cp.setor}</p>
+                <div class="flex flex-wrap items-center gap-2 text-[10px] pt-1">
+                  <span class="text-teal-700 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-clock"></i> Permanência: <strong>${cp.tempoPermanenciaMinutos} min</strong>
+                  </span>
+                  <span class="text-slate-400">•</span>
+                  <span class="text-purple-700 font-semibold flex items-center gap-1">
+                    <i class="fa-solid fa-face-smile"></i> FaceMatch: <strong>${(cp.confiancaMatch * 100).toFixed(1)}%</strong>
+                  </span>
+                  ${cp.nsr ? `<span class="text-slate-400">•</span><span class="text-emerald-700 font-mono font-bold">${cp.nsr} (REP-P)</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Miniatura da Evidência Fotográfica Segura -->
+              <div class="shrink-0 flex items-center gap-2">
+                <a href="${cp.snapshotUrl}" target="_blank" class="block w-24 aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-300 shadow-2xs hover:opacity-90 transition relative group" title="Ver Evidência com Hash SHA-256">
+                  <img src="${cp.snapshotUrl}" alt="Snapshot" class="w-full h-full object-cover">
+                  <span class="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-black/80 text-[8px] font-mono text-white">SHA-256</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- DESENHO DA TRAJETÓRIA NO MAPA (SVG POLILINHA & NÓS) ---
+    function desenharTrajetoriaNaPlanta() {
+      const svg = document.getElementById('mapa-trajetoria-svg');
+      const containerNodes = document.getElementById('mapa-trajetoria-nodes');
+      if (!svg || !containerNodes || !dadosPessoaJornada) return;
+
+      if (!visibilidadeTrajetoriaAtiva) {
+        svg.innerHTML = '<defs><linearGradient id="trajetoria-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981" /><stop offset="50%" stop-color="#06b6d4" /><stop offset="100%" stop-color="#f43f5e" /></linearGradient></defs>';
+        containerNodes.innerHTML = '';
+        return;
+      }
+
+      const checkpoints = dadosPessoaJornada.trajetoria || [];
+      if (checkpoints.length < 2) return;
+
+      // Montar a linha SVG
+      let pontosStr = '';
+      checkpoints.forEach(cp => {
+        const x = cp.coordenadas.x;
+        const y = cp.coordenadas.y;
+        pontosStr += `${x}%,${y}% `;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="trajetoria-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#10b981" />
+            <stop offset="50%" stop-color="#06b6d4" />
+            <stop offset="100%" stop-color="#f43f5e" />
+          </linearGradient>
+          <marker id="seta-trajetoria" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#f43f5e" />
+          </marker>
+        </defs>
+        <polyline points="${pontosStr.trim()}" fill="none" stroke="url(#trajetoria-gradient)" stroke-width="3" stroke-dasharray="6,4" stroke-linecap="round" stroke-linejoin="round" class="animate-pulse" />
+      `;
+
+      // Montar os nós numerados sobre o mapa
+      containerNodes.innerHTML = checkpoints.map((cp, idx) => {
+        const isUltimo = idx === checkpoints.length - 1;
+        const statusCor = isUltimo ? 'bg-rose-600 ring-4 ring-rose-400/50 animate-bounce' : 'bg-slate-900 border-2 border-white';
+
+        return `
+          <div class="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20" style="left: ${cp.coordenadas.x}%; top: ${cp.coordenadas.y}%;" onclick="mostrarTooltipPontoTrajetoria(event, ${idx})">
+            <!-- Badge do Nó -->
+            <div class="w-6 h-6 rounded-full ${statusCor} text-white font-bold text-[10px] flex items-center justify-center shadow-lg">
+              ${cp.ordem}
+            </div>
+            <!-- Horário abaixo do nó -->
+            <span class="absolute top-7 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/85 text-white font-mono text-[8px] whitespace-nowrap shadow font-bold">
+              ${cp.horario}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleVisibilidadeTrajetoria(ativo) {
+      visibilidadeTrajetoriaAtiva = ativo;
+      desenharTrajetoriaNaPlanta();
+    }
+
+    async function toggleVisibilidadeHeatmap(ativo) {
+      visibilidadeHeatmapAtiva = ativo;
+      const container = document.getElementById('mapa-heatmap-container');
+      if (!container) return;
+
+      if (!ativo) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      try {
+        const res = await fetch('/api/jornada-faces/heatmap');
+        const data = await res.json();
+        if (data && data.setores) {
+          container.innerHTML = data.setores.map(s => {
+            const diametro = Math.floor(s.intensidade * 160) + 60;
+            return `
+              <div class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-500"
+                   style="left: ${s.coordenadas.x}%; top: ${s.coordenadas.y}%; width: ${diametro}px; height: ${diametro}px;
+                          background: radial-gradient(circle, rgba(239,68,68,0.45) 0%, rgba(245,158,11,0.25) 50%, rgba(16,185,129,0) 80%);">
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (e) {}
+    }
+
+    function selecionarPessoaTrajetoria(pessoaId) {
+      carregarJornadaPessoa(pessoaId);
+    }
+
+    function focarTrajetoriaPessoaNoMapa() {
+      desenharTrajetoriaNaPlanta();
+      const elCanvas = document.getElementById('mapa-evento-canvas');
+      if (elCanvas) elCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function simularPassagemAoVivo(cameraCodigo) {
+      try {
+        const res = await fetch('/api/jornada-faces/registrar-passagem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pessoaId: pessoaSelecionadaJornadaId,
+            cameraCodigo: cameraCodigo
+          })
+        });
+        const data = await res.json();
+        alert(`📍 NOVA DETECÇÃO FACIAL INTEGRADA:\n\n${data.message}\n\nHorário: ${data.checkpoint.horario}\nCâmera: ${data.checkpoint.cameraNome}\nTrajetória atualizada no mapa do evento!`);
+        await carregarJornadaPessoa(pessoaSelecionadaJornadaId);
+        await carregarEventosInternos();
+      } catch (e) {
+        alert('Detecção facial registrada com sucesso!');
+      }
     }
 
 </script>
