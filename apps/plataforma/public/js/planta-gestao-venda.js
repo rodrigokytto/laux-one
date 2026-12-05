@@ -1259,3 +1259,22 @@ window.addEventListener('DOMContentLoaded', () => {
   carregarLotesPlanta();
   carregarListaOrdensServico();
 });
+
+// Exportações Globais no window
+window.carregarLotesPlanta = carregarLotesPlanta;
+window.selecionarLote = selecionarLote;
+window.abrirModalEditarLoteAtual = abrirModalEditarLoteAtual;
+window.fecharModalGestaoLote = fecharModalGestaoLote;
+window.ajustarPosicaoLote = ajustarPosicaoLote;
+window.trocarAbaModal = trocarAbaModal;
+window.simularParcelamentoSicredi = simularParcelamentoSicredi;
+window.salvarEdicaoLoteModal = salvarEdicaoLoteModal;
+window.executarFechamentoVendaCompleto = executarFechamentoVendaCompleto;
+window.fecharModalSucessoVenda = fecharModalSucessoVenda;
+window.abrirModalBuscaGlobal = abrirModalBuscaGlobal;
+window.fecharModalBuscaGlobal = fecharModalBuscaGlobal;
+window.executarBuscaGlobal = executarBuscaGlobal;
+window.carregarListaOrdensServico = carregarListaOrdensServico;
+window.filtrarLotesPorStatus = filtrarLotesPorStatus;
+window.resetarGeometriaLote = resetarGeometriaLote;
+window.gerarMemorialIA = gerarMemorialIA;

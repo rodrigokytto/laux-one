@@ -7434,6 +7434,9 @@
       if (idAba === 'cameras_facial' && typeof inicializarModuloCamerasFacial === 'function') {
         inicializarModuloCamerasFacial();
       }
+      if (idAba === 'planta' && typeof carregarLotesPlanta === 'function') {
+        carregarLotesPlanta();
+      }
     }
     window.addEventListener('DOMContentLoaded', () => {
       const hashAba = window.location.hash ? window.location.hash.substring(1) : 'planta';
@@ -13733,7 +13736,7 @@
 
 
   <!-- Script Oficial de Gestão de Terceiros e 14 Cenários -->
-  <script src="/js/terceiros-advanced.js"></script>
+  
 
         <!-- =================================================================== -->
         <!-- MODAIS V2 ULTRA RICOS DE TERCEIROS (DETALHES, EDIÇÃO & CRIAÇÃO)     -->
@@ -14851,6 +14854,9 @@
   </div>
 </div>
 
+    <!-- Scripts Oficiais Enterprise Laux One -->
   <script src="/js/terceiros-advanced.js"></script>
+  <script src="/js/cameras-facial-advanced.js"></script>
+  <script src="/js/planta-gestao-venda.js"></script>
 </body>
 </html>
