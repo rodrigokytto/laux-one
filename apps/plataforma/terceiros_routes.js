@@ -2498,6 +2498,53 @@ total: eventosCanonicos.length,
   });
 
   // 11. GESTÃO DE INTEGRAÇÕES & SALAS DE TREINAMENTO
+  let TURMAS_INTEGRACAO = [
+    {
+      id: 'turma-01',
+      codigo: 'INT-2026-T01',
+      salaNome: 'Auditório Central de Segurança - Bloco A',
+      data: '05/12/2026',
+      horario: '08:00 - 12:00 (4 Horas)',
+      capacidade: 30,
+      inscritosTotal: 26,
+      vagasDisponiveis: 4,
+      instrutor: 'Eng. Rodrigo Gonçalves (SESMT)',
+      status: 'CONFIRMADA',
+      inscritos: [
+        { id: 'terc-001', nome: 'Marcio Santana Ribeiro', empresa: 'EletroAgro Montagens MT', presencaConfirmada: true, presencaHora: '08:02' },
+        { id: 'terc-002', nome: 'Carlos Eduardo Silva', empresa: 'EletroAgro Montagens MT', presencaConfirmada: true, presencaHora: '08:05' }
+      ]
+    },
+    {
+      id: 'turma-02',
+      codigo: 'INT-2026-T02',
+      salaNome: 'Sala de Treinamento Técnico 02 - Doca Sul',
+      data: '06/12/2026',
+      horario: '13:30 - 17:30 (4 Horas)',
+      capacidade: 20,
+      inscritosTotal: 15,
+      vagasDisponiveis: 5,
+      instrutor: 'Mariana Duarte (Instrutora SST)',
+      status: 'AGENDADA',
+      inscritos: [
+        { id: 'terc-003', nome: 'Antônio Carlos de Souza', empresa: 'Cenografia Pantanal Ltda', presencaConfirmada: false, presencaHora: null }
+      ]
+    },
+    {
+      id: 'turma-03',
+      codigo: 'INT-2026-T03',
+      salaNome: 'Auditório Central de Segurança - Bloco A',
+      data: '08/12/2026',
+      horario: '08:00 - 12:00 (4 Horas)',
+      capacidade: 30,
+      inscritosTotal: 10,
+      vagasDisponiveis: 20,
+      instrutor: 'Eng. Rodrigo Gonçalves (SESMT)',
+      status: 'AGENDADA',
+      inscritos: []
+    }
+  ];
+
   app.get('/api/terceiros/integracoes', (req, res) => {
     res.status(200).json({
       sucesso: true,

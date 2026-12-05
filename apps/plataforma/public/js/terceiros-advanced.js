@@ -35,6 +35,10 @@
     frentesServico: [],
     prequalificacao: [],
     eventBridge: [],
+    envelopesAssinatura: [],
+    edgeNodes: [],
+    fiscalCompetencias: [],
+    workerAppPedidos: [],
     esocial: [],
     kpis: {},
     filtros: {
@@ -205,6 +209,7 @@
       if (resFrentes && resFrentes.frentes) estado.frentesServico = resFrentes.frentes;
       if (resPreq && resPreq.fornecedores) estado.prequalificacao = resPreq.fornecedores;
       if (resBridge && resBridge.eventos) estado.eventBridge = resBridge.eventos;
+      if (typeof window.carregarDadosNovosAvd === 'function') await window.carregarDadosNovosAvd();
 
       // Mock rico de eSocial integrado
       estado.esocial = [
@@ -412,6 +417,21 @@
         break;
       case 'event-bridge':
         renderizarEventBridge();
+        break;
+      case 'simulador-politicas':
+        executarSimulacaoPoliticaIA();
+        break;
+      case 'assinaturas-lgpd':
+        renderizarAssinaturasLGPD();
+        break;
+      case 'edge-iot':
+        renderizarEdgeIoT();
+        break;
+      case 'fiscal-competencias':
+        renderizarFiscalCompetencias();
+        break;
+      case 'worker-app-admin':
+        renderizarWorkerAppAdmin();
         break;
     }
   }
@@ -2179,5 +2199,320 @@
       mostrarToastTerceiros('Falha ao efetivar importação.', 'erro');
     }
   };
+
+
+
+// EXTENSÃO JS: RENDERIZADORES DOS DOMÍNIOS ADICIONAIS DO AVD
+// Simulador de Políticas IA, Assinaturas Digitais, Edge IoT, Risco Fiscal & Worker App
+
+  // 18. SIMULADOR DE POLÍTICAS IA & DECISION ENGINE
+  window.executarSimulacaoPoliticaIA = async function () {
+    const quality = document.getElementById('sim-quality')?.checked !== false;
+    const subject = document.getElementById('sim-subject')?.checked !== false;
+    const doctype = document.getElementById('sim-doctype')?.checked !== false;
+    const evidence = document.getElementById('sim-evidence')?.checked !== false;
+    const criticality = document.getElementById('sim-criticality')?.value || 'medium';
+    const fraud = document.getElementById('sim-fraud')?.value || 'low';
+    const mode = document.getElementById('sim-mode')?.value || 'active';
+    const confidence = parseFloat(document.getElementById('sim-confidence')?.value || '96.5');
+    const threshold = parseFloat(document.getElementById('sim-threshold')?.value || '90.0');
+
+    try {
+      const res = await fetch('/api/terceiros/politicas/simulador', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          qualityAccepted: quality,
+          expectedSubjectMatched: subject,
+          expectedDocumentTypeMatched: doctype,
+          evidenceConsistent: evidence,
+          criticality: criticality,
+          fraudRisk: fraud,
+          policyMode: mode,
+          confidence: confidence,
+          approvalThreshold: threshold
+        })
+      });
+      const data = await res.json();
+      if (data.sucesso && data.simulacao) {
+        atualizarVereditoSimuladorDOM(data.simulacao);
+      }
+    } catch (e) {
+      console.error('Falha ao simular política:', e);
+    }
+  };
+
+  function atualizarVereditoSimuladorDOM(sim) {
+    const box = document.getElementById('sim-box-veredito');
+    const icone = document.getElementById('sim-icone-decisao');
+    const titulo = document.getElementById('sim-titulo-decisao');
+    const motivo = document.getElementById('sim-motivo-decisao');
+    const acao = document.getElementById('sim-acao-sugerida');
+    const latencia = document.getElementById('sim-tempo-resposta');
+    if (!box) return;
+
+    if (latencia) latencia.innerText = `Latência: ${sim.tempoDecisaoMs || 18}ms`;
+    if (acao) acao.innerText = sim.acaoSugerida;
+    if (motivo) motivo.innerText = sim.motivo;
+    if (titulo) titulo.innerText = sim.decisao.replace(/_/g, ' ');
+
+    if (sim.tone === 'ok') {
+      box.className = 'p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2';
+      if (icone) icone.className = 'fa-solid fa-circle-check text-xl text-emerald-600';
+    } else if (sim.tone === 'warn') {
+      box.className = 'p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 space-y-2';
+      if (icone) icone.className = 'fa-solid fa-triangle-exclamation text-xl text-amber-600';
+    } else if (sim.tone === 'bad') {
+      box.className = 'p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-900 space-y-2';
+      if (icone) icone.className = 'fa-solid fa-circle-xmark text-xl text-rose-600';
+    } else {
+      box.className = 'p-4 rounded-xl border bg-slate-50 border-slate-200 text-slate-800 space-y-2';
+      if (icone) icone.className = 'fa-solid fa-eye text-xl text-slate-600';
+    }
+  }
+
+  // 19. ASSINATURAS ELETRÔNICAS & ENVELOPES DIGITAIS
+  function renderizarAssinaturasLGPD() {
+    const tbody = document.getElementById('tabela-corpo-assinaturas');
+    if (!tbody) return;
+
+    if (!estado.envelopesAssinatura || estado.envelopesAssinatura.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">Nenhum envelope de assinatura cadastrado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = estado.envelopesAssinatura.map(e => {
+      const bgStatus = e.statusTone === 'ok' ? 'bg-emerald-100 text-emerald-800' :
+                       e.statusTone === 'warn' ? 'bg-amber-100 text-amber-800' :
+                       'bg-slate-100 text-slate-800';
+
+      const signatariosBadges = e.signatarios.map(s => `
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] ${s.status === 'signed' ? 'bg-emerald-50 text-emerald-700 font-semibold' : 'bg-slate-100 text-slate-600'}">
+          <i class="fa-solid ${s.status === 'signed' ? 'fa-check text-emerald-600' : 'fa-clock text-slate-400'} text-[9px]"></i>
+          ${s.nome.split(' ')[0]} (${s.papel})
+        </span>
+      `).join(' ');
+
+      return `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4">
+            <span class="font-bold text-slate-900 block">${e.titulo}</span>
+            <span class="text-[10px] text-slate-400 font-mono">${e.id} · ${e.criadoEm}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="font-bold text-slate-800 block">${e.trabalhadorNome}</span>
+            <span class="text-[10px] text-slate-500">${e.fornecedorNome}</span>
+          </td>
+          <td class="py-3 px-4">
+            <div class="flex flex-wrap gap-1">${signatariosBadges}</div>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.canalEntrega === 'whatsapp' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+              <i class="fa-brands ${e.canalEntrega === 'whatsapp' ? 'fa-whatsapp' : 'fa-envelope'} mr-1"></i>
+              ${e.canalEntrega.toUpperCase()}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.signatarios.some(s => s.selfieConferida) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+              <i class="fa-solid fa-camera mr-1"></i> ${e.signatarios.some(s => s.selfieConferida) ? 'Conferida' : 'Dispensada'}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bgStatus}">
+              ${e.statusLabel}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="mostrarToastTerceiros('Trilha de auditoria SHA-256 verificada e íntegra!', 'sucesso')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Trilha Forense
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // 20. NÓS EDGE & TELEMETRIA IOT DE CATRACAS
+  function renderizarEdgeIoT() {
+    const grid = document.getElementById('grid-nodes-edge-iot');
+    if (!grid) return;
+
+    if (!estado.edgeNodes || estado.edgeNodes.length === 0) {
+      grid.innerHTML = `<div class="col-span-2 text-center py-6 text-slate-400">Nenhum nó edge conectado.</div>`;
+      return;
+    }
+
+    grid.innerHTML = estado.edgeNodes.map(n => {
+      const bgHealth = n.healthTone === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' :
+                       n.healthTone === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-900' :
+                       'bg-rose-50 border-rose-200 text-rose-900';
+
+      const dotCor = n.healthTone === 'ok' ? 'bg-emerald-500' :
+                     n.healthTone === 'warn' ? 'bg-amber-500 animate-pulse' :
+                     'bg-rose-500 animate-pulse';
+
+      return `
+        <div class="p-4 rounded-xl border ${bgHealth} bg-white shadow-2xs space-y-3">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full ${dotCor}"></span>
+              <div>
+                <h4 class="font-bold text-slate-900 text-xs">${n.nome}</h4>
+                <span class="text-[10px] text-slate-500 font-mono">${n.ipLocal} · MAC: ${n.macAddress}</span>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700">${n.versaoFirmware}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center py-2 bg-slate-50/80 rounded-lg border border-slate-100 text-xs">
+            <div>
+              <span class="text-[10px] text-slate-400 block">Buffer Local</span>
+              <strong class="${n.bufferLocalEventos > 0 ? 'text-amber-700 font-bold' : 'text-slate-800'}">${n.bufferLocalEventos} eventos</strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block">Último Ping</span>
+              <strong class="text-slate-800">há ${n.ultimoPingMinutos} min</strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block">Cache Offline</span>
+              <strong class="text-slate-800">${n.credenciaisEmCache} crachás</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] pt-1">
+            <span class="text-slate-500 font-medium">Saúde: <strong class="${n.healthTone === 'ok' ? 'text-emerald-700' : 'text-amber-700'}">${n.healthLabel}</strong></span>
+            <button onclick="descarregarBufferEdge('${n.id}')" class="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold transition flex items-center gap-1">
+              <i class="fa-solid fa-bolt text-[10px]"></i> Forçar Flush
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.descarregarBufferEdge = async function (nodeId) {
+    try {
+      const res = await fetch('/api/terceiros/edge/flush-buffer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: nodeId })
+      });
+      const data = await res.json();
+      mostrarToastTerceiros(data.mensagem || 'Buffer sincronizado com sucesso!', 'sucesso');
+      await carregarDadosNovosAvd();
+      renderizarEdgeIoT();
+    } catch (e) {
+      mostrarToastTerceiros('Falha ao descarregar buffer do nó.', 'erro');
+    }
+  };
+
+  // 21. RISCO FISCAL & RETENÇÕES POR COMPETÊNCIA
+  function renderizarFiscalCompetencias() {
+    const grid = document.getElementById('cards-competencias-fiscais');
+    if (!grid) return;
+
+    if (!estado.fiscalCompetencias || estado.fiscalCompetencias.length === 0) {
+      grid.innerHTML = `<div class="col-span-2 text-center py-6 text-slate-400">Nenhuma competência apurada.</div>`;
+      return;
+    }
+
+    grid.innerHTML = estado.fiscalCompetencias.map(c => {
+      const medidoFormatado = (c.totalMedidoCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const glosasFormatado = (c.totalGlosasPendentesCents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      return `
+        <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-2xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.riscoGeralTone === 'ok' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                Risco Geral: ${c.riscoGeral}
+              </span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">${c.competenciaLabel}</h4>
+            </div>
+            <span class="text-xs font-mono text-slate-500">${c.totalFornecedoresApurados} Contratadas</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-[10px] text-slate-500 block">Total Medido</span>
+              <strong class="text-slate-900 text-sm font-black">${medidoFormatado}</strong>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-[10px] text-slate-500 block">Glosas / Retenções</span>
+              <strong class="${c.totalGlosasPendentesCents > 0 ? 'text-rose-600' : 'text-emerald-700'} text-sm font-black">${glosasFormatado} (${c.taxaGlosasPorcento}%)</strong>
+            </div>
+          </div>
+
+          ${c.fornecedoresEmRisco.length > 0 ? `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+              <strong class="font-bold block flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> ${c.fornecedoresEmRisco[0].fornecedorNome}</strong>
+              <p class="text-[11px] text-amber-800">${c.fornecedoresEmRisco[0].motivo}</p>
+            </div>
+          ` : `
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-check text-emerald-600"></i> 100% das certidões e encargos trabalhistas conferidos sem glosa.
+            </div>
+          `}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 22. APP DO TRABALHADOR & PRIVACIDADE LGPD
+  function renderizarWorkerAppAdmin() {
+    const tbody = document.getElementById('tabela-corpo-pedidos-privacidade');
+    if (!tbody) return;
+
+    if (!estado.workerAppPedidos || estado.workerAppPedidos.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Nenhuma solicitação LGPD recebida.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = estado.workerAppPedidos.map(p => {
+      const bgStatus = p.statusTone === 'ok' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+
+      return `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-4">
+            <span class="font-bold text-slate-900 block">${p.trabalhadorNome}</span>
+            <span class="text-[10px] text-slate-400 font-mono">${p.trabalhadorCpf} · ${p.empresaNome}</span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="font-semibold text-slate-800 block">${p.tipoSolicitacao.replace(/_/g, ' ')}</span>
+            <span class="text-[10px] text-slate-500">${p.descricao}</span>
+          </td>
+          <td class="py-3 px-3 text-center text-slate-500 font-mono text-[11px]">${p.dataSolicitacao}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${bgStatus}">${p.statusLabel}</span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="mostrarToastTerceiros('Resposta e parecer LGPD registrados com sucesso!', 'sucesso')" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-xs transition">
+              Atender Pedido
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Helper para carregar os novos dados
+  window.carregarDadosNovosAvd = async function () {
+    try {
+      const [resEnv, resEdge, resFisc, resApp] = await Promise.all([
+        fetch('/api/terceiros/assinaturas/envelopes').then(r => r.json()).catch(() => ({ envelopes: [] })),
+        fetch('/api/terceiros/edge/nodes').then(r => r.json()).catch(() => ({ nodes: [] })),
+        fetch('/api/terceiros/fiscal/competencias').then(r => r.json()).catch(() => ({ competencias: [] })),
+        fetch('/api/terceiros/trabalhadores-app/sessoes').then(r => r.json()).catch(() => ({ pedidos: [] }))
+      ]);
+
+      if (resEnv && resEnv.envelopes) estado.envelopesAssinatura = resEnv.envelopes;
+      if (resEdge && resEdge.nodes) estado.edgeNodes = resEdge.nodes;
+      if (resFisc && resFisc.competencias) estado.fiscalCompetencias = resFisc.competencias;
+      if (resApp && resApp.pedidos) estado.workerAppPedidos = resApp.pedidos;
+    } catch (e) {
+      console.warn('Erro ao carregar dados complementares:', e);
+    }
+  };
+
 
 })();

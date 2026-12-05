@@ -401,6 +401,223 @@ let FRENTES_SERVICO = [
   }
 ];
 
+// 9. ASSINATURAS ELETRÔNICAS, TERMOS LGPD & BIOMETRIA (SIGNATURES WORKSPACE)
+let ENVELOPES_ASSINATURA = [
+  {
+    id: 'env-01',
+    titulo: 'Ficha de Entrega de EPI & Termo de Guarda NR-06',
+    documentoTipo: 'FICHA_EPI',
+    fornecedorNome: 'EletroAgro Montagens MT',
+    trabalhadorNome: 'Marcio Santana Ribeiro',
+    status: 'completed',
+    statusLabel: 'Assinado por Todos',
+    statusTone: 'ok',
+    canalEntrega: 'whatsapp',
+    criadoEm: '02/12/2026 14:10',
+    concluidoEm: '02/12/2026 14:18',
+    hashPdfFinal: 'sha256:7f9a8820c4b1219800bbaae9812401',
+    signatarios: [
+      { id: 'sig-01', nome: 'Marcio Santana Ribeiro', papel: 'Trabalhador Terceiro', cpf: '428.910.331-02', status: 'signed', canal: 'WhatsApp (65) 99812-4011', assinadoEm: '02/12/2026 14:14', selfieConferida: true },
+      { id: 'sig-02', nome: 'Carlos Eduardo Bueno', papel: 'Representante da Empresa', cpf: '189.441.902-11', status: 'signed', canal: 'E-mail', assinadoEm: '02/12/2026 14:16', selfieConferida: false },
+      { id: 'sig-03', nome: 'Rodrigo Gonçalves', papel: 'Engenheiro de Segurança (SESMT)', cpf: '301.229.840-00', status: 'signed', canal: 'App Laux One', assinadoEm: '02/12/2026 14:18', selfieConferida: false }
+    ],
+    eventosTrilha: [
+      { data: '02/12/2026 14:10', evento: 'Documento criado e envelope configurado' },
+      { data: '02/12/2026 14:11', evento: 'Link com token de uso único enviado via WhatsApp para o trabalhador' },
+      { data: '02/12/2026 14:13', evento: 'Trabalhador abriu o documento e realizou verificação facial' },
+      { data: '02/12/2026 14:14', evento: 'Assinatura digital do trabalhador confirmada (Selfie OK)' },
+      { data: '02/12/2026 14:18', evento: 'Assinado por todos · Hash SHA-256 gerado e arquivado no cofre' }
+    ]
+  },
+  {
+    id: 'env-02',
+    titulo: 'Termo de Consentimento Biométrico & Tratamento de Dados LGPD',
+    documentoTipo: 'TERMO_LGPD',
+    fornecedorNome: 'Cenografia Pantanal Ltda',
+    trabalhadorNome: 'Antônio Carlos de Souza',
+    status: 'sent',
+    statusLabel: 'Em Assinatura',
+    statusTone: 'warn',
+    canalEntrega: 'whatsapp',
+    criadoEm: '04/12/2026 09:30',
+    concluidoEm: null,
+    hashPdfFinal: null,
+    signatarios: [
+      { id: 'sig-04', nome: 'Antônio Carlos de Souza', papel: 'Trabalhador Terceiro', cpf: '719.332.109-84', status: 'viewed', canal: 'WhatsApp (65) 99944-1288', assinadoEm: null, selfieConferida: false },
+      { id: 'sig-05', nome: 'Mariana Duarte', papel: 'Preposto da Empresa', cpf: '441.980.211-55', status: 'pending', canal: 'E-mail', assinadoEm: null, selfieConferida: false }
+    ],
+    eventosTrilha: [
+      { data: '04/12/2026 09:30', evento: 'Documento gerado a partir do onboarding de terceiro' },
+      { data: '04/12/2026 09:31', evento: 'Notificação com link seguro disparada via WhatsApp' },
+      { data: '04/12/2026 09:42', evento: 'Signatário abriu o documento no smartphone (Aguardando selfie)' }
+    ]
+  },
+  {
+    id: 'env-03',
+    titulo: 'Ordem de Serviço de Segurança do Trabalho NR-01',
+    documentoTipo: 'ORDEM_SERVICO',
+    fornecedorNome: 'AgroLog Munck MT',
+    trabalhadorNome: 'Cleber Marcio Rezende',
+    status: 'completed',
+    statusLabel: 'Assinado por Todos',
+    statusTone: 'ok',
+    canalEntrega: 'email',
+    criadoEm: '01/12/2026 10:00',
+    concluidoEm: '01/12/2026 11:20',
+    hashPdfFinal: 'sha256:4b2190ef01a88421bba891241199',
+    signatarios: [
+      { id: 'sig-06', nome: 'Cleber Marcio Rezende', papel: 'Operador de Munck Terceiro', cpf: '512.648.772-91', status: 'signed', canal: 'WhatsApp', assinadoEm: '01/12/2026 10:45', selfieConferida: true },
+      { id: 'sig-07', nome: 'Rodrigo Gonçalves', papel: 'Técnico / Engenheiro de Segurança', cpf: '301.229.840-00', status: 'signed', canal: 'Portal Laux One', assinadoEm: '01/12/2026 11:20', selfieConferida: false }
+    ],
+    eventosTrilha: [
+      { data: '01/12/2026 10:00', evento: 'Ordem de serviço gerada conforme riscos da função' },
+      { data: '01/12/2026 11:20', evento: 'Envelope assinado e certificado digital anexado' }
+    ]
+  }
+];
+
+// 10. NÓS EDGE & TELEMETRIA IOT DE CATRACAS (EDGE WORKSPACE)
+let NÓS_EDGE_IOT = [
+  {
+    id: 'edge-01',
+    nome: 'Gateway Edge Central - Portaria Principal 01',
+    tipo: 'gateway',
+    tipoLabel: 'Gateway Central de Acesso',
+    ipLocal: '192.168.10.15',
+    macAddress: '00:1A:2B:3C:4D:5E',
+    versaoFirmware: 'v3.4.1-edge-laux',
+    health: 'online',
+    healthLabel: 'Operação Normal (100% Sincronizado)',
+    healthTone: 'ok',
+    ultimoPingMinutos: 1,
+    bufferLocalEventos: 0,
+    capacidadeCacheCredenciais: 15000,
+    credenciaisEmCache: 1240,
+    ultimoHealthCode: 'SYNC_OK',
+    regrasLocaisAtivas: ['ANTI_PASSBACK_OFFLINE', 'BIOMETRIA_OFFLINE', 'BLOQUEIO_ASO_VENCIDO']
+  },
+  {
+    id: 'edge-02',
+    nome: 'Catraca Biometria Facial - Portaria de Cargas 02',
+    tipo: 'turnstile',
+    tipoLabel: 'Torniquete Industrial Biométrico',
+    ipLocal: '192.168.10.18',
+    macAddress: '00:1A:2B:3C:4D:88',
+    versaoFirmware: 'v3.2.0-turnstile',
+    health: 'degraded',
+    healthLabel: 'Degradado (Buffer Retido: 14 eventos)',
+    healthTone: 'warn',
+    ultimoPingMinutos: 8,
+    bufferLocalEventos: 14,
+    capacidadeCacheCredenciais: 5000,
+    credenciaisEmCache: 840,
+    ultimoHealthCode: 'SLOW_NETWORK_RETRY',
+    regrasLocaisAtivas: ['ANTI_PASSBACK_OFFLINE', 'BIOMETRIA_OFFLINE']
+  },
+  {
+    id: 'edge-03',
+    nome: 'Cancela Rodoviária de Pesados - Balança Sul 03',
+    tipo: 'sensor',
+    tipoLabel: 'Controlador de Cancela Veicular',
+    ipLocal: '192.168.10.22',
+    macAddress: '00:1A:2B:3C:4D:99',
+    versaoFirmware: 'v2.8.4-gate-controller',
+    health: 'online',
+    healthLabel: 'Operação Normal',
+    healthTone: 'ok',
+    ultimoPingMinutos: 2,
+    bufferLocalEventos: 0,
+    capacidadeCacheCredenciais: 2000,
+    credenciaisEmCache: 310,
+    ultimoHealthCode: 'SYNC_OK',
+    regrasLocaisAtivas: ['TAG_RFID_VEICULAR', 'PLACA_OCR_LPR', 'SEGURO_CARGA_CHECK']
+  },
+  {
+    id: 'edge-04',
+    nome: 'Totem Kiosk Autoatendimento - Recepção Prestadores',
+    tipo: 'kiosk',
+    tipoLabel: 'Totem de Auto-Identificação e Crachá',
+    ipLocal: '192.168.10.35',
+    macAddress: '00:1A:2B:3C:4D:F1',
+    versaoFirmware: 'v4.0.2-kiosk-ui',
+    health: 'online',
+    healthLabel: 'Operação Normal',
+    healthTone: 'ok',
+    ultimoPingMinutos: 1,
+    bufferLocalEventos: 0,
+    capacidadeCacheCredenciais: 8000,
+    credenciaisEmCache: 620,
+    ultimoHealthCode: 'SYNC_OK',
+    regrasLocaisAtivas: ['AUTO_IMPRESSAO_CRACHA', 'LEITURA_DOCUMENTOS_OCR']
+  }
+];
+
+// 11. ANÁLISE DE RISCO FISCAL & ENCARGOS POR COMPETÊNCIA (FISCAL WORKSPACE)
+let RISCO_FISCAL_COMPETENCIAS = [
+  {
+    competencia: '2026-11',
+    competenciaLabel: 'Novembro / 2026',
+    totalFornecedoresApurados: 6,
+    totalMedidoCents: 148500000, // R$ 1.485.000,00
+    totalGlosasAprovadasCents: 2150000, // R$ 21.500,00
+    totalGlosasPendentesCents: 4800000, // R$ 48.000,00
+    taxaGlosasPorcento: 4.7,
+    medicoesRetidas: 1,
+    riscoGeral: 'MEDIO',
+    riscoGeralTone: 'warn',
+    fornecedoresEmRisco: [
+      { fornecedorNome: 'Cenografia Pantanal Ltda', cnpj: '18.423.901/0001-44', motivo: 'Pendente apresentação da Guia de FGTS GFIP e CNDT com vencimento em 3 dias.', risco: 'MEDIO', medicaoValor: 'R$ 380.000,00', glosaSugerida: 'R$ 19.000,00' }
+    ],
+    evidenciasVerificadas: { cndFederal: 6, cndtTrabalhista: 5, crfFgts: 5, gfipMensal: 5 }
+  },
+  {
+    competencia: '2026-12',
+    competenciaLabel: 'Dezembro / 2026 (Competência Vigente)',
+    totalFornecedoresApurados: 7,
+    totalMedidoCents: 182000000, // R$ 1.820.000,00
+    totalGlosasAprovadasCents: 0,
+    totalGlosasPendentesCents: 1200000, // R$ 12.000,00
+    taxaGlosasPorcento: 0.6,
+    medicoesRetidas: 0,
+    riscoGeral: 'BAIXO',
+    riscoGeralTone: 'ok',
+    fornecedoresEmRisco: [],
+    evidenciasVerificadas: { cndFederal: 7, cndtTrabalhista: 7, crfFgts: 7, gfipMensal: 6 }
+  }
+];
+
+// 12. SOLICITAÇÕES DE PRIVACIDADE DO APP DO TRABALHADOR (LGPD WORKER APP)
+let PEDIDOS_PRIVACIDADE_TRABALHADOR = [
+  {
+    id: 'prv-01',
+    trabalhadorNome: 'Roberto da Silva Santos',
+    trabalhadorCpf: '309.221.874-55',
+    empresaNome: 'Caldeiraria & Solda Brasil',
+    tipoSolicitacao: 'CONFIRMACAO_TRATAMENTO_DADOS',
+    descricao: 'Solicitação de relatório completo de registros de ponto e dados biométricos armazenados.',
+    status: 'completed',
+    statusLabel: 'Respondido',
+    statusTone: 'ok',
+    dataSolicitacao: '28/11/2026 15:40',
+    dataResposta: '29/11/2026 10:12',
+    respostaTexto: 'Relatório forense de log de acessos enviado ao e-mail cadastrado.'
+  },
+  {
+    id: 'prv-02',
+    trabalhadorNome: 'Lucas Mendes Ferreira',
+    trabalhadorCpf: '871.320.198-44',
+    empresaNome: 'LogAgro Transportes Pesados',
+    tipoSolicitacao: 'REVOGACAO_CONSENTIMENTO_FOTO',
+    descricao: 'Desejo utilizar apenas crachá RFID físico e solicitar anonimização da foto no app.',
+    status: 'in_progress',
+    statusLabel: 'Em Análise Jurídica',
+    statusTone: 'warn',
+    dataSolicitacao: '03/12/2026 11:20',
+    dataResposta: null,
+    respostaTexto: null
+  }
+];
+
 // 8. BARRAMENTO DE EVENTOS INTERNOS (EVENT BRIDGE - REGRA: SINCRONIZAÇÃO POR EVENTO INTERNO)
 let BARRAMENTO_OUTBOX_EVENTOS = [
   {
@@ -708,6 +925,154 @@ function registrarRotasAvd(app) {
       evt.enviadoEm = new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR');
     }
     res.status(200).json({ sucesso: true, mensagem: 'Evento sincronizado com sucesso no barramento interno!', evento: evt });
+  });
+
+  // 9. ASSINATURAS ELETRÔNICAS & TERMOS LGPD (SIGNATURES WORKSPACE)
+  app.get('/api/terceiros/assinaturas/envelopes', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: ENVELOPES_ASSINATURA.length,
+      envelopes: ENVELOPES_ASSINATURA
+    });
+  });
+
+  app.post('/api/terceiros/assinaturas/novo-envelope', (req, res) => {
+    const dados = req.body || {};
+    const novoEnv = {
+      id: 'env-' + String(ENVELOPES_ASSINATURA.length + 1).padStart(2, '0'),
+      titulo: dados.titulo || 'Novo Termo de Compromisso e Treinamento SST',
+      documentoTipo: dados.documentoTipo || 'TERMO_GERAL',
+      fornecedorNome: dados.fornecedorNome || 'Empresa Prestadora Homologada',
+      trabalhadorNome: dados.trabalhadorNome || 'Colaborador Indicado',
+      status: 'sent',
+      statusLabel: 'Em Assinatura',
+      statusTone: 'warn',
+      canalEntrega: dados.canalEntrega || 'whatsapp',
+      criadoEm: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR'),
+      concluidoEm: null,
+      hashPdfFinal: null,
+      signatarios: [
+        { id: 'sig-' + Date.now(), nome: dados.trabalhadorNome || 'Colaborador', papel: 'Trabalhador Terceiro', cpf: dados.cpf || '000.000.000-00', status: 'pending', canal: dados.canalEntrega === 'whatsapp' ? 'WhatsApp' : 'E-mail', assinadoEm: null, selfieConferida: false }
+      ],
+      eventosTrilha: [
+        { data: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR'), evento: 'Envelope gerado e link com token OTP disparado.' }
+      ]
+    };
+    ENVELOPES_ASSINATURA.unshift(novoEnv);
+    res.status(201).json({ sucesso: true, envelope: novoEnv });
+  });
+
+  // 10. NÓS EDGE & TELEMETRIA IOT DE CATRACAS (EDGE WORKSPACE)
+  app.get('/api/terceiros/edge/nodes', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: NÓS_EDGE_IOT.length,
+      nodes: NÓS_EDGE_IOT
+    });
+  });
+
+  app.post('/api/terceiros/edge/flush-buffer', (req, res) => {
+    const { id } = req.body;
+    const node = NÓS_EDGE_IOT.find(n => n.id === id);
+    if (node) {
+      node.bufferLocalEventos = 0;
+      node.health = 'online';
+      node.healthLabel = 'Operação Normal (Sincronizado Manualmente)';
+      node.healthTone = 'ok';
+      node.ultimoHealthCode = 'SYNC_OK';
+      node.ultimoPingMinutos = 0;
+    }
+    res.status(200).json({ sucesso: true, mensagem: `Buffer local do nó ${node ? node.nome : id} descarregado com sucesso no servidor central!`, node });
+  });
+
+  // 11. ANÁLISE DE RISCO FISCAL & ENCARGOS POR COMPETÊNCIA (FISCAL WORKSPACE)
+  app.get('/api/terceiros/fiscal/competencias', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      total: RISCO_FISCAL_COMPETENCIAS.length,
+      competencias: RISCO_FISCAL_COMPETENCIAS
+    });
+  });
+
+  // 12. SIMULADOR DE POLÍTICAS AUTÔNOMAS DE IA (DECISION ENGINE SIMULATOR)
+  app.post('/api/terceiros/politicas/simulador', (req, res) => {
+    const f = req.body || {};
+    const qualityAccepted = f.qualityAccepted !== false;
+    const expectedSubjectMatched = f.expectedSubjectMatched !== false;
+    const expectedDocumentTypeMatched = f.expectedDocumentTypeMatched !== false;
+    const providerAvailable = f.providerAvailable !== false;
+    const confidence = Number(f.confidence) || 96.5;
+    const approvalThreshold = Number(f.approvalThreshold) || 90.0;
+    const criticality = f.criticality || 'medium';
+    const fraudRisk = f.fraudRisk || 'low';
+    const extractionComplete = f.extractionComplete !== false;
+    const evidenceConsistent = f.evidenceConsistent !== false;
+    const policyMode = f.policyMode || 'active'; // 'active' ou 'shadow'
+
+    let decisao = 'APROVADO';
+    let motivo = 'Todas as regras impeditivas atendidas e confiança IA acima do limiar.';
+    let tone = 'ok';
+    let acaoSugerida = 'Liberar Credencial e Atualizar Acesso Físico';
+
+    if (!qualityAccepted) {
+      decisao = 'REJEITADO_QUALIDADE';
+      motivo = 'Imagem com baixa resolução, ilegível ou corte que impede a leitura do CRM/CREA.';
+      tone = 'bad';
+      acaoSugerida = 'Solicitar reenvio em alta resolução para o fornecedor.';
+    } else if (!expectedSubjectMatched) {
+      decisao = 'REJEITADO_TITULARIDADE';
+      motivo = 'Nome ou CPF do colaborador no documento diverge do cadastro oficial.';
+      tone = 'bad';
+      acaoSugerida = 'Bloquear homologação e acionar auditoria cadastral.';
+    } else if (!expectedDocumentTypeMatched) {
+      decisao = 'REJEITADO_TIPO';
+      motivo = 'Tipo documental incorreto (ex.: enviado atestado comum em vez de ASO apto para função).';
+      tone = 'bad';
+      acaoSugerida = 'Recusar com justificativa técnica rastreável.';
+    } else if (fraudRisk === 'high') {
+      decisao = 'TRANSBORDO_RISCO_FRAUDE';
+      motivo = 'Indícios de manipulação digital (metadados alterados ou fonte tipográfica divergente).';
+      tone = 'warn';
+      acaoSugerida = 'Encaminhar para perícia documental forense humana.';
+    } else if (criticality === 'critical' || criticality === 'high') {
+      if (confidence < approvalThreshold) {
+        decisao = 'TRANSBORDO_MESA_HUMANA';
+        motivo = `Score IA (${confidence}%) inferior ao limiar exigido (${approvalThreshold}%) para documentos de alta criticidade.`;
+        tone = 'warn';
+        acaoSugerida = 'Distribuir para fila de alçada de Engenharia/Medicina.';
+      }
+    } else if (policyMode === 'shadow') {
+      decisao = 'DECISAO_SIMULADA_SHADOW';
+      motivo = 'Política operando em modo Shadow (aprendizado assistido). Nenhuma ação real aplicada.';
+      tone = 'neutral';
+      acaoSugerida = 'Registrar parecer simulado no log de telemetria.';
+    }
+
+    res.status(200).json({
+      sucesso: true,
+      simulacao: {
+        decisao,
+        motivo,
+        tone,
+        acaoSugerida,
+        scoreIa: confidence,
+        limiarExigido: approvalThreshold,
+        modoPolitica: policyMode,
+        tempoDecisaoMs: 18,
+        timestamp: new Date().toISOString()
+      }
+    });
+  });
+
+  // 13. SOLICITAÇÕES DE PRIVACIDADE DO APP DO TRABALHADOR (LGPD)
+  app.get('/api/terceiros/trabalhadores-app/sessoes', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      totalPedidos: PEDIDOS_PRIVACIDADE_TRABALHADOR.length,
+      pedidos: PEDIDOS_PRIVACIDADE_TRABALHADOR,
+      totalSessoesMobileAtivas: 18,
+      appUrl: 'https://plataforma-862346056504.southamerica-east1.run.app/app-terceiro'
+    });
   });
 }
 
