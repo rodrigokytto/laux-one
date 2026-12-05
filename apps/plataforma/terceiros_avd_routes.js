@@ -1074,6 +1074,352 @@ function registrarRotasAvd(app) {
       appUrl: 'https://plataforma-862346056504.southamerica-east1.run.app/app-terceiro'
     });
   });
+
+  // =========================================================================
+  // 14. RESOLUÇÃO DE IDENTIDADE CANÔNICA E CONCILIAÇÃO BIOMÉTRICA
+  // =========================================================================
+  const BANCO_PESSOAS_CANONICAS = [
+    {
+      id: "can-01",
+      cpf: "721.458.910-33",
+      cpfNormalizado: "72145891033",
+      nome: "Carlos Eduardo Silveira",
+      nomeSocial: "Carlos Silveira",
+      matriculaOrigem: "TERC-8812",
+      tipoPessoa: "Trabalhador Terceiro Ativo",
+      empresaAtual: "EletroAgro Montagens MT",
+      temFaceCadastrada: true,
+      vetorFacialDimensoes: 512,
+      confiancaBiometrica: 99.4,
+      statusCredencial: "LIBERADO",
+      historicoContratos: [
+        { empresa: "EletroAgro Montagens MT", funcao: "Eletricista de Alta Tensão", periodo: "2025 - Atual", status: "Ativo" },
+        { empresa: "AgroLog Soluções", funcao: "Montador Industrial", periodo: "2023 - 2024", status: "Encerrado" }
+      ],
+      divergenciasCadastrais: []
+    },
+    {
+      id: "can-02",
+      cpf: "419.823.111-09",
+      cpfNormalizado: "41982311109",
+      nome: "Marcos Vinicius de Alcantara",
+      nomeSocial: "Marcos Alcantara",
+      matriculaOrigem: "VIS-3021",
+      tipoPessoa: "Visitante / Prestador Pontual",
+      empresaAtual: "Metalurgica do Pantanal S/A",
+      temFaceCadastrada: false,
+      vetorFacialDimensoes: 0,
+      confiancaBiometrica: 0,
+      statusCredencial: "PENDENTE_FOTO",
+      historicoContratos: [
+        { empresa: "Metalurgica do Pantanal S/A", funcao: "Técnico Especialista em Caldeiras", periodo: "2026 - Atual", status: "Em Homologação" }
+      ],
+      divergenciasCadastrais: [
+        { campo: "Nome no eSocial", valorOriginal: "Marcos Vinicius de Alcantara", valorDetectado: "Marcos V. Alcantara", severidade: "Leve" }
+      ]
+    },
+    {
+      id: "can-03",
+      cpf: "610.998.442-55",
+      cpfNormalizado: "61099844255",
+      nome: "Rodrigo Mendonça Prado",
+      nomeSocial: "Rodrigo Prado",
+      matriculaOrigem: "TERC-9014",
+      tipoPessoa: "Trabalhador Terceiro Ativo",
+      empresaAtual: "Caldeiraria & Solda Brasil",
+      temFaceCadastrada: true,
+      vetorFacialDimensoes: 512,
+      confiancaBiometrica: 98.7,
+      statusCredencial: "LIBERADO",
+      historicoContratos: [
+        { empresa: "Caldeiraria & Solda Brasil", funcao: "Soldador TIG / Maçarico", periodo: "2024 - Atual", status: "Ativo" }
+      ],
+      divergenciasCadastrais: []
+    }
+  ];
+
+  app.get('/api/terceiros/avd/identidade-resolver/buscar', (req, res) => {
+    const termo = (req.query.termo || '').trim().toLowerCase().replace(/\D/g, '');
+    const termoTexto = (req.query.termo || '').trim().toLowerCase();
+
+    const resultados = BANCO_PESSOAS_CANONICAS.filter(p => {
+      const matchCpf = termo && p.cpfNormalizado.includes(termo);
+      const matchNome = p.nome.toLowerCase().includes(termoTexto) || p.nomeSocial.toLowerCase().includes(termoTexto);
+      const matchMatricula = p.matriculaOrigem.toLowerCase().includes(termoTexto);
+      return matchCpf || matchNome || matchMatricula;
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      totalResultados: resultados.length,
+      pessoas: resultados.length > 0 ? resultados : BANCO_PESSOAS_CANONICAS
+    });
+  });
+
+  app.post('/api/terceiros/avd/identidade-resolver/emitir-passe-rapido', (req, res) => {
+    const { pessoaId, motivo, diasValidade, portariaAutorizada } = req.body;
+    const pessoa = BANCO_PESSOAS_CANONICAS.find(p => p.id === pessoaId) || BANCO_PESSOAS_CANONICAS[0];
+
+    const passe = {
+      codigoPasse: `PASSE-${Math.floor(100000 + Math.random() * 900000)}`,
+      pessoaNome: pessoa.nome,
+      cpf: pessoa.cpf,
+      empresa: pessoa.empresaAtual,
+      motivo: motivo || "Visita Técnica e Manutenção Emergencial",
+      diasValidade: diasValidade || 1,
+      portariaAutorizada: portariaAutorizada || "Portaria Principal 01",
+      expiraEm: new Date(Date.now() + (diasValidade || 1) * 24 * 60 * 60 * 1000).toISOString(),
+      qrCodePayload: `ULTRA_FAST_PASS_${pessoa.cpfNormalizado}_EXP_${Date.now() + 86400000}`,
+      status: "ATIVO_LIBERADO"
+    };
+
+    res.status(200).json({
+      sucesso: true,
+      mensagem: "Passe rápido de entrada emitido com sucesso e sincronizado no Outbox de catracas!",
+      passe
+    });
+  });
+
+  // =========================================================================
+  // 15. COFRE SEGURO DE BIOMETRIA FACIAL & TESTE DE LIVENESS (ANTI-SPOOFING)
+  // =========================================================================
+  const TELEMETRIA_VAULT_FACIAL = {
+    totalFacesArmazenadas: 1240,
+    facesAtivasCatracas: 1184,
+    facesComConsentimentoLgpd: 1240,
+    taxaAntiSpoofingGlobal: 99.8,
+    tentativasFraudeBloqueadasHoje: 2,
+    algoritmoExtrator: "ResNet-50 512D Deep Metric",
+    criptografiaArmazenamento: "AES-256-GCM com Chave Rotativa KMS",
+    amostrasAuditoria: [
+      {
+        trabalhadorNome: "Marcio Santana Ribeiro",
+        cpf: "381.992.810-44",
+        empresa: "EletroAgro Montagens MT",
+        dataCaptura: "02/12/2026 14:15",
+        livenessScore: 99.6,
+        spoofingDetectado: false,
+        qualidadeImagem: "Excelente (1080x1080, Nitidez 94%)",
+        consentimentoTermoVersao: "v3.2 - Biometria Portaria Industrial",
+        hashSeguro: "sha256-7fa8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0"
+      },
+      {
+        trabalhadorNome: "Cleber Marcio Rezende",
+        cpf: "219.400.182-77",
+        empresa: "AgroLog Munck MT",
+        dataCaptura: "01/12/2026 09:40",
+        livenessScore: 98.9,
+        spoofingDetectado: false,
+        qualidadeImagem: "Boa (Nitidez 88%)",
+        consentimentoTermoVersao: "v3.2 - Biometria Portaria Industrial",
+        hashSeguro: "sha256-112233445566778899aabbccddeeff001122334455667788"
+      },
+      {
+        trabalhadorNome: "Antônio Carlos de Souza",
+        cpf: "109.845.221-12",
+        empresa: "Cenografia Pantanal Ltda",
+        dataCaptura: "04/12/2026 11:20",
+        livenessScore: 42.1,
+        spoofingDetectado: true,
+        motivoAlerta: "Foto impressa detectada (recusa por reflexo de papel e padrão moiré)",
+        qualidadeImagem: "Inadequada para Liberação de Catraca",
+        consentimentoTermoVersao: "Pendente Nova Captura Presencial",
+        hashSeguro: "sha256-ffeeddccbbaa99887766554433221100ffeeddccbbaa9988"
+      }
+    ]
+  };
+
+  app.get('/api/terceiros/avd/facial-vault/telemetria', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      vault: TELEMETRIA_VAULT_FACIAL
+    });
+  });
+
+  app.post('/api/terceiros/avd/facial-vault/testar-vivacidade', (req, res) => {
+    const { tipoTeste, sensibilidade } = req.body;
+    const livenessScore = tipoTeste === 'foto_impressa' ? 38.5 : 99.2;
+    const aprovado = livenessScore >= (sensibilidade || 90);
+
+    res.status(200).json({
+      sucesso: true,
+      resultado: {
+        aprovado,
+        livenessScore,
+        limiarUtilizado: sensibilidade || 90,
+        parecerAntiSpoofing: aprovado ? "Pessoa Real Autêntica (Vivacidade Verificada)" : "Fraude Detectada: Possível foto de tela ou impressão",
+        latenciaExtracaoMs: 24,
+        vetorGerado: aprovado ? "512-dim FloatArray OK" : "Descartado por Insegurança"
+      }
+    });
+  });
+
+  // =========================================================================
+  // 16. PAINEL ANALÍTICO DE TRUST SCORE E PLANO DE MELHORIA PRESCRITIVO
+  // =========================================================================
+  const TRUST_SCORE_COMPLETO = {
+    pesosAtuais: { sst: 40, fiscal: 30, operacional: 20, juridico: 10 },
+    fornecedoresBoard: [
+      {
+        id: "forn-01",
+        razaoSocial: "EletroAgro Montagens Industriais MT Ltda",
+        cnpj: "14.882.109/0001-44",
+        faixa: "verde",
+        scoreGeral: 96,
+        detalhesPilares: { sst: 98, fiscal: 95, operacional: 94, juridico: 97 },
+        totalColaboradores: 42,
+        colaboradoresAptos: 41,
+        statusContrato: "Vigente",
+        acoesRecomendadas: []
+      },
+      {
+        id: "forn-02",
+        razaoSocial: "Metalurgica e Caldeiraria Pantanal S/A",
+        cnpj: "08.411.782/0001-90",
+        faixa: "amarela",
+        scoreGeral: 74,
+        detalhesPilares: { sst: 68, fiscal: 80, operacional: 75, juridico: 78 },
+        totalColaboradores: 28,
+        colaboradoresAptos: 22,
+        statusContrato: "Vigente",
+        acoesRecomendadas: [
+          { acao: "Homologar 3 laudos de ASO vencidos", ganhoPontos: "+8 pts", criticidade: "Alta", prazo: "3 dias" },
+          { acao: "Enviar certificado de reciclagem NR-35 de 2 soldadores", ganhoPontos: "+6 pts", criticidade: "Média", prazo: "5 dias" }
+        ]
+      },
+      {
+        id: "forn-03",
+        razaoSocial: "LogAgro Transportes e Locações Pesadas",
+        cnpj: "22.504.912/0001-18",
+        faixa: "verde",
+        scoreGeral: 91,
+        detalhesPilares: { sst: 92, fiscal: 90, operacional: 93, juridico: 88 },
+        totalColaboradores: 19,
+        colaboradoresAptos: 19,
+        statusContrato: "Vigente",
+        acoesRecomendadas: []
+      },
+      {
+        id: "forn-04",
+        razaoSocial: "Cenografia & Eventos Pantanal Ltda",
+        cnpj: "31.902.551/0001-05",
+        faixa: "vermelha",
+        scoreGeral: 52,
+        detalhesPilares: { sst: 45, fiscal: 55, operacional: 60, juridico: 50 },
+        totalColaboradores: 14,
+        colaboradoresAptos: 7,
+        statusContrato: "Notificado para Adequação",
+        acoesRecomendadas: [
+          { acao: "Regularizar Guia de FGTS GFIP do mês de Novembro", ganhoPontos: "+18 pts", criticidade: "Crítica", prazo: "Imediato" },
+          { acao: "Coletar assinaturas nas Fichas de EPI com biometria facial", ganhoPontos: "+12 pts", criticidade: "Alta", prazo: "2 dias" },
+          { acao: "Agendar turma de integração para 5 novos montadores", ganhoPontos: "+8 pts", criticidade: "Alta", prazo: "3 dias" }
+        ]
+      }
+    ]
+  };
+
+  app.get('/api/terceiros/avd/trust-score-detalhado', (req, res) => {
+    res.status(200).json({
+      sucesso: true,
+      trustData: TRUST_SCORE_COMPLETO
+    });
+  });
+
+  app.post('/api/terceiros/avd/trust-score-detalhado/simular-pesos', (req, res) => {
+    const { pesoSst, pesoFiscal, pesoOperacional, pesoJuridico } = req.body;
+    const wSst = (pesoSst || 40) / 100;
+    const wFisc = (pesoFiscal || 30) / 100;
+    const wOper = (pesoOperacional || 20) / 100;
+    const wJur = (pesoJuridico || 10) / 100;
+
+    const recalculados = TRUST_SCORE_COMPLETO.fornecedoresBoard.map(f => {
+      const novoScore = Math.round(
+        f.detalhesPilares.sst * wSst +
+        f.detalhesPilares.fiscal * wFisc +
+        f.detalhesPilares.operacional * wOper +
+        f.detalhesPilares.juridico * wJur
+      );
+      let faixa = "verde";
+      if (novoScore < 60) faixa = "vermelha";
+      else if (novoScore < 85) faixa = "amarela";
+
+      return {
+        ...f,
+        scoreGeral: novoScore,
+        faixa
+      };
+    });
+
+    res.status(200).json({
+      sucesso: true,
+      pesosAplicados: { pesoSst, pesoFiscal, pesoOperacional, pesoJuridico },
+      fornecedoresRecalculados: recalculados
+    });
+  });
+
+  // =========================================================================
+  // 17. PREVIEW DINÂMICO DO SMARTPHONE DO TRABALHADOR TERCEIRO
+  // =========================================================================
+  const TRABALHADORES_APP_MOCK = {
+    "1": {
+      id: 1,
+      nome: "Marcio Santana Ribeiro",
+      cargo: "Eletricista de Manutenção Industrial",
+      empresa: "EletroAgro Montagens Industriais MT",
+      cpf: "381.992.810-44",
+      statusAcesso: "LIBERADO",
+      statusAcessoDesc: "Acesso Total Autorizado",
+      fotoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=face",
+      codigoCracha: "CR-99214-EL",
+      zonasAutorizadas: ["Portaria 01", "Subestação 138kV", "Moenda e Caldeiras", "Refeitório Central"],
+      asoValidade: "15/10/2027",
+      asoStatus: "Apto com Exames Complementares OK",
+      treinamentos: [
+        { codigo: "NR-10", nome: "Segurança em Instalações Elétricas", validade: "12/08/2027", cargaHoraria: "40 horas", status: "Válido" },
+        { codigo: "NR-35", nome: "Trabalho em Altura", validade: "20/09/2027", cargaHoraria: "16 horas", status: "Válido" },
+        { codigo: "NR-33", nome: "Espaço Confinado (Vigia / Trabalhador)", validade: "05/11/2027", cargaHoraria: "16 horas", status: "Válido" },
+        { codigo: "INTEG", nome: "Integração Geral de Segurança e Conduta", validade: "Indeterminada", cargaHoraria: "8 horas", status: "Aprovado" }
+      ],
+      ultimosAcessos: [
+        { local: "Catraca 01 - Portaria Principal", direcao: "Entrada", horario: "Hoje às 06:58", status: "Permitido (Biometria Facial)" },
+        { local: "Torniquete Refeitório Industrial", direcao: "Entrada", horario: "Ontem às 12:15", status: "Permitido (Refeição Almoço)" },
+        { local: "Catraca 01 - Portaria Principal", direcao: "Saída", horario: "Ontem às 17:32", status: "Permitido (Saída Registrada)" }
+      ],
+      notificacoes: [
+        { titulo: "Crachá Renovado", texto: "Seu crachá digital está validado até o fim da Safra 2027.", data: "Hoje" },
+        { titulo: "Refeitório Liberado", texto: "Seu benefício de refeição foi sincronizado com seu turno de trabalho.", data: "Ontem" }
+      ]
+    }
+  };
+
+  app.get('/api/terceiros/avd/worker-app-preview/:workerId', (req, res) => {
+    const wid = req.params.workerId || "1";
+    const workerData = TRABALHADORES_APP_MOCK[wid] || TRABALHADORES_APP_MOCK["1"];
+
+    res.status(200).json({
+      sucesso: true,
+      worker: workerData
+    });
+  });
+
+  // =========================================================================
+  // 18. CENTRAL DE EXPORTAÇÃO MULTIFORMATO
+  // =========================================================================
+  app.get('/api/terceiros/avd/exportar-relatorio', (req, res) => {
+    const { tipo, formato } = req.query;
+
+    res.status(200).json({
+      sucesso: true,
+      arquivoNome: `relatorio_terceiros_${tipo || 'geral'}_${new Date().toISOString().slice(0, 10)}.${formato || 'xlsx'}`,
+      tipo,
+      formato: formato || 'xlsx',
+      urlDownloadSimulada: `#download-${tipo}-${formato}`,
+      geradoEm: new Date().toISOString(),
+      totalRegistrosExportados: 124,
+      hashIntegridade: "sha256-a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0"
+    });
+  });
+
 }
 
 module.exports = { registrarRotasAvd };

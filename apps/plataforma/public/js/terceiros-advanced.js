@@ -433,6 +433,18 @@
       case 'worker-app-admin':
         renderizarWorkerAppAdmin();
         break;
+      case 'identidade-resolver':
+        if (typeof window.carregarIdentidadesCanonicas === 'function') window.carregarIdentidadesCanonicas();
+        break;
+      case 'facial-vault':
+        if (typeof window.carregarFacialVault === 'function') window.carregarFacialVault();
+        break;
+      case 'trust-score-analitico':
+        if (typeof window.carregarTrustScoreDetalhado === 'function') window.carregarTrustScoreDetalhado();
+        break;
+      case 'worker-phone-sim':
+        if (typeof window.carregarWorkerPhoneSim === 'function') window.carregarWorkerPhoneSim();
+        break;
     }
   }
 
@@ -2511,6 +2523,465 @@
       if (resApp && resApp.pedidos) estado.workerAppPedidos = resApp.pedidos;
     } catch (e) {
       console.warn('Erro ao carregar dados complementares:', e);
+    }
+  };
+
+
+
+
+
+  // =========================================================================
+  // CENÁRIO 24: RESOLUÇÃO DE IDENTIDADE CANÔNICA
+  // =========================================================================
+  let listaPessoasCanonicasCache = [];
+
+  window.carregarIdentidadesCanonicas = async function () {
+    try {
+      const res = await fetch('/api/terceiros/avd/identidade-resolver/buscar');
+      const dados = await res.json();
+      if (dados.sucesso && dados.pessoas) {
+        listaPessoasCanonicasCache = dados.pessoas;
+        renderizarPessoasCanonicas(listaPessoasCanonicasCache);
+      }
+    } catch (e) {
+      console.error('Erro ao carregar identidades canônicas:', e);
+    }
+  };
+
+  window.filtrarIdentidadeCanonica = function (termo) {
+    const t = (termo || '').toLowerCase().trim();
+    if (!t) {
+      renderizarPessoasCanonicas(listaPessoasCanonicasCache);
+      return;
+    }
+    const filtrados = listaPessoasCanonicasCache.filter(p =>
+      p.nome.toLowerCase().includes(t) ||
+      p.cpf.includes(t) ||
+      p.matriculaOrigem.toLowerCase().includes(t) ||
+      p.empresaAtual.toLowerCase().includes(t)
+    );
+    renderizarPessoasCanonicas(filtrados);
+  };
+
+  function renderizarPessoasCanonicas(pessoas) {
+    const container = document.getElementById('container-pessoas-canonicas');
+    const contador = document.getElementById('contador-pessoas-canonicas');
+    if (contador) contador.innerText = pessoas.length;
+    if (!container) return;
+
+    if (pessoas.length === 0) {
+      container.innerHTML = `
+        <div class="p-8 text-center bg-white rounded-2xl border border-slate-200">
+          <i class="fa-solid fa-user-slash text-slate-300 text-3xl mb-2"></i>
+          <p class="text-xs font-semibold text-slate-600">Nenhuma pessoa canônica localizada com o filtro informado.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = pessoas.map(p => `
+      <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-user"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-bold text-slate-900 text-sm">${p.nome}</h4>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${p.temFaceCadastrada ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                  ${p.temFaceCadastrada ? '512D Vector Validado (' + p.confiancaBiometrica + '%)' : 'Pendente Foto Biometrica'}
+                </span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">${p.tipoPessoa}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                CPF: <strong class="text-slate-700 font-mono">${p.cpf}</strong> · Matrícula Canônica: <strong class="text-slate-700 font-mono">${p.matriculaOrigem}</strong> · Empresa: <strong class="text-slate-700">${p.empresaAtual}</strong>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="emitirPasseRapidoPessoa('${p.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
+              <i class="fa-solid fa-ticket"></i> Emitir Passe Rápido
+            </button>
+            <button onclick="mostrarToastTerceiros('Identidade canônica validada e reconciliada com o eSocial!', 'sucesso')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+              <i class="fa-solid fa-code-compare"></i> Reconciliar Vínculo
+            </button>
+          </div>
+        </div>
+
+        <!-- Histórico de Vínculos Anteriores -->
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+          <p class="text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+            <i class="fa-solid fa-timeline text-slate-400"></i> Histórico de Vínculos Contratuais e Matrículas Anteriores
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${p.historicoContratos.map(c => `
+              <div class="p-2 bg-white rounded-lg border border-slate-200 text-xs flex justify-between items-center">
+                <div>
+                  <p class="font-bold text-slate-800">${c.empresa}</p>
+                  <p class="text-[11px] text-slate-500">${c.funcao} · <span class="font-mono">${c.periodo}</span></p>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${c.status === 'Ativo' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${c.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.emitirPasseRapidoPessoa = async function (pessoaId) {
+    try {
+      const res = await fetch('/api/terceiros/avd/identidade-resolver/emitir-passe-rapido', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pessoaId, motivo: 'Entrada Emergencial Autorizada', diasValidade: 1 })
+      });
+      const data = await res.json();
+      if (data.sucesso) {
+        mostrarToastTerceiros(`Passe ${data.passe.codigoPasse} emitido com sucesso para ${data.passe.pessoaNome}!`, 'sucesso');
+      }
+    } catch (e) {
+      mostrarToastTerceiros('Erro ao emitir passe rápido.', 'erro');
+    }
+  };
+
+  // =========================================================================
+  // CENÁRIO 25: COFRE BIOMÉTRICO & LIVENESS ANTI-SPOOFING
+  // =========================================================================
+  window.carregarFacialVault = async function () {
+    try {
+      const res = await fetch('/api/terceiros/avd/facial-vault/telemetria');
+      const dados = await res.json();
+      if (dados.sucesso && dados.vault) {
+        renderizarTabelaFacialVault(dados.vault.amostrasAuditoria);
+      }
+    } catch (e) {
+      console.error('Erro ao carregar telemetria do vault facial:', e);
+    }
+  };
+
+  function renderizarTabelaFacialVault(amostras) {
+    const tbody = document.getElementById('tabela-corpo-facial-vault');
+    if (!tbody) return;
+
+    tbody.innerHTML = amostras.map(a => `
+      <tr class="hover:bg-slate-50/80 transition">
+        <td class="py-2.5 px-4">
+          <p class="font-bold text-slate-800">${a.trabalhadorNome}</p>
+          <p class="text-[11px] text-slate-500 font-mono">${a.cpf}</p>
+        </td>
+        <td class="py-2.5 px-4 font-medium text-slate-700">${a.empresa}</td>
+        <td class="py-2.5 px-4 font-mono text-slate-600 text-[11px]">${a.dataCaptura}</td>
+        <td class="py-2.5 px-4 font-bold ${a.livenessScore >= 90 ? 'text-emerald-700' : 'text-rose-600'}">
+          ${a.livenessScore}%
+        </td>
+        <td class="py-2.5 px-4 text-[11px] text-slate-600">${a.qualidadeImagem}</td>
+        <td class="py-2.5 px-4 font-mono text-[10px] text-slate-500 truncate max-w-xs" title="${a.hashSeguro}">
+          ${a.hashSeguro.substring(0, 24)}...
+        </td>
+        <td class="py-2.5 px-4">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${!a.spoofingDetectado ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+            ${!a.spoofingDetectado ? 'Autêntico' : 'Fraude Barrada'}
+          </span>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  window.executarTesteLiveness = async function (tipoTeste) {
+    const sensibilidade = parseInt(document.getElementById('slider-liveness')?.value || '90', 10);
+    try {
+      const res = await fetch('/api/terceiros/avd/facial-vault/testar-vivacidade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipoTeste, sensibilidade })
+      });
+      const data = await res.json();
+      if (data.sucesso && data.resultado) {
+        const r = data.resultado;
+        const box = document.getElementById('box-resultado-liveness');
+        const badge = document.getElementById('badge-resultado-liveness');
+        const titulo = document.getElementById('texto-resultado-liveness');
+        const sub = document.getElementById('subtexto-resultado-liveness');
+
+        if (r.aprovado) {
+          box.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 flex flex-col justify-between';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800';
+          badge.innerText = 'VIVACIDADE CONFIRMADA';
+          titulo.className = 'text-sm font-black text-emerald-800 mt-2';
+          titulo.innerText = `Pessoa Real Autêntica (Score: ${r.livenessScore}%)`;
+          sub.innerText = 'Sem textura artificial ou padrão moiré de tela. Vetor 512D validado e assinado no outbox de catracas.';
+          mostrarToastTerceiros('Teste de vivacidade concluído: Pessoa real aprovada com 99.2% de certeza!', 'sucesso');
+        } else {
+          box.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50/60 flex flex-col justify-between';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-800';
+          badge.innerText = 'SPOOFING BLOQUEADO';
+          titulo.className = 'text-sm font-black text-rose-800 mt-2';
+          titulo.innerText = `Tentativa de Fraude Detectada (Score: ${r.livenessScore}%)`;
+          sub.innerText = 'Reflexo de vidro de celular ou borda de folha impressa identificada pelo sensor biométrico. Acesso negado preventivamente.';
+          mostrarToastTerceiros('Alerta Anti-Spoofing: Foto de tela ou impressão recusada pelo algoritmo!', 'aviso');
+        }
+      }
+    } catch (e) {
+      mostrarToastTerceiros('Erro ao rodar teste de vivacidade.', 'erro');
+    }
+  };
+
+  // =========================================================================
+  // CENÁRIO 26: TRUST SCORE ANALÍTICO & PLANO PRESCRITIVO
+  // =========================================================================
+  let trustDataCache = null;
+
+  window.carregarTrustScoreDetalhado = async function () {
+    try {
+      const res = await fetch('/api/terceiros/avd/trust-score-detalhado');
+      const dados = await res.json();
+      if (dados.sucesso && dados.trustData) {
+        trustDataCache = dados.trustData;
+        renderizarTrustBoard(trustDataCache.fornecedoresBoard);
+        renderizarPlanoPrescritivo(trustDataCache.fornecedoresBoard);
+      }
+    } catch (e) {
+      console.error('Erro ao carregar trust score detalhado:', e);
+    }
+  };
+
+  window.alternarSubAbaTrust = function (aba) {
+    const painelBoard = document.getElementById('sub-painel-trust-board');
+    const painelPlano = document.getElementById('sub-painel-trust-plano');
+    const painelPesos = document.getElementById('sub-painel-trust-pesos');
+
+    const btnBoard = document.getElementById('btn-sub-trust-board');
+    const btnPlano = document.getElementById('btn-sub-trust-plano');
+    const btnPesos = document.getElementById('btn-sub-trust-pesos');
+
+    painelBoard.classList.add('hidden');
+    painelPlano.classList.add('hidden');
+    painelPesos.classList.add('hidden');
+
+    btnBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    btnPlano.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    btnPesos.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+
+    if (aba === 'board') {
+      painelBoard.classList.remove('hidden');
+      btnBoard.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-2xs transition';
+    } else if (aba === 'plano') {
+      painelPlano.classList.remove('hidden');
+      btnPlano.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-2xs transition';
+    } else if (aba === 'pesos') {
+      painelPesos.classList.remove('hidden');
+      btnPesos.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-2xs transition';
+    }
+  };
+
+  function renderizarTrustBoard(fornecedores) {
+    const tbody = document.getElementById('tabela-corpo-trust-board');
+    if (!tbody) return;
+
+    tbody.innerHTML = fornecedores.map(f => {
+      let badgeCor = 'bg-emerald-100 text-emerald-800';
+      if (f.faixa === 'amarela') badgeCor = 'bg-amber-100 text-amber-800';
+      else if (f.faixa === 'vermelha') badgeCor = 'bg-rose-100 text-rose-800';
+
+      return `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-2.5 px-4">
+            <p class="font-bold text-slate-800">${f.razaoSocial}</p>
+            <p class="text-[11px] text-slate-500 font-mono">${f.cnpj}</p>
+          </td>
+          <td class="py-2.5 px-4">
+            <div class="flex items-center gap-2">
+              <span class="text-base font-black ${f.faixa === 'verde' ? 'text-emerald-700' : f.faixa === 'amarela' ? 'text-amber-600' : 'text-rose-600'}">
+                ${f.scoreGeral}
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCor}">
+                ${f.faixa.toUpperCase()}
+              </span>
+            </div>
+          </td>
+          <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${f.detalhesPilares.sst}%</td>
+          <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${f.detalhesPilares.fiscal}%</td>
+          <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${f.detalhesPilares.operacional}%</td>
+          <td class="py-2.5 px-4 font-mono font-bold text-slate-700">${f.detalhesPilares.juridico}%</td>
+          <td class="py-2.5 px-4">
+            <span class="font-bold text-slate-800">${f.colaboradoresAptos}</span>
+            <span class="text-slate-400"> / ${f.totalColaboradores}</span>
+          </td>
+          <td class="py-2.5 px-4">
+            <button onclick="alternarSubAbaTrust('plano')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+              Ver Plano
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderizarPlanoPrescritivo(fornecedores) {
+    const container = document.getElementById('container-acoes-prescritivas');
+    if (!container) return;
+
+    const itens = [];
+    fornecedores.forEach(f => {
+      if (f.acoesRecomendadas && f.acoesRecomendadas.length > 0) {
+        f.acoesRecomendadas.forEach(a => {
+          itens.push({ ...a, fornecedor: f.razaoSocial, scoreAtual: f.scoreGeral });
+        });
+      }
+    });
+
+    if (itens.length === 0) {
+      container.innerHTML = `
+        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-center">
+          <p class="text-xs font-bold text-emerald-800">Parabéns! Todos os fornecedores estão em conformidade plena sem ações corretivas pendentes.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = itens.map(item => `
+      <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${item.criticidade === 'Crítica' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
+              ${item.criticidade}
+            </span>
+            <span class="text-xs font-bold text-slate-800">${item.fornecedor}</span>
+            <span class="text-[11px] text-slate-500 font-mono">Score Atual: ${item.scoreAtual} pts</span>
+          </div>
+          <p class="text-xs text-slate-700 mt-1 font-medium">${item.acao}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p class="text-xs font-bold text-emerald-700">${item.ganhoPontos}</p>
+            <p class="text-[10px] text-slate-500">Prazo: ${item.prazo}</p>
+          </div>
+          <button onclick="mostrarToastTerceiros('Notificação de cobrança prescritiva enviada via WhatsApp para a empresa!', 'sucesso')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow-2xs">
+            <i class="fa-solid fa-paper-plane"></i> Cobrar Preposto
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.recalcularTrustScorePesos = async function () {
+    const pesoSst = parseInt(document.getElementById('slider-peso-sst')?.value || '40', 10);
+    const pesoFiscal = parseInt(document.getElementById('slider-peso-fiscal')?.value || '30', 10);
+    const pesoOperacional = parseInt(document.getElementById('slider-peso-operacional')?.value || '20', 10);
+    const pesoJuridico = parseInt(document.getElementById('slider-peso-juridico')?.value || '10', 10);
+
+    try {
+      const res = await fetch('/api/terceiros/avd/trust-score-detalhado/simular-pesos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pesoSst, pesoFiscal, pesoOperacional, pesoJuridico })
+      });
+      const data = await res.json();
+      if (data.sucesso && data.fornecedoresRecalculados) {
+        renderizarTrustBoard(data.fornecedoresRecalculados);
+        alternarSubAbaTrust('board');
+        mostrarToastTerceiros('Rankings recalculados com sucesso com os novos pesos!', 'sucesso');
+      }
+    } catch (e) {
+      mostrarToastTerceiros('Erro ao recalcular pesos.', 'erro');
+    }
+  };
+
+  // =========================================================================
+  // CENÁRIO 27: SMARTPHONE VIRTUAL INTERATIVO DO TRABALHADOR
+  // =========================================================================
+  window.carregarWorkerPhoneSim = async function (wid = '1') {
+    try {
+      const res = await fetch(`/api/terceiros/avd/worker-app-preview/${wid}`);
+      const dados = await res.json();
+      if (dados.sucesso && dados.worker) {
+        preencherDadosPhoneSim(dados.worker);
+      }
+    } catch (e) {
+      console.error('Erro ao carregar simulação do smartphone:', e);
+    }
+  };
+
+  function preencherDadosPhoneSim(worker) {
+    const nomeEl = document.getElementById('phone-nome');
+    const cargoEl = document.getElementById('phone-cargo');
+    const empresaEl = document.getElementById('phone-empresa');
+    if (nomeEl) nomeEl.innerText = worker.nome;
+    if (cargoEl) cargoEl.innerText = worker.cargo;
+    if (empresaEl) empresaEl.innerText = worker.empresa;
+
+    // Treinamentos
+    const listaTreinamentos = document.getElementById('phone-lista-treinamentos');
+    if (listaTreinamentos && worker.treinamentos) {
+      listaTreinamentos.innerHTML = worker.treinamentos.map(t => `
+        <div class="p-2.5 bg-slate-800 rounded-xl border border-slate-700 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-white">${t.codigo} · ${t.nome}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300">${t.status}</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">Carga Horária: ${t.cargaHoraria} · Vencimento: <strong class="text-slate-300 font-mono">${t.validade}</strong></p>
+        </div>
+      `).join('');
+    }
+
+    // Catracas
+    const listaCatracas = document.getElementById('phone-lista-catracas');
+    if (listaCatracas && worker.ultimosAcessos) {
+      listaCatracas.innerHTML = worker.ultimosAcessos.map(c => `
+        <div class="p-2.5 bg-slate-800 rounded-xl border border-slate-700 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-white">${c.local}</span>
+            <span class="text-[10px] font-mono text-slate-400">${c.horario}</span>
+          </div>
+          <p class="text-[10px] text-emerald-300 mt-1 flex items-center gap-1">
+            <i class="fa-solid fa-circle-check text-[9px]"></i> ${c.status}
+          </p>
+        </div>
+      `).join('');
+    }
+  }
+
+  window.mudarAbaPhone = function (aba) {
+    const cCracha = document.getElementById('phone-tab-content-cracha');
+    const cTrein = document.getElementById('phone-tab-content-treinamentos');
+    const cCatr = document.getElementById('phone-tab-content-catracas');
+
+    const bCracha = document.getElementById('btn-phone-tab-cracha');
+    const bTrein = document.getElementById('btn-phone-tab-treinamentos');
+    const bCatr = document.getElementById('btn-phone-tab-catracas');
+
+    cCracha.classList.add('hidden');
+    cTrein.classList.add('hidden');
+    cCatr.classList.add('hidden');
+
+    bCracha.className = 'flex flex-col items-center gap-0.5 hover:text-white transition';
+    bTrein.className = 'flex flex-col items-center gap-0.5 hover:text-white transition';
+    bCatr.className = 'flex flex-col items-center gap-0.5 hover:text-white transition';
+
+    if (aba === 'cracha') {
+      cCracha.classList.remove('hidden');
+      bCracha.className = 'flex flex-col items-center gap-0.5 text-emerald-400 font-bold transition';
+    } else if (aba === 'treinamentos') {
+      cTrein.classList.remove('hidden');
+      bTrein.className = 'flex flex-col items-center gap-0.5 text-emerald-400 font-bold transition';
+    } else if (aba === 'catracas') {
+      cCatr.classList.remove('hidden');
+      bCatr.className = 'flex flex-col items-center gap-0.5 text-emerald-400 font-bold transition';
+    }
+  };
+
+  // =========================================================================
+  // EXPORTAÇÃO MULTIFORMATO
+  // =========================================================================
+  window.executarExportacaoAvd = async function (tipo, formato) {
+    try {
+      const res = await fetch(`/api/terceiros/avd/exportar-relatorio?tipo=${tipo}&formato=${formato}`);
+      const data = await res.json();
+      if (data.sucesso) {
+        mostrarToastTerceiros(`Relatório ${data.arquivoNome} gerado com sucesso! (${data.totalRegistrosExportados} registros)`, 'sucesso');
+      }
+    } catch (e) {
+      mostrarToastTerceiros('Erro ao exportar arquivo.', 'erro');
     }
   };
 

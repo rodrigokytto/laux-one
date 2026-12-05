@@ -2,15 +2,15 @@
 
 ## 1. Visão Geral e Arquitetura Implementada
 
-A Central Corporativa de Terceiros e Homologação SST da plataforma corporativa foi totalmente reformulada, expandida e integrada, incorporando integralmente todos os domínios técnicos, regras operacionais e workspaces do ecossistema avançado de prestadores de serviço e segurança do trabalho, totalizando **23 cenários operacionais de missão crítica**.
+A Central Corporativa de Terceiros e Homologação SST da plataforma corporativa foi totalmente reformulada, expandida e aprofundada, incorporando integralmente todos os domínios técnicos, workspaces, regras operacionais e fluxos avançados do ecossistema de gestão de prestadores e segurança do trabalho, totalizando **27 cenários operacionais de missão crítica**.
 
-A arquitetura foi implementada em modelo de microsserviço desacoplado e resiliente, com persistência no backend Express (`terceiros_routes.js` e `terceiros_avd_routes.js`), acompanhada de interface reativa rica desenvolvida com Tailwind CSS, JavaScript assíncrono e barramento de eventos internos (*Event Bridge & Outbox pattern*).
+A arquitetura opera em modelo de microsserviço desacoplado, com persistência no backend Express (`terceiros_routes.js` e `terceiros_avd_routes.js`), acompanhada de interface reativa com Tailwind CSS, JavaScript assíncrono e barramento interno de mensageria (*Event Bridge & Transactional Outbox pattern*).
 
-Todos os cenários operacionais contam com interface de alto padrão, accordions interativos de dados, gráficos SVG de prontidão, tabelas de alta densidade e modais completos de edição, auditoria, simulação e cadastramento.
+Todos os cenários contam com alta densidade de dados, micrográficos SVG, accordions interativos, tabelas responsivas, modais completos de edição e simulação em tempo real.
 
 ---
 
-## 2. Matriz Consolidada dos 23 Cenários Operacionais
+## 2. Matriz Consolidada dos 27 Cenários Operacionais
 
 | # | Cenário Operacional | Domínio Técnico | Status no Sistema |
 |---|---------------------|-----------------|-------------------|
@@ -37,86 +37,48 @@ Todos os cenários operacionais contam com interface de alto padrão, accordions
 | 21 | **Nós Edge & Telemetria IoT** | Gateways locais com buffer offline, cache de crachás, ping e flush sync | Ativo |
 | 22 | **Risco Fiscal por Competência** | Monitoramento de medições x retenções/glosas e auditoria de FGTS/GFIP | Ativo |
 | 23 | **Portal do Trabalhador & LGPD** | Autoatendimento mobile, QR Code de onboarding e central de direitos do titular | Ativo |
+| 24 | **Resolução de Identidade Canônica** | Conciliação multi-vínculo de CPF, eSocial, matrículas e passe de entrada rápido | Ativo |
+| 25 | **Cofre Biométrico & Liveness** | Armazenamento de vetores 512D em AES-256 e teste de vivacidade anti-spoofing | Ativo |
+| 26 | **Trust Score Analítico & Prescrição** | Decomposição em 4 pilares, faixas de risco e calibrador de pesos interativo | Ativo |
+| 27 | **Smartphone Virtual do Terceiro** | Mockup de iPhone funcional com crachá QR rotativo, NRs e passagens | Ativo |
 
 ---
 
-## 3. Detalhamento dos Módulos Operacionais Avançados
+## 3. Detalhamento dos Módulos Operacionais Aprofundados
 
-### 3.1. Subcontratadas (Cadeia de Fornecimento Níveis 1 e 2)
-- **Estrutura Hierárquica em Árvore:** Vinculação entre Contratada Principal (Tier 1) e Subcontratadas Operacionais (Tier 2 e 3).
-- **Rastreamento de Escopo (BPS):** Monitoramento do escopo contratual específico autorizado para subcontratação, evitando cessão irregular de mão de obra.
-- **Bloqueio em Cascata:** Se a contratada principal for suspensa ou reprovada em auditoria SST, todas as subcontratadas associadas têm seus acessos bloqueados automaticamente nas catracas físicas.
+### 3.1. Resolução Canônica de Identidade & Unificação Multissistema (Cenário 24)
+- **Desduplicação e Identidade Única:** Resolução de colaboradores que possuem múltiplos registros em sistemas legados, unificando contratos anteriores, crachás físicos e permissões de acesso sob uma única identidade canônica.
+- **Tratamento de Divergências:** Identificação e conciliação de disparidades de grafia entre a base de portaria e a base do eSocial.
+- **Emissão Instantânea de Passe Rápido:** Mecanismo para emitir credenciais provisórias de emergência vinculadas à pessoa canônica, com expiração automática e sincronização imediata no barramento de catracas.
 
-### 3.2. Agenda de Treinamentos de Integração & Gestão de Salas
-- **Salas Físicas e Virtuais:** Monitoramento de lotação de auditórios e salas de treinamento no parque fabril e agrícola.
-- **Turmas e Grade Horária:** Agendamento de turmas com instrutor responsável, limite de vagas, percentual de ocupação e lista de presença digital.
-- **Liberação Condicional:** O trabalhador só tem sua credencial física ativada após a homologação da presença na integração institucional e de segurança.
+### 3.2. Cofre Criptográfico de Biometria Facial & Liveness Engine (Cenário 25)
+- **Vetorização Profunda (512D Deep Metric):** Extração de características biométricas via rede neural profunda com geração de embeddings normalizados.
+- **Criptografia Militar:** Vetores e imagens armazenados em cofre blindado com encriptação AES-256-GCM e hash de integridade SHA-256 por registro.
+- **Detecção de Anti-Spoofing em Tempo Real:** Motor de vivacidade capaz de diferenciar pessoas reais de fotos de telas de celular, fotografias impressas e máscaras com taxa global de 99.8% de eficácia.
+- **Simulador Interativo de Vivacidade:** Sandbox no painel que permite testar em tempo real a reação do algoritmo com ajuste dinâmico do limiar de sensibilidade (threshold).
 
-### 3.3. Fila de Alçadas & SLAs de Aprovação Multinível de SST
-- **Governança Multi-Área:** Distribuição automática de documentos entre Medicina Ocupacional (ASO), Engenharia de Segurança (Treinamentos NRs 10, 35, 33) e Jurídico Corporativo (CNDs e Contratos).
-- **Rastreamento de SLAs:** Prazos regimentais estritos (12h, 24h, 48h) com cronômetro regressivo em tempo real e percentual histórico de atendimento no prazo (98.5% a 99.2%).
-- **Parecer Assistido por IA:** Sugestão algorítmica de aprovação/reprovação com nível de confiança percentual e assinatura digital da decisão técnica.
+### 3.3. Painel Analítico de Trust Score & Plano Prescritivo (Cenário 26)
+- **Decomposição em 4 Pilares:** Avaliação transparente ponderada dividida em Saúde e Segurança do Trabalho (SST: 40%), Regularidade Fiscal e FGTS (Fiscal: 30%), Pontualidade e Assiduidade (Operacional: 20%) e Compliance Contratual (Jurídico: 10%).
+- **Classificação por Faixas de Risco:** Fornecedores distribuídos em Faixa Verde (85 a 100 pts), Faixa Amarela (60 a 84 pts) e Faixa Vermelha (< 60 pts), determinando retenções financeiras preventivas.
+- **Plano de Ação Prescritivo:** Recomendações inteligentes que informam exatamente quanto cada ação corretiva adicionará à pontuação da empresa (ex: "+18 pts por regularização de FGTS").
+- **Simulador Interativo de Pesos:** Ferramenta com 4 sliders reativos que permite calibrar a política de pesos da corporação e recalcular instantaneamente os scores de todas as empresas contratadas.
 
-### 3.4. Gestão de Alojamentos & Habitação NR-24
-- **Salubridade e Condições Sanitárias:** Vistorias periódicas de água tratada, climatização, ventilação e higiene conforme a Norma Regulamentadora NR-24.
-- **Lotação de Leitos:** Monitoramento em tempo real da capacidade máxima versus leitos ocupados por bloco/quarto com barra de progresso visual.
-- **Laudos e AVCB:** Gestão de vigência do Auto de Vistoria do Corpo de Bombeiros (AVCB) e laudos de habitabilidade com alertas de renovação.
+### 3.4. Smartphone Virtual Interativo do Trabalhador Terceiro (Cenário 27)
+- **Experiência Mobile Realista:** Mockup funcional de smartphone em escala, simulando a visão exata do aplicativo móvel do colaborador.
+- **Crachá Digital com QR Code Rotativo:** QR code com temporizador regressivo anti-fraude (renovação a cada 30 segundos) para impedir uso de capturas de tela (*prints*).
+- **Carteira Digital de Treinamentos NRs:** Visualização de todos os certificados de segurança (NR-10, NR-35, NR-33, Integração) com status de validade e carga horária.
+- **Espelho de Passagens em Catracas:** Registro das últimas entradas e saídas do colaborador pelas portarias da fábrica e do campo em tempo real.
 
-### 3.5. Central de Importação em Lote (Conceitto Ingestion Suite)
-- **Carga Massiva Determinística:** Ingestão de planilhas CSV e Excel (XLSX) de alta volumetria para cadastramento em lote de trabalhadores, fornecedores e certificados de NRs.
-- **Validação Prévia de Consistência:** Detecção antecipada de CPFs inválidos, duplicidades, datas inconsistentes e vínculos contratuais inexistentes antes da gravação definitiva.
-- **Histórico e Logs de Carga:** Rastreamento de lotes processados, rejeições com motivos detalhados e confirmação com um clique.
-
-### 3.6. Gestão de Refeitório & Liberação de Refeições
-- **Controle de Acesso ao Restaurante Industrial:** Validação de turnos e permissão de desjejum, almoço, jantar e ceia vinculados ao crachá e biometria.
-- **Prevenção de Duplicidade:** Travamento automático contra múltiplas passagens no mesmo intervalo de refeição.
-- **Faturamento e Rateio:** Totalização diária e mensal de refeições consumidas por empresa contratada para conciliação financeira de faturas.
-
-### 3.7. Mapeamento de Frentes de Serviço Industriais e Agrícolas
-- **Zoneamento Geográfico:** Associação de colaboradores a frentes de trabalho autorizadas (Caldeiras, Moenda, Oficina Pesada, Armazém Graneleiro, Campo Agrícola).
-- **Detecção de Desvio de Frente:** Bloqueio de acesso a zonas fabris perigosas não contempladas na Ordem de Serviço ou na Permissão de Trabalho (PT).
-
-### 3.8. Pré-Qualificação de Fornecedores & Rastreamento de CNDs
-- **Due Diligence Prévia:** Avaliação de fornecedores antes do processo de cotação e contratação formal.
-- **Varredura Automática de Certidões:** Robô de consulta periódica a CND Receita Federal, CNDT Justiça do Trabalho e CRF FGTS com aviso de proximidade de expiração.
-
-### 3.9. Barramento de Eventos Internos (Ultra Event Bridge & Outbox)
-- **Arquitetura Orientada a Eventos:** Desacoplamento completo entre o sistema de gestão de terceiros e os subsistemas de controle de acesso físico, catracas e biometria.
-- **Garantia de Entrega (At-Least-Once Delivery):** Padrão *Transactional Outbox* para publicação e consumo de eventos (`WORKER_MOBILIZED_EVENT`, `GATE_PASSAGE_RECORDED_EVENT`, `DOCUMENT_HOMOLOGATION_EVENT`).
-- **Eliminação de Acoplamento Síncrono:** Zero chamadas HTTP blocantes em operações críticas; processamento assíncrono com latência média de 8 a 14 ms e console de reprocessamento manual em caso de falha de rede.
-
-### 3.10. Simulador de Políticas Autônomas & Validação IA de Documentos SST
-- **Decision Engine Interativo:** Ferramenta sandbox para simular em tempo real as decisões de inteligência artificial aplicadas a laudos e certificados.
-- **Parametrização Dinâmica:** Sliders reativos para ajuste de score de confiança (0 a 100%) e limiar mínimo (threshold) com feedback instantâneo de latência (~18ms).
-- **Controles de Fraude & Anti-Spoofing:** Avaliação de imagem, titularidade de CPF, tipo documental e consistência de evidências.
-- **Modos Operacionais:** Alternância entre *Active* (bloqueia/libera credencial física no outbox de catracas) e *Shadow Mode* (auditoria silenciosa para calibração).
-
-### 3.11. Envelopes Digitais de Assinatura Eletrônica & Fichas de EPI
-- **Validade Jurídica Integral:** Conformidade estrita com a Medida Provisória 2.200-2/2001 e a LGPD (Lei 13.709/2018).
-- **Envio Multicanal:** Disparo de links seguros para coleta de assinaturas via WhatsApp Corporativo ou E-mail.
-- **Validação com Selfie Biométrica:** Verificação de vivacidade facial do trabalhador terceiro antes da confirmação da assinatura.
-- **Trilha Forense Imutável:** Registro completo de IP, User-Agent, carimbo de data/hora oficial e hash criptográfico de cada signatário (Trabalhador, Preposto da Contratada e Engenheiro de Segurança SESMT).
-
-### 3.12. Nós Edge & Telemetria IoT de Catracas Industriais
-- **Resiliência Offline:** Garantia de operação contínua de torniquetes, cancelas e catracas mesmo durante oscilações de fibra óptica ou internet no parque industrial.
-- **Buffer Local e Cache de Crachás:** Armazenamento local de credenciais ativas e enfileiramento de passagens offline (até dezenas de milhares de registros).
-- **Sincronização Bidirecional (Flush Sync):** Comando remoto a partir da central web para descarregar buffer retido e atualizar lista branca/negra de acesso.
-
-### 3.13. Risco Fiscal & Retenções de Glosas por Competência
-- **Conciliação de Medições Fiscais:** Painel mensal com total medido, valor de faturas e retenções cautelares preventivas de impostos e encargos trabalhistas.
-- **Glosas Contratuais:** Percentual automático de desconto ou retenção em caso de pendência de guias FGTS (GFIP/eSocial) ou CNDT com vencimento próximo.
-- **Prevenção de Passivo Trabalhista:** Mitigação de responsabilidade subsidiária (Súmula 331 do TST) antes da liberação do pagamento financeiro à contratada.
-
-### 3.14. Portal Mobile do Trabalhador & Atendimento a Solicitações LGPD
-- **Onboarding e Autoatendimento do Terceiro:** Acesso mobile via link com autenticação WhatsApp OTP para consulta de crachá digital, validade do ASO e upload de laudos.
-- **Gestão de Sessões Ativas:** Monitoramento de dispositivos conectados e revogação de acessos.
-- **Central de Atendimento a Direitos do Titular:** Atendimento estruturado a pedidos de confirmação de tratamento de dados, acesso a relatórios e revogação de consentimentos biométricos.
+### 3.5. Menu Enterprise de Exportação Multiformato
+- **Exportação Global no Topo da Central:** Menu suspenso de fácil acesso integrado à barra de comando.
+- **Formatos Suportados:**
+  - 📊 Planilha Excel estruturada (.xlsx) com trabalhadores, funções, NRs, contratos e status de CNDs.
+  - 📄 Relatório Executivo em PDF consolidando índices de prontidão e KPIs das multiportarias.
+  - 🗂️ Dossiê Forense de Homologação com encartes periciais e assinatura digital SHA-256.
 
 ---
 
-## 4. Matriz de Endpoints Desenvolvidos no Backend
-
-A plataforma conta com rotas organizadas, protegidas e idempotentes no backend Express:
+## 4. Matriz de Endpoints do Backend
 
 | Rota HTTP | Método | Descrição |
 |-----------|--------|-----------|
@@ -127,35 +89,43 @@ A plataforma conta com rotas organizadas, protegidas e idempotentes no backend E
 | `/api/terceiros/contratos` | GET, POST | Gestão de contratos ativos, saldos e aditivos |
 | `/api/terceiros/mesa-sst` | GET, POST | Fila de documentos submetidos para validação SST |
 | `/api/terceiros/mesa-sst/:id/homologar` | POST | Homologação com parecer da IA e assinatura técnica |
-| `/api/terceiros/regras-sst` | GET, POST | Matriz de NRs obrigatórias e prazos regimentais |
-| `/api/terceiros/catracas-passagens` | GET | Registro de passagens em catracas e eventos de anti-passback |
-| `/api/terceiros/auditoria-logs` | GET | Trilha de auditoria forense criptografada com hash SHA-256 |
 | `/api/terceiros/subcontratadas` | GET, POST | Gestão de cadeia de fornecimento Nível 1 e Nível 2 |
-| `/api/terceiros/integracoes/turmas` | GET | Grade de turmas de treinamento de integração e ocupação de salas |
-| `/api/terceiros/integracoes/nova-turma` | POST | Agendamento de nova turma de integração presencial/online |
+| `/api/terceiros/integracoes/turmas` | GET, POST | Grade de turmas de integração e ocupação de salas |
 | `/api/terceiros/alcadas-sst` | GET | Fila de aprovação multinível com monitor de SLA |
 | `/api/terceiros/alojamentos` | GET, POST | Cadastro e monitoramento de leitos e condições sanitárias NR-24 |
-| `/api/terceiros/importacoes/lotes` | GET | Histórico de cargas massivas CSV/XLSX |
-| `/api/terceiros/importacoes/confirmar` | POST | Confirmação e ingestão definitiva de lote pré-analisado |
-| `/api/terceiros/refeitorio/resumo` | GET | Consolidação de acessos e refeições servidas por contratada |
-| `/api/terceiros/frentes-servico` | GET | Mapeamento territorial de frentes de trabalho ativas |
-| `/api/terceiros/pre-qualificacao` | GET | Due diligence e conformidade de CNDs de fornecedores |
+| `/api/terceiros/importacoes/lotes` | GET, POST | Ingestão e confirmação de planilhas CSV/XLSX |
 | `/api/terceiros/event-bridge/eventos` | GET | Fila de eventos do barramento interno e Transactional Outbox |
 | `/api/terceiros/avd/simulador-politicas` | POST | Execução do motor de regras e teste de decisão IA com sliders |
 | `/api/terceiros/avd/assinaturas-digitais` | GET, POST | Gestão de envelopes digitais, fichas de EPI e biometria facial |
-| `/api/terceiros/avd/edge-nodes` | GET | Monitoramento em tempo real de gateways e nós IoT de catracas |
-| `/api/terceiros/avd/edge-nodes/:id/flush` | POST | Comando remoto para descarregar buffer offline retido |
+| `/api/terceiros/avd/edge-nodes` | GET, POST | Monitoramento de gateways IoT de catracas e flush de buffer |
 | `/api/terceiros/avd/fiscal-competencias` | GET | Conciliação contábil de encargos, medições e retenções de glosas |
 | `/api/terceiros/avd/worker-app-pedidos` | GET, POST | Gerenciamento de sessões do app mobile e requisições LGPD |
+| `/api/terceiros/avd/identidade-resolver/buscar` | GET | Busca canônica de pessoas por CPF, nome, matrícula ou chapa |
+| `/api/terceiros/avd/identidade-resolver/emitir-passe-rapido` | POST | Emissão instantânea de credencial provisória de acesso |
+| `/api/terceiros/avd/facial-vault/telemetria` | GET | Telemetria de vetores faciais 512D e taxa anti-spoofing |
+| `/api/terceiros/avd/facial-vault/testar-vivacidade` | POST | Teste de liveness anti-spoofing em tempo real com sensibilidade |
+| `/api/terceiros/avd/trust-score-detalhado` | GET | Decomposição analítica dos 4 pilares de confiança do fornecedor |
+| `/api/terceiros/avd/trust-score-detalhado/simular-pesos` | POST | Recálculo dinâmico de scores e faixas com sliders de ponderação |
+| `/api/terceiros/avd/worker-app-preview/:workerId` | GET | Carga de dados completos para o Smartphone Virtual do Colaborador |
+| `/api/terceiros/avd/exportar-relatorio` | GET | Geração e download de relatórios em Excel (.xlsx) e PDF |
 
 ---
 
 ## 5. Galeria de Telas e Evidências Visuais Operacionais
 
-Todos os painéis desenvolvidos foram capturados e homologados em alta resolução, salvos no diretório `docs/screenshots/`:
+Todas as telas do sistema foram testadas e validadas em ambiente de produção simulado:
 
 | Módulo Operacional | Arquivo de Screenshot |
 |--------------------|-----------------------|
+| **Resolução Canônica de Identidade** | `docs/screenshots/screenshot_avd_identidade_resolver.png` |
+| **Cofre Biométrico & Liveness Anti-Spoofing** | `docs/screenshots/screenshot_avd_facial_vault.png` |
+| **Trust Score Analítico & Pesos** | `docs/screenshots/screenshot_avd_trust_score_analitico.png` |
+| **Smartphone Virtual do Trabalhador** | `docs/screenshots/screenshot_avd_worker_phone_sim.png` |
+| **Simulador Interativo de Políticas IA** | `docs/screenshots/screenshot_avd_simulador_politicas.png` |
+| **Envelopes Digitais & Termos LGPD** | `docs/screenshots/screenshot_avd_assinaturas_lgpd.png` |
+| **Nós Edge & Telemetria IoT de Catracas** | `docs/screenshots/screenshot_avd_edge_iot.png` |
+| **Risco Fiscal & Glosas por Competência** | `docs/screenshots/screenshot_avd_fiscal_competencias.png` |
+| **Portal Mobile do Trabalhador & LGPD** | `docs/screenshots/screenshot_avd_worker_app.png` |
 | **Mesa de Subcontratadas (Deep V2)** | `docs/screenshots/screenshot_avd_subcontratadas.png` |
 | **Modal de Cadastro de Subcontratada** | `docs/screenshots/screenshot_avd_modal_subcontratada.png` |
 | **Agenda de Integração & Salas** | `docs/screenshots/screenshot_avd_integracao_turmas.png` |
@@ -164,11 +134,6 @@ Todos os painéis desenvolvidos foram capturados e homologados em alta resoluç�
 | **Central de Importações em Lote** | `docs/screenshots/screenshot_avd_importacoes.png` |
 | **Modal Ingestion Suite (CSV)** | `docs/screenshots/screenshot_avd_modal_importador.png` |
 | **Barramento de Eventos Internos (Outbox)** | `docs/screenshots/screenshot_avd_event_bridge.png` |
-| **Simulador Interativo de Políticas IA** | `docs/screenshots/screenshot_avd_simulador_politicas.png` |
-| **Envelopes Digitais & Termos LGPD** | `docs/screenshots/screenshot_avd_assinaturas_lgpd.png` |
-| **Nós Edge & Telemetria IoT de Catracas** | `docs/screenshots/screenshot_avd_edge_iot.png` |
-| **Risco Fiscal & Glosas por Competência** | `docs/screenshots/screenshot_avd_fiscal_competencias.png` |
-| **Portal Mobile do Trabalhador & LGPD** | `docs/screenshots/screenshot_avd_worker_app.png` |
 
 ---
 

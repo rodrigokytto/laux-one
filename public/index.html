@@ -1827,6 +1827,40 @@
                   <i class="fa-solid fa-door-open text-amber-600"></i> Portaria & Docas
                 </button>
               </div>
+
+
+              <div class="relative inline-block text-left" id="dropdown-exportacao-menu">
+                <button type="button" onclick="document.getElementById('menu-opcoes-exportacao').classList.toggle('hidden')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-800 border border-slate-200 shadow-2xs hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-file-export text-indigo-600"></i> Exportações Enterprise
+                  <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                </button>
+                <div id="menu-opcoes-exportacao" class="hidden absolute right-0 mt-2 w-72 rounded-2xl shadow-xl bg-white ring-1 ring-black/5 divide-y divide-slate-100 z-50 border border-slate-200">
+                  <div class="p-2 space-y-1">
+                    <button type="button" onclick="executarExportacaoAvd('trabalhadores', 'xlsx'); document.getElementById('menu-opcoes-exportacao').classList.add('hidden')" class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 font-semibold transition">
+                      <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i>
+                      <div>
+                        <p class="font-bold text-slate-800">Planilha Completa Excel (.xlsx)</p>
+                        <p class="text-[10px] text-slate-400">Trabalhadores, NRs, Contratos & CNDs</p>
+                      </div>
+                    </button>
+                    <button type="button" onclick="executarExportacaoAvd('conformidade', 'pdf'); document.getElementById('menu-opcoes-exportacao').classList.add('hidden')" class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 font-semibold transition">
+                      <i class="fa-solid fa-file-pdf text-rose-600 text-sm"></i>
+                      <div>
+                        <p class="font-bold text-slate-800">Relatório Executivo PDF</p>
+                        <p class="text-[10px] text-slate-400">Prontidão, Riscos & KPIs de Portaria</p>
+                      </div>
+                    </button>
+                    <button type="button" onclick="executarExportacaoAvd('auditoria_sst', 'pdf'); document.getElementById('menu-opcoes-exportacao').classList.add('hidden')" class="w-full text-left px-3 py-2 text-xs rounded-xl hover:bg-slate-50 flex items-center gap-2.5 text-slate-700 font-semibold transition">
+                      <i class="fa-solid fa-shield-halved text-purple-600 text-sm"></i>
+                      <div>
+                        <p class="font-bold text-slate-800">Dossiê Forense de Homologação</p>
+                        <p class="text-[10px] text-slate-400">Hash SHA-256 e Encartes Periciais</p>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
             <!-- Linha 2: 4 KPIs Executivos com Micrográficos e Telemetria -->
@@ -2136,6 +2170,28 @@
   <i class="fa-solid fa-mobile-screen-button text-emerald-600"></i> 22. App do Trabalhador & LGPD
   <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold" id="badge-tab-worker-app">18 Conectados</span>
 </button>
+
+
+<button onclick="trocarCenarioTerceiros('identidade-resolver')" id="btn-cenario-identidade-resolver" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-id-card-clip text-indigo-600"></i> 23. Resolução de Identidade
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-indigo-100 text-indigo-800 font-bold">Canônica</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('facial-vault')" id="btn-cenario-facial-vault" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-fingerprint text-teal-600"></i> 24. Cofre Biométrico & Liveness
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-teal-100 text-teal-800 font-bold">Anti-Spoofing</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('trust-score-analitico')" id="btn-cenario-trust-score-analitico" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-shield-halved text-amber-600"></i> 25. Trust Score Analítico
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-amber-100 text-amber-800 font-bold">4 Pilares</span>
+</button>
+
+<button onclick="trocarCenarioTerceiros('worker-phone-sim')" id="btn-cenario-worker-phone-sim" class="cenario-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+  <i class="fa-solid fa-mobile-screen-button text-emerald-600"></i> 26. Smartphone Virtual do Terceiro
+  <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-100 text-emerald-800 font-bold">App Interativo</span>
+</button>
+
 
 
 
@@ -3669,6 +3725,444 @@
     </div>
   </div>
 </div>
+
+<!-- ========================================================================= -->
+<!-- CENÁRIO 24: RESOLUÇÃO CANÔNICA DE IDENTIDADE & UNIFICAÇÃO BIOMÉTRICA       -->
+<!-- ========================================================================= -->
+<div id="cenario-conteudo-identidade-resolver" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <i class="fa-solid fa-id-card-clip mr-1"></i> Resolução de Identidade Canônica
+          </span>
+          <span class="text-xs text-slate-500 font-medium">Conciliação CPF, eSocial & Face Multi-Vínculo</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Pesquisa e Unificação Canônica de Pessoas</h2>
+        <p class="text-xs text-slate-500">Localize colaboradores por CPF, nome, matrícula ou chapa e concilie divergências sem duplicar cadastro biométrico.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="carregarIdentidadesCanonicas()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate text-xs"></i> Atualizar Registros
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Busca -->
+    <div class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-3">
+      <div class="relative flex-1 w-full">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+        <input type="text" id="input-busca-identidade" oninput="filtrarIdentidadeCanonica(this.value)" placeholder="Digite CPF, Nome, Matrícula de Origem ou Chapa..." class="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-indigo-500">
+      </div>
+      <div class="text-[11px] text-slate-500 whitespace-nowrap">
+        <span class="font-bold text-slate-700" id="contador-pessoas-canonicas">3</span> pessoas canônicas indexadas
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de Pessoas Canônicas Encontradas -->
+  <div id="container-pessoas-canonicas" class="space-y-3">
+    <!-- Renderizado via JavaScript -->
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CENÁRIO 25: COFRE BIOMÉTRICO & LIVENESS ANTI-SPOOFING                      -->
+<!-- ========================================================================= -->
+<div id="cenario-conteudo-facial-vault" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+            <i class="fa-solid fa-fingerprint mr-1"></i> Biometric Vault & Liveness
+          </span>
+          <span class="text-xs text-slate-500 font-medium">Deep Metric 512D & Criptografia AES-256</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Cofre Criptográfico de Biometria Facial & Anti-Spoofing</h2>
+        <p class="text-xs text-slate-500">Armazenamento blindado de vetores faciais, detecção de fotos de telas/impressões e conformidade estrita com LGPD Art. 11.</p>
+      </div>
+    </div>
+
+    <!-- Indicadores do Vault -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+      <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase">Faces no Cofre</p>
+        <p class="text-xl font-black text-slate-800 mt-0.5" id="vault-total-faces">1.240</p>
+        <p class="text-[10px] text-emerald-600 font-medium">100% Criptografadas AES-256</p>
+      </div>
+      <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase">Ativas em Catracas</p>
+        <p class="text-xl font-black text-teal-700 mt-0.5" id="vault-faces-catracas">1.184</p>
+        <p class="text-[10px] text-slate-500 font-medium">Buffer Offline Sincronizado</p>
+      </div>
+      <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase">Taxa Anti-Spoofing</p>
+        <p class="text-xl font-black text-emerald-700 mt-0.5">99.8%</p>
+        <p class="text-[10px] text-emerald-600 font-medium">Detecção de Vivacidade</p>
+      </div>
+      <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+        <p class="text-[11px] font-semibold text-slate-500 uppercase">Fraudes Barradas Hoje</p>
+        <p class="text-xl font-black text-rose-600 mt-0.5">2</p>
+        <p class="text-[10px] text-rose-600 font-medium">Bloqueios por Foto/Moiré</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulador de Teste de Vivacidade (Liveness Tester) -->
+  <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center gap-2">
+      <i class="fa-solid fa-camera-viewfinder text-teal-600"></i>
+      Simulador de Teste de Vivacidade e Anti-Spoofing em Tempo Real
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="space-y-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <p class="text-xs text-slate-600">Selecione o cenário de prova para testar o algoritmo de vivacidade:</p>
+        <div class="flex gap-2">
+          <button onclick="executarTesteLiveness('pessoa_real')" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-user-check"></i> Testar Pessoa Real
+          </button>
+          <button onclick="executarTesteLiveness('foto_impressa')" class="flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-image"></i> Testar Foto / Tela (Spoof)
+          </button>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+            <span>Limiar de Sensibilidade (Threshold):</span>
+            <span id="label-sensibilidade-liveness" class="font-mono text-teal-700">90%</span>
+          </div>
+          <input type="range" id="slider-liveness" min="80" max="99" value="90" oninput="document.getElementById('label-sensibilidade-liveness').innerText = this.value + '%'" class="w-full accent-teal-600">
+        </div>
+      </div>
+
+      <!-- Caixa de Resultado do Teste -->
+      <div id="box-resultado-liveness" class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800 uppercase">Veredito Anti-Spoofing</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800" id="badge-resultado-liveness">VIVACIDADE CONFIRMADA</span>
+          </div>
+          <p class="text-sm font-black text-emerald-800 mt-2" id="texto-resultado-liveness">Pessoa Real Autêntica (Score: 99.2%)</p>
+          <p class="text-xs text-slate-600 mt-1" id="subtexto-resultado-liveness">Sem textura artificial ou padrão de pixel de tela detectado. Vetor 512D gerado com sucesso.</p>
+        </div>
+        <div class="text-[11px] text-slate-500 font-mono pt-3 border-t border-emerald-200/60 flex justify-between">
+          <span>Latência do Motor: <strong>24ms</strong></span>
+          <span>Algoritmo: <strong>ResNet-50 512D</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de Amostras de Auditoria do Vault -->
+  <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-slate-500"></i> Amostras Auditáveis de Cadastro Facial
+      </h3>
+      <span class="text-xs text-slate-500">Hash SHA-256 e Termos LGPD Vinculados</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+            <th class="py-2.5 px-4">Colaborador / CPF</th>
+            <th class="py-2.5 px-4">Empresa</th>
+            <th class="py-2.5 px-4">Data Captura</th>
+            <th class="py-2.5 px-4">Score Liveness</th>
+            <th class="py-2.5 px-4">Qualidade</th>
+            <th class="py-2.5 px-4">Hash do Vetor Criptográfico</th>
+            <th class="py-2.5 px-4">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs" id="tabela-corpo-facial-vault">
+          <!-- Preenchido via JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CENÁRIO 26: TRUST SCORE ANALÍTICO & PLANO PRESCRITIVO                      -->
+<!-- ========================================================================= -->
+<div id="cenario-conteudo-trust-score-analitico" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+            <i class="fa-solid fa-shield-halved mr-1"></i> Trust Score & Melhoria Contínua
+          </span>
+          <span class="text-xs text-slate-500 font-medium">Decomposição em 4 Pilares & Prescrição Ativa</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Painel Analítico de Trust Score do Fornecedor</h2>
+        <p class="text-xs text-slate-500">Avaliação ponderada de conformidade, classificação por faixas de risco e plano acionável de recuperação de pontos.</p>
+      </div>
+
+      <!-- Seletor de Sub-Abas do Trust Score -->
+      <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
+        <button onclick="alternarSubAbaTrust('board')" id="btn-sub-trust-board" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 shadow-2xs transition">Board Geral</button>
+        <button onclick="alternarSubAbaTrust('plano')" id="btn-sub-trust-plano" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Plano Prescritivo</button>
+        <button onclick="alternarSubAbaTrust('pesos')" id="btn-sub-trust-pesos" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Simulador de Pesos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Aba 1: Board Geral de Fornecedores -->
+  <div id="sub-painel-trust-board" class="space-y-3">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-800 uppercase">Faixa Verde (85 - 100)</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-200 text-emerald-900" id="badge-count-verde">2 Fornecedores</span>
+        </div>
+        <p class="text-xs text-emerald-700 mt-1">Homologação plena e elegíveis para renovação automática.</p>
+      </div>
+      <div class="p-4 bg-amber-50/50 rounded-2xl border border-amber-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-amber-800 uppercase">Faixa Amarela (60 - 84)</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900" id="badge-count-amarela">1 Fornecedor</span>
+        </div>
+        <p class="text-xs text-amber-700 mt-1">Atenção requerida: pendências documentais leves.</p>
+      </div>
+      <div class="p-4 bg-rose-50/50 rounded-2xl border border-rose-200">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-rose-800 uppercase">Faixa Vermelha (< 60)</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-200 text-rose-900" id="badge-count-vermelha">1 Fornecedor</span>
+        </div>
+        <p class="text-xs text-rose-700 mt-1">Risco Crítico: retenção cautelar e trava de catracas.</p>
+      </div>
+    </div>
+
+    <!-- Tabela do Board -->
+    <div class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50/50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+              <th class="py-2.5 px-4">Fornecedor / CNPJ</th>
+              <th class="py-2.5 px-4">Trust Score Geral</th>
+              <th class="py-2.5 px-4">SST (40%)</th>
+              <th class="py-2.5 px-4">Fiscal (30%)</th>
+              <th class="py-2.5 px-4">Operacional (20%)</th>
+              <th class="py-2.5 px-4">Jurídico (10%)</th>
+              <th class="py-2.5 px-4">Trabalhadores Aptos</th>
+              <th class="py-2.5 px-4">Ação</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-xs" id="tabela-corpo-trust-board">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Aba 2: Plano Prescritivo de Ações -->
+  <div id="sub-painel-trust-plano" class="hidden space-y-3">
+    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+      <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-indigo-600"></i> Plano Prescritivo de Recuperação de Pontos
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Ações geradas automaticamente pela inteligência artificial para que fornecedores com apontamentos recuperem pontuação.</p>
+      <div id="container-acoes-prescritivas" class="space-y-3">
+        <!-- Preenchido via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Aba 3: Simulador de Pesos -->
+  <div id="sub-painel-trust-pesos" class="hidden space-y-3">
+    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+      <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-2">
+        <i class="fa-solid fa-sliders text-amber-600"></i> Calibrador Paramétrico de Pesos do Trust Score
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">Ajuste os percentuais de ponderação dos 4 pilares fundamentais e observe o recálculo imediato de todas as empresas contratadas.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+              <span>Peso SST & Segurança do Trabalho:</span>
+              <span id="label-peso-sst" class="font-mono text-emerald-700">40%</span>
+            </div>
+            <input type="range" id="slider-peso-sst" min="10" max="60" value="40" oninput="document.getElementById('label-peso-sst').innerText = this.value + '%'" class="w-full accent-emerald-600">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+              <span>Peso Fiscal & Encargos FGTS/CND:</span>
+              <span id="label-peso-fiscal" class="font-mono text-indigo-700">30%</span>
+            </div>
+            <input type="range" id="slider-peso-fiscal" min="10" max="50" value="30" oninput="document.getElementById('label-peso-fiscal').innerText = this.value + '%'" class="w-full accent-indigo-600">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+              <span>Peso Operacional & Assiduidade:</span>
+              <span id="label-peso-operacional" class="font-mono text-teal-700">20%</span>
+            </div>
+            <input type="range" id="slider-peso-operacional" min="10" max="40" value="20" oninput="document.getElementById('label-peso-operacional').innerText = this.value + '%'" class="w-full accent-teal-600">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+              <span>Peso Jurídico & Compliance:</span>
+              <span id="label-peso-juridico" class="font-mono text-slate-700">10%</span>
+            </div>
+            <input type="range" id="slider-peso-juridico" min="5" max="30" value="10" oninput="document.getElementById('label-peso-juridico').innerText = this.value + '%'" class="w-full accent-slate-600">
+          </div>
+
+          <button onclick="recalcularTrustScorePesos()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-2xs">
+            <i class="fa-solid fa-arrows-rotate"></i> Recalcular Rankings com Novos Pesos
+          </button>
+        </div>
+
+        <div class="p-4 bg-slate-900 text-white rounded-xl flex flex-col justify-between">
+          <div>
+            <h4 class="text-xs font-bold text-amber-400 uppercase">Impacto da Calibração</h4>
+            <p class="text-xs text-slate-300 mt-2">Alterar os pesos impacta a distribuição de fornecedores nas faixas de risco e as regras de retenção cautelar de pagamentos.</p>
+            <div class="mt-4 p-3 bg-slate-800 rounded-lg text-xs space-y-1 font-mono text-slate-300">
+              <p>• Faixa Verde: Pagamento 100% liberado</p>
+              <p>• Faixa Amarela: Auditoria documental no SLA 24h</p>
+              <p>• Faixa Vermelha: Glosa automática de 10% da medição</p>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-4">Auditoria Forense Ativa: Alteração de pesos registrada em log imutável SHA-256.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- CENÁRIO 27: SMARTPHONE VIRTUAL INTERATIVO DO TRABALHADOR                   -->
+<!-- ========================================================================= -->
+<div id="cenario-conteudo-worker-phone-sim" class="cenario-painel hidden space-y-4">
+  <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <i class="fa-solid fa-mobile-screen-button mr-1"></i> Mobile Companion App
+          </span>
+          <span class="text-xs text-slate-500 font-medium">Autoatendimento & Crachá Virtual</span>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900">Simulador do Smartphone do Trabalhador Terceiro</h2>
+        <p class="text-xs text-slate-500">Experimente e interaja diretamente com o aplicativo mobile utilizado pelo colaborador em seu celular.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-500">Selecione o Colaborador:</span>
+        <select id="select-trabalhador-phone" onchange="carregarWorkerPhoneSim(this.value)" class="px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800">
+          <option value="1">Marcio Santana Ribeiro (Eletricista)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Central com Mockup do Smartphone Realista -->
+  <div class="flex justify-center py-4">
+    <div class="w-full max-w-sm bg-slate-950 rounded-[44px] p-3.5 shadow-2xl border-4 border-slate-800 ring-1 ring-slate-900/50">
+      <!-- Notch / Dynamic Island -->
+      <div class="w-24 h-4 bg-black rounded-full mx-auto mb-2 flex items-center justify-center">
+        <div class="w-2.5 h-2.5 rounded-full bg-slate-900 ring-1 ring-slate-800 mr-2"></div>
+      </div>
+
+      <!-- Tela Interna do App -->
+      <div class="bg-slate-900 text-white rounded-[32px] overflow-hidden flex flex-col h-[620px] border border-slate-800">
+        <!-- Header do App -->
+        <div class="px-4 py-3 bg-slate-800/80 backdrop-blur-md border-b border-slate-700/60 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400 uppercase font-semibold">Portal do Terceiro</p>
+              <p class="text-xs font-bold text-white leading-tight">Credencial Digital</p>
+            </div>
+          </div>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+
+        <!-- Conteúdo do App (Scrollável) -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs" id="phone-app-screen-content">
+          <!-- Tela 1: Crachá Digital (Default) -->
+          <div id="phone-tab-content-cracha" class="space-y-3">
+            <div class="bg-gradient-to-br from-slate-800 to-slate-850 p-4 rounded-2xl border border-slate-700 text-center relative overflow-hidden shadow-lg">
+              <div class="absolute -right-6 -top-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl"></div>
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=160&h=160&fit=crop&crop=face" alt="Foto" class="w-16 h-16 rounded-full mx-auto border-2 border-emerald-400 shadow-md object-cover mb-2">
+              <h4 class="font-bold text-sm text-white" id="phone-nome">Marcio Santana Ribeiro</h4>
+              <p class="text-[11px] text-slate-400" id="phone-cargo">Eletricista de Manutenção</p>
+              <p class="text-[10px] text-slate-500 font-mono" id="phone-empresa">EletroAgro Montagens MT</p>
+
+              <div class="mt-3 py-1.5 px-3 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-circle-check"></i> ACESSO TOTAL LIBERADO
+              </div>
+
+              <!-- QR Code Dinâmico com Relógio -->
+              <div class="mt-4 p-3 bg-white rounded-xl inline-block shadow-md">
+                <div class="w-32 h-32 bg-slate-900 rounded-lg flex flex-col items-center justify-center p-2 text-center text-white">
+                  <i class="fa-solid fa-qrcode text-4xl text-emerald-400 mb-1"></i>
+                  <span class="text-[9px] font-mono text-slate-400">QR ROTATIVO (ANTI-PRINT)</span>
+                  <span class="text-[10px] font-bold text-emerald-300 font-mono" id="phone-qr-timer">Expira em 18s</span>
+                </div>
+              </div>
+
+              <div class="mt-3 text-[10px] text-slate-400 flex justify-between px-2">
+                <span>Crachá: <strong class="text-slate-200">CR-99214-EL</strong></span>
+                <span>ASO Vigente até: <strong class="text-emerald-300">15/10/2027</strong></span>
+              </div>
+            </div>
+
+            <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60">
+              <p class="text-[10px] text-slate-400 uppercase font-semibold mb-1">Zonas Físicas Autorizadas:</p>
+              <div class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[10px]">Portaria 01</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[10px]">Subestação 138kV</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[10px]">Moenda e Caldeiras</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[10px]">Refeitório</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tela 2: Treinamentos NRs -->
+          <div id="phone-tab-content-treinamentos" class="space-y-2 hidden">
+            <h4 class="text-[11px] font-bold text-slate-400 uppercase">Certificados de Segurança</h4>
+            <div class="space-y-2" id="phone-lista-treinamentos">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+
+          <!-- Tela 3: Histórico de Catracas -->
+          <div id="phone-tab-content-catracas" class="space-y-2 hidden">
+            <h4 class="text-[11px] font-bold text-slate-400 uppercase">Últimas Passagens Físicas</h4>
+            <div class="space-y-2" id="phone-lista-catracas">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Navegação Inferior do Smartphone -->
+        <div class="px-3 py-2 bg-slate-800/90 border-t border-slate-700/60 flex items-center justify-around text-slate-400 text-center">
+          <button onclick="mudarAbaPhone('cracha')" id="btn-phone-tab-cracha" class="flex flex-col items-center gap-0.5 text-emerald-400 font-bold transition">
+            <i class="fa-solid fa-id-badge text-base"></i>
+            <span class="text-[9px]">Crachá</span>
+          </button>
+          <button onclick="mudarAbaPhone('treinamentos')" id="btn-phone-tab-treinamentos" class="flex flex-col items-center gap-0.5 hover:text-white transition">
+            <i class="fa-solid fa-award text-base"></i>
+            <span class="text-[9px]">NRs</span>
+          </button>
+          <button onclick="mudarAbaPhone('catracas')" id="btn-phone-tab-catracas" class="flex flex-col items-center gap-0.5 hover:text-white transition">
+            <i class="fa-solid fa-door-open text-base"></i>
+            <span class="text-[9px]">Catracas</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
 
