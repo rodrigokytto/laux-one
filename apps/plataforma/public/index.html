@@ -15471,6 +15471,621 @@
   </div>
 </div>
 
+      <!-- ========================================================================= -->
+  <!-- MODAL: GESTÃO COMPLETA, EDIÇÃO DE LOTE, NUDGE, SICREDI & VENDA            -->
+  <!-- ========================================================================= -->
+  <div id="modal-gestao-lote" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Cabeçalho do Modal -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 font-black text-sm" id="modal-badge-lote">
+            LOTE
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm text-white" id="modal-titulo-lote">Gestão Técnica e Comercial · Lote</h3>
+              <span id="modal-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">DISPONÍVEL</span>
+            </div>
+            <p class="text-xs text-slate-400">Edição paramétrica em tempo real, memorial IA, simulador Sicredi e fechamento de contrato.</p>
+          </div>
+        </div>
+        <button onclick="fecharModalGestaoLote()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Abas de Navegação -->
+      <div class="px-6 pt-3 bg-slate-50 border-b border-slate-200 flex gap-2 shrink-0 overflow-x-auto text-xs">
+        <button id="tab-modal-dados" onclick="trocarAbaModal('dados')" class="pb-2.5 px-3 font-bold border-b-2 border-emerald-600 text-emerald-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group"></i> 1. Dados & Nudge Geométrico
+        </button>
+        <button id="tab-modal-valores" onclick="trocarAbaModal('valores')" class="pb-2.5 px-3 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-coins"></i> 2. Valores & Simulador Sicredi
+        </button>
+        <button id="tab-modal-observacoes" onclick="trocarAbaModal('observacoes')" class="pb-2.5 px-3 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-microchip"></i> 3. Elétrica, CREA & Memorial IA
+        </button>
+        <button id="tab-modal-venda" onclick="trocarAbaModal('venda')" class="pb-2.5 px-3 font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-handshake"></i> 4. Atrelar Venda & Fechamento
+        </button>
+      </div>
+
+      <!-- Conteúdo do Formulário (Scrollável) -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
+
+        <!-- ABA 1: DADOS GERAIS & NUDGE GEOMÉTRICO -->
+        <div id="secao-modal-dados" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Identificação do Lote *</label>
+              <input type="text" id="input-modal-numero" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ex: ILHA-01, LOTE-B-03">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Setor no Pavilhão *</label>
+              <select id="input-modal-setor" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="Pavilhão Central Nobre">Pavilhão Central Nobre</option>
+                <option value="Alameda Tecnológica & Drones">Alameda Tecnológica & Drones</option>
+                <option value="Boulevard Bioenergia & Soluções">Boulevard Bioenergia & Soluções</option>
+                <option value="Área Externa Maquinário Pesado">Área Externa Maquinário Pesado</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Tipo de Estande *</label>
+              <select id="input-modal-tipo" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="Ilha Master (4 Frentes)">Ilha Master (4 Frentes)</option>
+                <option value="Estande Esquina (2 Frentes)">Estande Esquina (2 Frentes)</option>
+                <option value="Padrão (1 Frente)">Padrão (1 Frente)</option>
+                <option value="Lounge Corporativo VIP">Lounge Corporativo VIP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Área Útil (m²) *</label>
+              <input type="number" id="input-modal-metragem" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="72">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Dimensões Físicas</label>
+              <input type="text" id="input-modal-dimensoes" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Ex: 12.0m x 6.0m">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Status Comercial *</label>
+              <select id="input-modal-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="DISPONIVEL">Disponível (Verde)</option>
+                <option value="RESERVADO">Reservado (Âmbar)</option>
+                <option value="VENDIDO">Vendido / Contratado (Azul)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nudge Geométrico (Ajuste Fino na Planta SVG) -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="font-bold text-slate-800 block text-xs">Ajuste Geométrico em Tempo Real (Nudge na Planta SVG)</span>
+                <span class="text-[11px] text-slate-500">Mova ou redimensione as coordenadas do polígono na planta interativa.</span>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-200 text-slate-700">SVG Coords</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500">Posição X</label>
+                <input type="number" id="input-modal-pos-x" onchange="atualizarGeometriaTempoReal()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500">Posição Y</label>
+                <input type="number" id="input-modal-pos-y" onchange="atualizarGeometriaTempoReal()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500">Largura (W)</label>
+                <input type="number" id="input-modal-pos-w" onchange="atualizarGeometriaTempoReal()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-xs">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500">Altura (H)</label>
+                <input type="number" id="input-modal-pos-h" onchange="atualizarGeometriaTempoReal()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-xs">
+              </div>
+            </div>
+
+            <!-- Botões Nudge Rápidos -->
+            <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-200 gap-2">
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] font-bold text-slate-500 mr-1">Mover Lote:</span>
+                <button type="button" onclick="ajustarPosicaoLote(-10, 0, 0, 0)" class="w-7 h-7 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700" title="Esquerda 10px"><i class="fa-solid fa-arrow-left"></i></button>
+                <button type="button" onclick="ajustarPosicaoLote(10, 0, 0, 0)" class="w-7 h-7 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700" title="Direita 10px"><i class="fa-solid fa-arrow-right"></i></button>
+                <button type="button" onclick="ajustarPosicaoLote(0, -10, 0, 0)" class="w-7 h-7 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700" title="Cima 10px"><i class="fa-solid fa-arrow-up"></i></button>
+                <button type="button" onclick="ajustarPosicaoLote(0, 10, 0, 0)" class="w-7 h-7 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700" title="Baixo 10px"><i class="fa-solid fa-arrow-down"></i></button>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] font-bold text-slate-500 mr-1">Dimensão:</span>
+                <button type="button" onclick="ajustarPosicaoLote(0, 0, -5, 0)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-[10px] text-slate-700">W -5</button>
+                <button type="button" onclick="ajustarPosicaoLote(0, 0, 5, 0)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-[10px] text-slate-700">W +5</button>
+                <button type="button" onclick="ajustarPosicaoLote(0, 0, 0, -5)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-[10px] text-slate-700">H -5</button>
+                <button type="button" onclick="ajustarPosicaoLote(0, 0, 0, 5)" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-slate-100 font-semibold text-[10px] text-slate-700">H +5</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: VALORES, DESCONTOS & SIMULADOR SICREDI -->
+        <div id="secao-modal-valores" class="space-y-5 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Valor de Tabela (R$) *</label>
+              <input type="number" id="input-modal-valorbase" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="45000">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Desconto Comercial (%)</label>
+              <input type="number" id="input-modal-desconto" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="0">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Valor Final Negociado (R$)</label>
+              <input type="number" id="input-modal-valorfinal" oninput="recalcularPrecosModal()" class="w-full px-3 py-2 border border-emerald-300 bg-emerald-50/30 rounded-xl font-mono font-black text-emerald-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="45000">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-slate-600 font-medium">Preço Efetivo por Metro Quadrado:</span>
+            <span id="modal-valor-m2-calc" class="font-mono font-black text-sm text-slate-900">R$ 625,00 / m²</span>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Condição de Pagamento Pré-definida</label>
+            <input type="text" id="input-modal-condicao" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800" placeholder="Ex: Entrada 30% + Saldo na Safra Sicredi 2027">
+          </div>
+
+          <!-- Módulo Simulador Sicredi Agro -->
+          <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-md bg-emerald-600 text-white flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-building-columns"></i></span>
+                <div>
+                  <h4 class="font-bold text-emerald-950 text-xs">Simulador de Linhas de Crédito Sicredi (Cooperativa 0748)</h4>
+                  <p class="text-[10px] text-emerald-700">Selecione o plano ideal para gerar as parcelas automáticas e atrelar à venda.</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="simularParcelamentoSicredi('avista')" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">À Vista PIX (-5%)</button>
+                <button type="button" onclick="simularParcelamentoSicredi('safra')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 font-bold text-[10px]">Plano Safra 30/70</button>
+                <button type="button" onclick="simularParcelamentoSicredi('3x')" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">3x Sem Juros</button>
+                <button type="button" onclick="simularParcelamentoSicredi('6x')" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 font-bold text-[10px]">6x Financiamento</button>
+              </div>
+            </div>
+
+            <!-- Tabela de Parcelas Simuladas -->
+            <div class="overflow-x-auto bg-white rounded-xl border border-emerald-200/80">
+              <table class="w-full text-left">
+                <thead class="bg-emerald-50/60 border-b border-emerald-100 text-[10px] uppercase font-bold text-emerald-900">
+                  <tr>
+                    <th class="py-2 px-2.5">Parcela</th>
+                    <th class="py-2 px-2.5">Modalidade / Descrição</th>
+                    <th class="py-2 px-2.5">Vencimento</th>
+                    <th class="py-2 px-2.5 text-right">Valor Líquido</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-parcelas-sicredi" class="divide-y divide-slate-100">
+                  <!-- Injetado dinamicamente via simularParcelamentoSicredi() -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 3: ENGENHARIA, ELÉTRICA & MEMORIAL IA -->
+        <div id="secao-modal-observacoes" class="space-y-5 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Carga Elétrica Trifásica *</label>
+              <select id="input-modal-carga" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800 font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="10 kVA Bifásico">10 kVA Bifásico (Disjuntor 40A)</option>
+                <option value="15 kVA Trifásico">15 kVA Trifásico (Disjuntor 50A)</option>
+                <option value="20 kVA Trifásico">20 kVA Trifásico (Disjuntor 63A)</option>
+                <option value="30 kVA Trifásico">30 kVA Trifásico (Disjuntor 80A)</option>
+                <option value="50 kVA Industrial">50 kVA Industrial (Disjuntor 125A)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Pé-direito Máximo *</label>
+              <select id="input-modal-pedireito" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="4.0m">4.0m (Padrão 1 Piso)</option>
+                <option value="4.5m">4.5m (Estande Especial Testeira)</option>
+                <option value="6.0m">6.0m (Permite Mezanino Aprovado)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Norma Homologação CREA-MT *</label>
+              <input type="text" id="input-modal-artcrea" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="ART CREA-MT nº 2027-PADRAO">
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block font-bold text-slate-700 uppercase text-[10px]">Memorial Descritivo e Parecer Técnico de Engenharia</label>
+              <button type="button" onclick="gerarMemorialDescritivoIA()" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-[10px] flex items-center gap-1 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Gerar com IA Técnica (Claude Opus 5.5)
+              </button>
+            </div>
+            <textarea id="input-modal-observacoes" rows="6" class="w-full p-3 border border-slate-300 rounded-xl font-mono text-[11px] text-slate-800 leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:outline-none" placeholder="Descreva aqui as restrições arquitetônicas, cargas de piso, requisitos de mezanino e normas elétricas..."></textarea>
+          </div>
+        </div>
+
+        <!-- ABA 4: ATRELAR VENDA & FECHAMENTO COMPLETO -->
+        <div id="secao-modal-venda" class="space-y-5 hidden">
+          <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/40">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-bold"><i class="fa-solid fa-handshake"></i></span>
+              <div>
+                <h4 class="font-bold text-blue-950 text-xs">Atrelar Comprador e Fechamento Jurídico-Financeiro Completo</h4>
+                <p class="text-[11px] text-blue-700">Ao confirmar, o lote será homologado como VENDIDO e emitirá contrato digital ICP-Brasil, fatura Sicredi e OS.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Razão Social / Nome da Empresa *</label>
+              <input type="text" id="input-modal-razaosocial" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Ex: UISA Bioenergia S/A">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">CNPJ do Comprador *</label>
+              <input type="text" id="input-modal-cnpj" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="00.000.000/0001-00">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Responsável Legal / Diretor</label>
+              <input type="text" id="input-modal-contato" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800" placeholder="Ex: Rodrigo Ribeiro Gonçalves">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">E-mail Financeiro</label>
+              <input type="email" id="input-modal-email" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800" placeholder="financeiro@empresa.com.br">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">WhatsApp de Notificação</label>
+              <input type="text" id="input-modal-telefone" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-slate-800" placeholder="(65) 99881-2200">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Corretor / Vendedor Responsável</label>
+              <input type="text" id="input-modal-vendedor" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-800 font-semibold" value="Rodrigo Ribeiro Gonçalves (UISA / LX BR)">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 uppercase text-[10px] mb-1">Condição Comercial de Fechamento</label>
+              <input type="text" id="input-modal-condicao-venda" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold text-slate-800" value="Plano Safra Sicredi 30/70">
+            </div>
+          </div>
+
+          <!-- Ações Oficiais Automáticas ("Fazer Tudo") -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+            <span class="font-bold text-slate-800 block text-xs uppercase tracking-wider">Ações Automáticas Integradas no Fechamento:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chk-gerar-contrato" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                <span>Gerar Contrato Locação ICP-Brasil (CTR-2027)</span>
+              </label>
+              <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chk-gerar-fatura" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                <span>Emitir Fatura & Boleto Sicredi PIX Copia-e-Cola</span>
+              </label>
+              <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chk-gerar-os" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                <span>Abrir Ordem de Serviço de Montagem Elétrica</span>
+              </label>
+              <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input type="checkbox" id="chk-gerar-vistoria" checked class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                <span>Emitir Vistoria Prévia & ART CREA-MT</span>
+              </label>
+              <label class="flex items-center gap-2 text-slate-700 cursor-pointer sm:col-span-2">
+                <input type="checkbox" id="chk-notificar-waha" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                <span class="font-semibold text-emerald-800">Enviar Notificação Imediata WhatsApp (Comprovante & Link Seguro)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Rodapé com Botões de Ação -->
+      <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div>
+          <button type="button" onclick="excluirLoteAtual()" class="px-3 py-2 rounded-xl text-rose-700 hover:bg-rose-100 font-bold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Excluir Lote
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fecharModalGestaoLote()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 font-bold text-xs text-slate-700 transition">
+            Cancelar
+          </button>
+          <button type="button" onclick="salvarEdicaoLote()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i> Salvar Alterações
+          </button>
+          <button type="button" onclick="confirmarVendaLote()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-signature"></i> Efetivar Venda & Emitir Artefatos
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: RECIBO EXECUTIVO DE FECHAMENTO DE VENDA ("FAZER TUDO")              -->
+  <!-- ========================================================================= -->
+  <div id="modal-sucesso-venda" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white text-lg">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-white">Venda Efetivada com Sucesso!</h3>
+            <p id="recibo-venda-subtitulo" class="text-xs text-emerald-100">Lote homologado, faturado no Sicredi e integrado ao ecossistema.</p>
+          </div>
+        </div>
+        <button onclick="fecharModalSucessoVenda()" class="text-white/80 hover:text-white transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-xs">
+        
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+          <div class="flex justify-between items-center py-1 border-b border-slate-200/80">
+            <span class="text-slate-500">Lote Homologado:</span>
+            <strong id="recibo-venda-lote" class="text-slate-900 font-bold">ILHA-01 (150 m²)</strong>
+          </div>
+          <div class="flex justify-between items-center py-1 border-b border-slate-200/80">
+            <span class="text-slate-500">Comprador / Expositor:</span>
+            <strong id="recibo-venda-comprador" class="text-slate-900 font-bold">UISA Bioenergia S/A</strong>
+          </div>
+          <div class="flex justify-between items-center py-1 border-b border-slate-200/80">
+            <span class="text-slate-500">Valor Total Negociado:</span>
+            <strong id="recibo-venda-valor" class="text-emerald-700 font-mono font-black text-sm">R$ 89.500,00</strong>
+          </div>
+          <div class="flex justify-between items-center py-1 border-b border-slate-200/80">
+            <span class="text-slate-500">Contrato Oficial ICP-Brasil:</span>
+            <strong id="recibo-venda-contrato" class="text-blue-700 font-mono font-bold">CTR-2027-LX-105</strong>
+          </div>
+          <div class="flex justify-between items-center py-1 border-b border-slate-200/80">
+            <span class="text-slate-500">Fatura Sicredi (Agência 0748):</span>
+            <strong id="recibo-venda-fatura" class="text-slate-800 font-mono font-bold">FAT-2027-419</strong>
+          </div>
+          <div class="flex justify-between items-center py-1">
+            <span class="text-slate-500">Ordem de Serviço (Hub EV):</span>
+            <strong id="recibo-venda-os" class="text-amber-700 font-mono font-bold">OS nº 1045 · Elétrica</strong>
+          </div>
+        </div>
+
+        <!-- Botões de Acesso Imediato aos Artefatos Emitidos -->
+        <div class="space-y-2">
+          <span class="font-bold text-slate-800 block uppercase text-[10px] tracking-wider">Artefatos Oficiais Emitidos:</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="visualizarContratoOficialModal()" class="p-2.5 rounded-xl border border-slate-300 hover:border-blue-500 hover:bg-blue-50/30 text-left transition flex items-center gap-2.5">
+              <i class="fa-solid fa-file-contract text-blue-600 text-sm"></i>
+              <div>
+                <strong class="block text-slate-900 font-bold text-xs">Contrato Digital</strong>
+                <span class="text-[10px] text-slate-500">Visualizar termos e assinaturas</span>
+              </div>
+            </button>
+            <button type="button" onclick="visualizarFaturaBoletoSicrediModal()" class="p-2.5 rounded-xl border border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/30 text-left transition flex items-center gap-2.5">
+              <i class="fa-solid fa-receipt text-emerald-600 text-sm"></i>
+              <div>
+                <strong class="block text-slate-900 font-bold text-xs">Fatura Sicredi & PIX</strong>
+                <span class="text-[10px] text-slate-500">Ver boleto e QR Code</span>
+              </div>
+            </button>
+            <button type="button" onclick="visualizarOrdemServicoModal()" class="p-2.5 rounded-xl border border-slate-300 hover:border-amber-500 hover:bg-amber-50/30 text-left transition flex items-center gap-2.5">
+              <i class="fa-solid fa-helmet-safety text-amber-600 text-sm"></i>
+              <div>
+                <strong class="block text-slate-900 font-bold text-xs">Ordem de Serviço</strong>
+                <span class="text-[10px] text-slate-500">OS de ligação elétrica 30 kVA</span>
+              </div>
+            </button>
+            <button type="button" onclick="visualizarVistoriaCreaModal()" class="p-2.5 rounded-xl border border-slate-300 hover:border-purple-500 hover:bg-purple-50/30 text-left transition flex items-center gap-2.5">
+              <i class="fa-solid fa-stamp text-purple-600 text-sm"></i>
+              <div>
+                <strong class="block text-slate-900 font-bold text-xs">Homologação CREA-MT</strong>
+                <span class="text-[10px] text-slate-500">ART e laudo de conformidade</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="px-6 py-4 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <button type="button" onclick="copiarPixRecibo()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-copy text-emerald-600"></i> Copiar Código PIX
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="baixarDossieVendaAtualPDF()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-pdf text-rose-400"></i> Baixar Dossiê Completo PDF
+          </button>
+          <button type="button" onclick="fecharModalSucessoVenda()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+            Concluir
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: VISUALIZAR CONTRATO DIGITAL (ICP-BRASIL)                           -->
+  <!-- ========================================================================= -->
+  <div id="modal-visualizar-contrato" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-file-contract text-blue-400"></i>
+          <h3 class="font-bold text-sm text-white">Instrumento Particular de Cessão de Uso · <span id="doc-ctr-numero" class="font-mono text-blue-300">CTR-2027</span></h3>
+        </div>
+        <button onclick="fecharModalContrato()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs font-serif leading-relaxed text-slate-800">
+        <p class="text-center font-bold font-sans text-sm tracking-wide uppercase text-slate-900">
+          CONTRATO DE LOCAÇÃO E CESSÃO TEMPORÁRIA DE ESPAÇO COMERCIAL<br>
+          <span class="text-xs text-slate-500 font-normal">PARQUE DE EXPOSIÇÕES SHOW SAFRA MT 2027 · LUCAS DO RIO VERDE / MT</span>
+        </p>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 font-sans space-y-1">
+          <p><strong>LOCADORA:</strong> LX BR / GRUPO LAUX BRASIL LTDA (CNPJ 54.321.987/0001-20)</p>
+          <p><strong>LOCATÁRIA:</strong> <span id="doc-ctr-locataria" class="font-bold text-slate-900">UISA Bioenergia S/A</span></p>
+          <p><strong>OBJETO:</strong> <span id="doc-ctr-lote">Lote ILHA-01 (150 m²)</span></p>
+          <p><strong>VALOR TOTAL DA CESSÃO:</strong> <span id="doc-ctr-valor" class="font-bold text-emerald-700 font-mono">R$ 89.500,00</span></p>
+        </div>
+        <p><strong>CLÁUSULA PRIMEIRA - DO OBJETO:</strong> O presente contrato tem por objeto a cessão de uso temporário do lote acima discriminado no Pavilhão Comercial de Tecnologia e Bioenergia da Show Safra MT 2027.</p>
+        <p><strong>CLÁUSULA SEGUNDA - DA INFRAESTRUTURA:</strong> A LOCADORA disponibiliza ponto trifásico com proteção DR, infraestrutura de fibra óptica e controle biométrico de acesso.</p>
+        <p><strong>CLÁUSULA TERCEIRA - DA ASSINATURA ELETRÔNICA:</strong> As partes declaram válido o presente documento assinado digitalmente nos termos da MP 2.200-2/2001 (ICP-Brasil).</p>
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 font-sans text-[11px] text-emerald-900">
+          <i class="fa-solid fa-shield-check text-emerald-700 mr-1"></i> <strong>Autenticação Criptográfica:</strong> Hash SHA-256: <span id="doc-ctr-hash" class="font-mono select-all">sha256_e4b892a01f78c2e912bc0018d943ef02</span>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-slate-100 border-t border-slate-200 flex justify-end gap-2 shrink-0">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-xs text-slate-700"><i class="fa-solid fa-print mr-1"></i> Imprimir</button>
+        <button onclick="fecharModalContrato()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: VISUALIZAR FATURA & PIX SICREDI                                    -->
+  <!-- ========================================================================= -->
+  <div id="modal-visualizar-fatura-sicredi" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
+      <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-building-columns text-emerald-200"></i>
+          <h3 class="font-bold text-sm text-white">Sicredi Cooperativa 0748 · Fatura <span id="doc-fat-numero" class="font-mono">FAT-2027-419</span></h3>
+        </div>
+        <button onclick="fecharModalFaturaSicredi()" class="text-white/80 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs">
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
+          <span class="text-[10px] uppercase font-bold text-emerald-800">Valor Cobrado</span>
+          <div id="doc-fat-valor" class="text-2xl font-black text-emerald-700 font-mono">R$ 89.500,00</div>
+          <div id="doc-fat-sacado" class="text-[11px] text-emerald-900 font-medium">UISA Bioenergia S/A</div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-700 uppercase text-[10px]">Linha Digitável Sicredi Boleto</label>
+          <div id="doc-fat-linha" class="p-2.5 bg-slate-100 rounded-lg font-mono text-[11px] text-slate-800 select-all border border-slate-200 break-all">
+            74891.12345 01000.123456 04891.283012 3 95800008950000
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-700 uppercase text-[10px]">Código PIX Sicredi Copia e Cola</label>
+          <div id="doc-fat-pix-texto" class="p-2.5 bg-slate-50 rounded-lg font-mono text-[10px] text-slate-700 border border-slate-200 break-all max-h-24 overflow-y-auto select-all">
+            00020126580014br.gov.bcb.pix0136pix@sicredi0748.com.br520400005303986540889500.005802BR5925LX BR SHOW SAFRA 20276009LUCAS MT62070503***6304
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-slate-100 border-t border-slate-200 flex justify-between items-center shrink-0">
+        <button onclick="copiarPixRecibo()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-copy"></i> Copiar PIX
+        </button>
+        <button onclick="fecharModalFaturaSicredi()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 font-bold text-xs text-slate-700">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: VISUALIZAR ORDEM DE SERVIÇO (OS MONTAGEM ELÉTRICA)                -->
+  <!-- ========================================================================= -->
+  <div id="modal-visualizar-os" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
+      <div class="px-6 py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-helmet-safety text-amber-200"></i>
+          <h3 class="font-bold text-sm text-white">Hub EV · <span id="doc-os-numero">OS #1045</span></h3>
+        </div>
+        <button onclick="fecharModalOS()" class="text-white/80 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-3 text-xs">
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-1">
+          <div class="text-[10px] font-bold uppercase text-amber-800">Destino da Instalação</div>
+          <div id="doc-os-lote" class="font-bold text-sm text-slate-900">Estande ILHA-01 · Pavilhão Central</div>
+          <div id="doc-os-cliente" class="text-xs text-slate-600">UISA Bioenergia S/A</div>
+        </div>
+        <div class="space-y-1">
+          <span class="text-slate-500 font-semibold">Carga Contratada / Disjuntor:</span>
+          <div id="doc-os-carga" class="font-mono font-bold text-slate-900">30 kVA Trifásico (Disjuntor DR 30mA)</div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-600 text-[11px] space-y-1">
+          <p>• Equipe técnica: EletroAgro Montagens MT (CREA-MT 001928)</p>
+          <p>• Prazo de liberação de energia: 4 horas antes do início do evento</p>
+          <p>• Aferição termográfica com emissão de laudo inclusa</p>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="fecharModalOS()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: VISUALIZAR VISTORIA & HOMOLOGAÇÃO CREA-MT                          -->
+  <!-- ========================================================================= -->
+  <div id="modal-visualizar-vistoria-crea" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
+      <div class="px-6 py-4 bg-purple-700 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-stamp text-purple-200"></i>
+          <h3 class="font-bold text-sm text-white">Homologação Técnica · CREA-MT</h3>
+        </div>
+        <button onclick="fecharModalVistoriaCrea()" class="text-white/80 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-3 text-xs">
+        <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 space-y-1">
+          <div class="text-[10px] font-bold uppercase text-purple-800">Lote Homologado</div>
+          <div id="doc-vis-lote" class="font-bold text-sm text-slate-900">Lote ILHA-01 (150m²)</div>
+          <div id="doc-vis-resp" class="text-xs text-slate-600">UISA Bioenergia S/A</div>
+        </div>
+        <div class="space-y-1">
+          <span class="text-slate-500 font-semibold">Registro de ART Vinculada:</span>
+          <div id="doc-vis-art" class="font-mono font-bold text-purple-900">ART CREA-MT nº 2026-11409-MT</div>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-600 text-[11px] space-y-1">
+          <p>• Estande em conformidade com o Manual de Normas Técnicas Show Safra MT</p>
+          <p>• Laudo de aterramento SPDA e estanqueidade aprovados</p>
+          <p>• Engenheiro Responsável: Carlos Mendes (CREA-MT 004819)</p>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-slate-100 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="fecharModalVistoriaCrea()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL: BUSCA GLOBAL (COMMAND PALETTE / SPOTLIGHT CTRL+K)                  -->
+  <!-- ========================================================================= -->
+  <div id="modal-busca-global" class="modal-backdrop fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-start justify-center pt-20 p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="p-3.5 border-b border-slate-200 flex items-center gap-3 bg-slate-50">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm pl-2"></i>
+        <input type="text" id="input-busca-global-modal" oninput="executarBuscaGlobal(this.value)" placeholder="Buscar lotes, empresas, terceiros, contratos ou placas..." class="w-full bg-transparent text-sm font-semibold text-slate-800 placeholder-slate-400 focus:outline-none">
+        <button onclick="fecharModalBuscaGlobal()" class="text-slate-400 hover:text-slate-700 px-2 py-1 rounded text-xs"><kbd class="bg-slate-200 px-1.5 py-0.5 rounded font-mono text-[10px]">ESC</kbd></button>
+      </div>
+      <div id="resultados-busca-global" class="p-4 max-h-96 overflow-y-auto space-y-2 text-xs">
+        <!-- Renderizado dinamicamente via executarBuscaGlobal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Contêineres de Toasts Flutuantes -->
+  <div id="noc-toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container-terceiros" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+
     <!-- Scripts Oficiais Enterprise Laux One -->
   <script src="/js/terceiros-advanced.js"></script>
   <script src="/js/cameras-facial-advanced.js"></script>

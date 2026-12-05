@@ -10,6 +10,58 @@ let filtroStatusAtual = 'TODOS';
 let ultimoPixCopiaECola = '00020126580014BR.GOV.BCB.PIX0136e0748-laux-one-safra2027520400005303986540889500.005802BR5917GRUPO LAUX BRASIL6009LUCAS DO RIO VERDE62070503***6304E8A1';
 let modoCriacaoNovoLote = false;
 
+const lotesIniciaisFallback = [
+  {
+    id: 'lote-ilha-01',
+    numero: 'ILHA-01',
+    setor: 'Pavilhão Central Nobre',
+    tipo: 'Ilha Master (4 Frentes)',
+    metragem: 150,
+    dimensoes: '15.0m x 10.0m',
+    valorBase: 95000,
+    descontoPct: 5.79,
+    valorFinal: 89500,
+    status: 'VENDIDO',
+    comprador: {
+      razaoSocial: 'UISA Bioenergia S/A',
+      cnpj: '04.891.283/0001-00',
+      contato: 'Rodrigo Ribeiro Gonçalves',
+      email: 'rodrigokytto@gmail.com',
+      telefone: '(65) 99881-2200'
+    },
+    venda: {
+      contratoNumero: 'CTR-2027-LX-105',
+      faturaNumero: 'FAT-2027-419',
+      osNumero: 1045
+    },
+    cargaEletrica: '30 kVA Trifásico',
+    peDireito: '6.0m (Mezanino)',
+    artCrea: 'ART CREA-MT nº 2026-11409-MT',
+    observacoes: '⚡ 30 kVA Trifásico com DR · Pé-direito 6.0m (Mezanino) · ART CREA-MT nº 2026-11409-MT · Lounge VIP Bioenergia',
+    posicaoPlanta: { x: 320, y: 300, width: 160, height: 110 }
+  },
+  {
+    id: 'lote-b-03',
+    numero: 'LOTE-B-03',
+    setor: 'Alameda Tecnológica & Drones',
+    tipo: 'Estande Esquina (2 Frentes)',
+    metragem: 72,
+    dimensoes: '12.0m x 6.0m',
+    valorBase: 48000,
+    descontoPct: 6.25,
+    valorFinal: 45000,
+    status: 'DISPONIVEL',
+    cargaEletrica: '15 kVA Trifásico',
+    peDireito: '4.5m',
+    artCrea: 'ART CREA-MT nº 2027-PADRAO',
+    observacoes: 'Ponto trifásico com proteção DR individual. Testeira permitida até 4,50m.',
+    posicaoPlanta: { x: 190, y: 55, width: 110, height: 80 }
+  }
+];
+
+lotesMemoria = [...lotesIniciaisFallback];
+window.lotesMemoria = lotesMemoria;
+
 // Estado do último fechamento de venda ("Fazer Tudo")
 let ultimoFechamentoArtefatos = {
   lote: null,
@@ -27,6 +79,7 @@ async function carregarLotesPlanta() {
     if (!res.ok) throw new Error('Falha ao obter lotes da API');
     const data = await res.json();
     lotesMemoria = data.lotes || [];
+    window.lotesMemoria = lotesMemoria;
     
     // Atualizar KPIs Financeiros e Ocupação
     if (data.resumo) {
@@ -72,6 +125,12 @@ async function carregarLotesPlanta() {
     }
   } catch (err) {
     console.warn('Usando dados de fallback na planta interativa:', err.message);
+    if (!lotesMemoria || lotesMemoria.length === 0) {
+      lotesMemoria = [...lotesIniciaisFallback];
+      window.lotesMemoria = lotesMemoria;
+    }
+    renderizarPlantaLotes();
+    selecionarLote(loteSelecionadoId || 'lote-ilha-01');
   }
 }
 
@@ -1264,17 +1323,41 @@ window.addEventListener('DOMContentLoaded', () => {
 window.carregarLotesPlanta = carregarLotesPlanta;
 window.selecionarLote = selecionarLote;
 window.abrirModalEditarLoteAtual = abrirModalEditarLoteAtual;
+window.abrirModalVendaLoteAtual = abrirModalVendaLoteAtual;
+window.abrirModalCriarLote = abrirModalCriarLote;
 window.fecharModalGestaoLote = fecharModalGestaoLote;
 window.ajustarPosicaoLote = ajustarPosicaoLote;
+window.atualizarGeometriaTempoReal = atualizarGeometriaTempoReal;
 window.trocarAbaModal = trocarAbaModal;
+window.recalcularPrecosModal = recalcularPrecosModal;
 window.simularParcelamentoSicredi = simularParcelamentoSicredi;
-window.salvarEdicaoLoteModal = salvarEdicaoLoteModal;
-window.executarFechamentoVendaCompleto = executarFechamentoVendaCompleto;
+window.salvarAlteracoesLote = salvarAlteracoesLote;
+window.salvarEdicaoLote = salvarAlteracoesLote;
+window.salvarEdicaoLoteModal = salvarAlteracoesLote;
+window.concluirVendaAtrelarTudo = concluirVendaAtrelarTudo;
+window.confirmarVendaLote = concluirVendaAtrelarTudo;
+window.executarFechamentoVendaCompleto = concluirVendaAtrelarTudo;
+window.visualizarContratoOficialModal = visualizarContratoOficialModal;
+window.fecharModalContrato = fecharModalContrato;
+window.visualizarFaturaBoletoSicrediModal = visualizarFaturaBoletoSicrediModal;
+window.fecharModalFaturaSicredi = fecharModalFaturaSicredi;
+window.visualizarOrdemServicoModal = visualizarOrdemServicoModal;
+window.fecharModalOS = fecharModalOS;
+window.visualizarVistoriaCreaModal = visualizarVistoriaCreaModal;
+window.fecharModalVistoriaCrea = fecharModalVistoriaCrea;
+window.copiarPixRecibo = copiarPixRecibo;
+window.reservarLoteAtual = reservarLoteAtual;
+window.liberarLoteAtual = liberarLoteAtual;
+window.excluirLoteAtual = excluirLoteAtual;
 window.fecharModalSucessoVenda = fecharModalSucessoVenda;
 window.abrirModalBuscaGlobal = abrirModalBuscaGlobal;
 window.fecharModalBuscaGlobal = fecharModalBuscaGlobal;
 window.executarBuscaGlobal = executarBuscaGlobal;
 window.carregarListaOrdensServico = carregarListaOrdensServico;
-window.filtrarLotesPorStatus = filtrarLotesPorStatus;
-window.resetarGeometriaLote = resetarGeometriaLote;
-window.gerarMemorialIA = gerarMemorialIA;
+window.filtrarStatusLotes = filtrarStatusLotes;
+window.filtrarLotesPorStatus = filtrarStatusLotes;
+window.gerarMemorialDescritivoIA = gerarMemorialDescritivoIA;
+window.gerarMemorialIA = gerarMemorialDescritivoIA;
+window.exportarDossiePlantaPDF = exportarDossiePlantaPDF;
+window.exportarPlanilhaLotesCSV = exportarPlanilhaLotesCSV;
+window.baixarDossieVendaAtualPDF = baixarDossieVendaAtualPDF;
