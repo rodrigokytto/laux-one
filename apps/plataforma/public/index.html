@@ -102,6 +102,57 @@
       stroke-width: 2.5;
       cursor: pointer;
     }
+
+    /* Animações e Estilos de Toast Moderno */
+    @keyframes slideDownToast {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-down {
+      animation: slideDownToast 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Modo Escuro CCO (Centro de Controle Operacional) */
+    .dark-cco, .dark-cco header, .dark-cco aside {
+      background-color: #090d16 !important;
+      color: #f1f5f9 !important;
+      border-color: #1e293b !important;
+    }
+    .dark-cco main {
+      background-color: #0b1120 !important;
+      color: #f1f5f9 !important;
+    }
+    .dark-cco .bg-white {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #1e293b !important;
+    }
+    .dark-cco .bg-slate-50, .dark-cco .bg-slate-50\/50, .dark-cco .bg-slate-100 {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    .dark-cco .text-slate-900, .dark-cco .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    .dark-cco .text-slate-700, .dark-cco .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    .dark-cco .text-slate-500, .dark-cco .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    .dark-cco .border-slate-200, .dark-cco .border-slate-100 {
+      border-color: #1e293b !important;
+    }
+    .dark-cco input, .dark-cco select {
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    .dark-cco #mobile-dock-bar {
+      background-color: rgba(15, 23, 42, 0.95) !important;
+      border-color: #334155 !important;
+    }
   </style>
 
   <!-- Estilos de Impressão de Alta Resolução para Crachás Oficiais -->
@@ -156,6 +207,10 @@
 
     <!-- Controles de Simulação & Alternância da Sidebar -->
     <div class="flex items-center gap-2">
+      <button onclick="alternarModoEscuroCCO()" id="btn-dark-mode" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold border border-slate-200 transition" title="Alternar Modo Centro de Controle Operacional (Dark CCO)">
+        <i class="fa-solid fa-moon text-indigo-500 mr-1"></i> <span id="lbl-dark-mode">Modo CCO</span>
+      </button>
+
       <button onclick="toggleSidebarDesktop()" id="btn-toggle-sidebar" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold border border-slate-200 transition" title="Alternar visibilidade da barra lateral">
         <i class="fa-solid fa-table-columns text-emerald-600"></i> <span id="lbl-sidebar-toggle">Recolher Sidebar</span>
       </button>
@@ -587,7 +642,7 @@
       </header>
 
       <!-- CONTEÚDO PRINCIPAL (AMPLO, ESPAÇOSO & DETALHADO) -->
-      <div class="p-4 md:p-8 space-y-6 max-w-7xl w-full mx-auto">
+      <div class="p-4 md:p-8 pb-28 md:pb-12 space-y-6 max-w-7xl w-full mx-auto">
 
         <!-- =================================================================== -->
         <!-- ABA 1: FATURAS & BOLETOS (DETALHE FINANCEIRO COMPLETO)              -->
@@ -7695,6 +7750,82 @@
 
     </main>
 
+    <!-- ======================================================================= -->
+    <!-- DOCK BAR MOBILE NATIVA (ACESSO RÁPIDO NO IPHONE / SMARTPHONES)          -->
+    <!-- ======================================================================= -->
+    <nav id="mobile-dock-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 md:hidden px-3 py-1.5 flex items-center justify-around shadow-2xl">
+      <button onclick="navegar('planta')" id="dock-btn-planta" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-emerald-700 active:scale-90 transition">
+        <i class="fa-solid fa-compass-drafting text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">Planta/VGV</span>
+      </button>
+
+      <button onclick="navegar('multiportaria')" id="dock-btn-multiportaria" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-teal-700 active:scale-90 transition">
+        <i class="fa-solid fa-shield-halved text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">Portarias</span>
+      </button>
+
+      <button onclick="navegar('cameras_facial')" id="dock-btn-cameras" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-indigo-700 active:scale-90 transition">
+        <i class="fa-solid fa-video text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">Ultra CCTV</span>
+      </button>
+
+      <button onclick="abrirModalHubCompliance()" id="dock-btn-dossies" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-amber-600 active:scale-90 transition">
+        <i class="fa-solid fa-file-shield text-lg text-amber-500"></i>
+        <span class="text-[10px] font-bold mt-0.5 text-amber-600">Laudos</span>
+      </button>
+
+      <button onclick="abrirDrawer()" id="dock-btn-menu" class="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-slate-900 active:scale-90 transition">
+        <i class="fa-solid fa-bars text-lg"></i>
+        <span class="text-[10px] font-bold mt-0.5">Menu</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================= -->
+    <!-- BOTÃO FLUTUANTE DE AÇÃO RÁPIDA (FAB / SPEED DIAL)                       -->
+    <!-- ======================================================================= -->
+    <div id="fab-container" class="fixed bottom-20 md:bottom-8 right-4 md:right-8 z-40 flex flex-col items-end gap-2.5">
+      <!-- Popover de Ações Rápidas -->
+      <div id="fab-menu" class="hidden flex-col items-end gap-2 animate-scale-up">
+        <button onclick="navegar('multiportaria'); fecharFabMenu();" class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 hover:border-amber-400 font-bold text-xs transition active:scale-95 group">
+          <span class="text-slate-700 group-hover:text-amber-800 font-semibold">Testar Catraca Física</span>
+          <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-shield-halved text-sm"></i>
+          </div>
+        </button>
+
+        <button onclick="abrirModalHubCompliance(); fecharFabMenu();" class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 hover:border-indigo-400 font-bold text-xs transition active:scale-95 group">
+          <span class="text-slate-700 group-hover:text-indigo-800 font-semibold">Dossiê Executivo Master (PDF)</span>
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-crown text-sm"></i>
+          </div>
+        </button>
+
+        <button onclick="abrirModalPonto(); fecharFabMenu();" class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 hover:border-teal-400 font-bold text-xs transition active:scale-95 group">
+          <span class="text-slate-700 group-hover:text-teal-800 font-semibold">PontoClick REP-P (Face)</span>
+          <div class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
+            <i class="fa-solid fa-fingerprint text-sm"></i>
+          </div>
+        </button>
+
+        <button onclick="abrirModalCentralDespachos(); fecharFabMenu();" class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white text-slate-800 shadow-xl border border-slate-200 hover:border-emerald-400 font-bold text-xs transition active:scale-95 group">
+          <span class="text-slate-700 group-hover:text-emerald-800 font-semibold">Despacho WhatsApp Cloud</span>
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+          </div>
+        </button>
+      </div>
+
+      <!-- Botão Gatilho Principal -->
+      <button onclick="toggleFabMenu()" id="btn-fab-trigger" class="w-13 h-13 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-white/40" title="Ações Rápidas Laux One">
+        <i class="fa-solid fa-bolt-lightning text-lg transition-transform duration-200" id="fab-trigger-icon"></i>
+      </button>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TOAST NOTIFICATION CONTAINER (UX MODERNA SEM BLOCKING ALERTS)           -->
+    <!-- ======================================================================= -->
+    <div id="laux-toast-container" class="fixed top-4 inset-x-4 md:inset-x-auto md:right-6 md:w-96 z-[9999] pointer-events-none flex flex-col gap-2.5"></div>
+
   </div>
 
   <!-- SCRIPT DE CONTROLE -->
@@ -7778,6 +7909,30 @@
       });
 
       fecharDrawer();
+      fecharFabMenu();
+      const mainArea = document.querySelector('main');
+      if (mainArea) mainArea.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Atualizar destaque na Mobile Bottom Dock Bar
+      const dockMap = {
+        'planta': 'dock-btn-planta',
+        'multiportaria': 'dock-btn-multiportaria',
+        'cameras_facial': 'dock-btn-cameras'
+      };
+      ['dock-btn-planta', 'dock-btn-multiportaria', 'dock-btn-cameras', 'dock-btn-dossies'].forEach(bId => {
+        const b = document.getElementById(bId);
+        if (b) {
+          b.className = "flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-teal-700 active:scale-90 transition";
+        }
+      });
+      const activeDockId = dockMap[idAba];
+      if (activeDockId) {
+        const ab = document.getElementById(activeDockId);
+        if (ab) {
+          ab.className = "flex flex-col items-center justify-center py-1 px-3 rounded-xl text-teal-700 font-black bg-teal-50/80 shadow-2xs active:scale-90 transition";
+        }
+      }
+
       if (idAba === 'camera_map' && typeof carregarTudoCameras === 'function') {
         carregarTudoCameras();
       }
@@ -7865,6 +8020,118 @@
         fecharDrawer();
       }
     }
+
+    // =========================================================================
+    // UX AVANÇADA: TOAST NOTIFICATIONS & SPEED DIAL (FAB)
+    // =========================================================================
+
+    function mostrarToastLaux(titulo, mensagem, tipo = 'info') {
+      const container = document.getElementById('laux-toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      let iconHtml = '<i class="fa-solid fa-circle-info text-blue-400 text-base mt-0.5"></i>';
+      let borderClass = 'border-blue-500/50';
+
+      if (tipo === 'sucesso' || tipo === 'success') {
+        iconHtml = '<i class="fa-solid fa-circle-check text-emerald-400 text-base mt-0.5"></i>';
+        borderClass = 'border-emerald-500/60 shadow-emerald-950/20';
+      } else if (tipo === 'erro' || tipo === 'error') {
+        iconHtml = '<i class="fa-solid fa-triangle-exclamation text-rose-400 text-base mt-0.5"></i>';
+        borderClass = 'border-rose-500/60 shadow-rose-950/20';
+      } else if (tipo === 'aviso' || tipo === 'warning') {
+        iconHtml = '<i class="fa-solid fa-circle-exclamation text-amber-400 text-base mt-0.5"></i>';
+        borderClass = 'border-amber-500/60 shadow-amber-950/20';
+      }
+
+      toast.className = `pointer-events-auto bg-slate-900/95 backdrop-blur-md text-white rounded-2xl p-4 shadow-2xl border ${borderClass} flex items-start gap-3 animate-slide-down transition-all duration-300`;
+      toast.innerHTML = `
+        <div class="shrink-0">${iconHtml}</div>
+        <div class="flex-1 min-w-0">
+          <h5 class="text-xs font-bold text-white leading-tight">${titulo || 'Laux One Notificação'}</h5>
+          <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed break-words whitespace-pre-line">${mensagem || ''}</p>
+        </div>
+        <button onclick="this.parentElement.remove()" class="shrink-0 text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-10px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    // Interceptar alert nativo para usar o toast moderno de alta experiência
+    window.alert = function(msg) {
+      let titulo = 'Notificação Operacional';
+      let tipo = 'info';
+      const texto = String(msg || '');
+
+      if (texto.includes('✅') || texto.includes('sucesso') || texto.includes('concluíd') || texto.includes('salva')) {
+        titulo = 'Operação Concluída';
+        tipo = 'sucesso';
+      } else if (texto.includes('🚫') || texto.includes('Erro') || texto.includes('falha') || texto.includes('bloqueio')) {
+        titulo = 'Alerta de Segurança';
+        tipo = 'erro';
+      } else if (texto.includes('⚠️') || texto.includes('Atenção') || texto.includes('aviso')) {
+        titulo = 'Aviso Importante';
+        tipo = 'aviso';
+      }
+
+      mostrarToastLaux(titulo, texto.replace(/[✅🚫⚠️🤖📋🔍📹🟢]/g, '').trim(), tipo);
+    };
+
+    function toggleFabMenu() {
+      const menu = document.getElementById('fab-menu');
+      const icon = document.getElementById('fab-trigger-icon');
+      if (!menu) return;
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        menu.classList.add('flex');
+        if (icon) icon.className = "fa-solid fa-xmark text-lg transition-transform duration-200 rotate-90";
+      } else {
+        fecharFabMenu();
+      }
+    }
+
+    function fecharFabMenu() {
+      const menu = document.getElementById('fab-menu');
+      const icon = document.getElementById('fab-trigger-icon');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.classList.remove('flex');
+      }
+      if (icon) icon.className = "fa-solid fa-bolt-lightning text-lg transition-transform duration-200";
+    }
+
+    function alternarModoEscuroCCO() {
+      const wrapper = document.getElementById('app-wrapper');
+      const lbl = document.getElementById('lbl-dark-mode');
+      if (!wrapper) return;
+      const isDark = wrapper.classList.toggle('dark-cco');
+      try { localStorage.setItem('laux_modo_cco', isDark ? 'true' : 'false'); } catch(e){}
+      if (lbl) lbl.innerText = isDark ? 'Modo Claro' : 'Modo CCO';
+      mostrarToastLaux(
+        isDark ? 'Modo CCO Ativado' : 'Modo Claro Restaurado',
+        isDark ? 'Interface adaptada para Centro de Controle Operacional com alto contraste.' : 'Interface padrão restaurada para iluminação diurna.',
+        'info'
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('laux_modo_cco') === 'true') {
+          const wrapper = document.getElementById('app-wrapper');
+          const lbl = document.getElementById('lbl-dark-mode');
+          if (wrapper) wrapper.classList.add('dark-cco');
+          if (lbl) lbl.innerText = 'Modo Claro';
+        }
+      } catch(e){}
+    });
 
     function escolherMetragem(m, preco) {
       [9, 18, 27, 36, 54].forEach(val => {
