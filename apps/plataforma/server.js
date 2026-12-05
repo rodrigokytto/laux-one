@@ -3,6 +3,7 @@ const { gerarRelatorioExecutivoPDF } = require('./relatorio_executivo_pdf_servic
 const { gerarDossieExecutivoMasterPDF } = require('./dossie_executivo_master_service');
 const { emitirEventoInterno, obterHistoricoEventos, obterMetricasBarramento } = require('./eventos_service');
 const plantaRelatorioService = require('./planta_relatorio_service');
+const { gerarPlantaPavilhaoDXF } = require('./dxf_service');
 
 const crypto = require('crypto');
 const fs = require('fs');
@@ -1458,6 +1459,17 @@ let LOTES_PLANTA_STORE = [
     peDireito: '6.0m (Mezanino)',
     artCrea: 'ART CREA-MT nº 2026-11409-MT',
     observacoes: 'Estande Master Corporativo UISA & Grupo Laux. Mezanino estrutural 6m, Lounge VIP de Bioenergia climatizado, auditório e acabamento alto padrão LX BR.',
+    revestimentoPiso: 'Tablado Naval Amadeirado (15mm + Rampa NBR 9050)',
+    sobrecargaPisoKg: 1000,
+    permiteMezanino: true,
+    estruturaTesteira: 'Box Truss Metálico Q30 com Rigging',
+    fibraOptica: 'Ponto Fibra Óptica 1 Gbps Dedicado (IP Fixo)',
+    climatizacaoBtu: '96.000 BTUs',
+    seloEsg: true,
+    ledEficiencia: true,
+    reciclagemResiduos: true,
+    docaDesignada: 'Doca Norte 01 (Carretas / Rodotrens / Trucks)',
+    janelaMontagem: '15/03 a 17/03 · Turno Diurno (07h às 19h)',
     posicaoPlanta: { x: 40, y: 300, width: 475, height: 85 },
     comprador: {
       razaoSocial: 'UISA Bioenergia S/A',
@@ -1828,6 +1840,78 @@ app.get('/api/plantas/exportar-csv', (req, res) => {
   res.status(200).send(csvData);
 });
 
+// Exportação Oficial de Planta Técnica em CAD / DXF (AutoCAD / Revit R12/R2000)
+app.get('/api/plantas/exportar-dxf', (req, res) => {
+  const dxfData = gerarPlantaPavilhaoDXF(LOTES_PLANTA_STORE, 'Show Safra MT 2027');
+  res.setHeader('Content-Type', 'application/dxf; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="Planta_Pavilhao_Show_Safra_MT_2027.dxf"');
+  res.status(200).send(dxfData);
+});
+
+// Camadas Técnicas Arquitetônicas, Elétricas, Incêndio e CFTV
+app.get('/api/plantas/camadas', (req, res) => {
+  res.status(200).json({
+    success: true,
+    evento: 'Show Safra MT 2027',
+    pavilhao: 'Pavilhão Tecnológico e Comercial Hub EV',
+    dimensoesReais: { larguraMetros: 100.0, comprimentoMetros: 55.0, areaTotalM2: 5500.0 },
+    eixos: [
+      { id: '1', x: 40, label: 'Eixo 1 (0.00m)' },
+      { id: '2', x: 180, label: 'Eixo 2 (18.00m)' },
+      { id: '3', x: 320, label: 'Eixo 3 (36.00m)' },
+      { id: '4', x: 460, label: 'Eixo 4 (54.00m)' },
+      { id: '5', x: 600, label: 'Eixo 5 (72.00m)' },
+      { id: '6', x: 740, label: 'Eixo 6 (90.00m)' }
+    ],
+    pilares: [
+      { id: 'P-01', x: 40, y: 50, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-02', x: 260, y: 50, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-03', x: 520, y: 50, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-04', x: 750, y: 50, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-05', x: 40, y: 190, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-06', x: 260, y: 190, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-07', x: 520, y: 190, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-08', x: 750, y: 190, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-09', x: 40, y: 390, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-10', x: 260, y: 390, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-11', x: 520, y: 390, diametroMm: 600, cargaMaxTon: 45 },
+      { id: 'P-12', x: 750, y: 390, diametroMm: 600, cargaMaxTon: 45 }
+    ],
+    subestacoes: [
+      { id: 'SE-01', nome: 'Subestação Central Primária', potencia: '75 kVA Trifásica', x: 610, y: 22, w: 140, h: 20, tensao: '380V / 220V', creaArt: 'CREA-MT 2027-SE01' },
+      { id: 'SE-02', nome: 'Subestação Secundária Boulevard', potencia: '45 kVA Trifásica', x: 530, y: 405, w: 120, h: 18, tensao: '380V / 220V', creaArt: 'CREA-MT 2027-SE02' }
+    ],
+    hidrantes: [
+      { id: 'H-01', x: 25, y: 30, raioMetros: 30, pressaoKgf: 4.5, tipo: 'Pressurizado CBM-MT' },
+      { id: 'H-02', x: 765, y: 30, raioMetros: 30, pressaoKgf: 4.5, tipo: 'Pressurizado CBM-MT' },
+      { id: 'H-03', x: 25, y: 410, raioMetros: 30, pressaoKgf: 4.5, tipo: 'Pressurizado CBM-MT' },
+      { id: 'H-04', x: 765, y: 410, raioMetros: 30, pressaoKgf: 4.5, tipo: 'Pressurizado CBM-MT' }
+    ],
+    extintores: [
+      { id: 'EXT-01', tipo: 'PQS ABC 6kg', x: 260, y: 45 },
+      { id: 'EXT-02', tipo: 'CO2 6kg', x: 520, y: 45 },
+      { id: 'EXT-03', tipo: 'PQS ABC 6kg', x: 260, y: 195 },
+      { id: 'EXT-04', tipo: 'CO2 6kg', x: 520, y: 195 },
+      { id: 'EXT-05', tipo: 'PQS ABC 6kg', x: 260, y: 385 },
+      { id: 'EXT-06', tipo: 'CO2 6kg', x: 520, y: 385 }
+    ],
+    rotasFuga: [
+      { id: 'RF-NORTE', nome: 'Saída de Emergência Norte', larguraUtilM: 3.0, x: 380, y: 12 },
+      { id: 'RF-SUL', nome: 'Saída de Emergência Sul', larguraUtilM: 3.0, x: 380, y: 428 },
+      { id: 'RF-OESTE', nome: 'Saída de Emergência Docas Oeste', larguraUtilM: 4.0, x: 12, y: 220 },
+      { id: 'RF-LESTE', nome: 'Saída de Emergência Leste', larguraUtilM: 3.0, x: 788, y: 220 }
+    ],
+    camerasCftv: [
+      { id: 'CAM-01', nome: 'Câmera 01 · Pavilhão Central / Ilha-01', x: 35, y: 28, anguloGraus: 45, aberturaFov: 90, alcanceM: 35, tipo: '4K Biometria Facial' },
+      { id: 'CAM-02', nome: 'Câmera 02 · Canteiro Montagem & Tablado', x: 765, y: 28, anguloGraus: 135, aberturaFov: 90, alcanceM: 35, tipo: '4K Detecção EPIs' },
+      { id: 'CAM-03', nome: 'Câmera 03 · Alameda Central Oeste', x: 35, y: 165, anguloGraus: 0, aberturaFov: 80, alcanceM: 45, tipo: 'PTZ Speed Dome' },
+      { id: 'CAM-04', nome: 'Câmera 04 · Alameda Central Leste', x: 765, y: 165, anguloGraus: 180, aberturaFov: 80, alcanceM: 45, tipo: 'PTZ Speed Dome' },
+      { id: 'CAM-05', nome: 'Câmera 05 · Boulevard Bioenergia Sul', x: 35, y: 415, anguloGraus: 315, aberturaFov: 90, alcanceM: 35, tipo: '4K Panorâmica' },
+      { id: 'CAM-06', nome: 'Câmera 06 · Subestação SE-01 & CREA', x: 765, y: 415, anguloGraus: 225, aberturaFov: 90, alcanceM: 35, tipo: 'Termográfica SPDA' }
+    ]
+  });
+});
+
 // Dossiê Unificado de Fechamento de Venda do Lote em PDF
 app.get('/api/plantas/lotes/:id/dossie-venda-pdf', (req, res) => {
   const { id } = req.params;
@@ -1904,6 +1988,7 @@ app.put('/api/plantas/lotes/:id', (req, res) => {
 
   LOTES_PLANTA_STORE[idx] = {
     ...loteAntigo,
+    ...b,
     numero: b.numero || loteAntigo.numero,
     setor: b.setor || loteAntigo.setor,
     tipo: b.tipo || loteAntigo.tipo,
@@ -1919,7 +2004,19 @@ app.put('/api/plantas/lotes/:id', (req, res) => {
     observacoes: b.observacoes !== undefined ? b.observacoes : loteAntigo.observacoes,
     posicaoPlanta: b.posicaoPlanta ? { ...loteAntigo.posicaoPlanta, ...b.posicaoPlanta } : loteAntigo.posicaoPlanta,
     comprador: b.comprador !== undefined ? b.comprador : loteAntigo.comprador,
-    venda: b.venda !== undefined ? b.venda : loteAntigo.venda
+    venda: b.venda !== undefined ? b.venda : loteAntigo.venda,
+    // Novos atributos avançados de engenharia e ESG
+    revestimentoPiso: b.revestimentoPiso || loteAntigo.revestimentoPiso || 'Tablado Naval Amadeirado (15mm + Rampa NBR 9050)',
+    sobrecargaPisoKg: b.sobrecargaPisoKg !== undefined ? parseFloat(b.sobrecargaPisoKg) : (loteAntigo.sobrecargaPisoKg || 750),
+    permiteMezanino: b.permiteMezanino !== undefined ? !!b.permiteMezanino : (loteAntigo.permiteMezanino || false),
+    estruturaTesteira: b.estruturaTesteira || loteAntigo.estruturaTesteira || 'Box Truss Metálico Q30 com Rigging',
+    fibraOptica: b.fibraOptica || loteAntigo.fibraOptica || 'Ponto Fibra Óptica 1 Gbps Dedicado (IP Fixo)',
+    climatizacaoBtu: b.climatizacaoBtu || loteAntigo.climatizacaoBtu || '48.000 BTUs',
+    seloEsg: b.seloEsg !== undefined ? !!b.seloEsg : (loteAntigo.seloEsg ?? true),
+    ledEficiencia: b.ledEficiencia !== undefined ? !!b.ledEficiencia : (loteAntigo.ledEficiencia ?? true),
+    reciclagemResiduos: b.reciclagemResiduos !== undefined ? !!b.reciclagemResiduos : (loteAntigo.reciclagemResiduos ?? true),
+    docaDesignada: b.docaDesignada || loteAntigo.docaDesignada || 'Doca Norte 01 (Carretas / Rodotrens / Trucks)',
+    janelaMontagem: b.janelaMontagem || loteAntigo.janelaMontagem || '15/03 a 17/03 · Turno Diurno (07h às 19h)'
   };
 
   res.status(200).json({
